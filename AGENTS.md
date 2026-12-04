@@ -14,7 +14,7 @@ src/
 ├─ host.js            $metrix 封装：readFile / secret / readCredential / permissions / notify / invalidate …
 ├─ persist.js         localStorage（memory 兜底，永不存 secret）
 ├─ alerts.js          80% / 95% / 重置告警状态机（每周期一次）
-├─ i18n.js            EN + zh-Hans（点阵屏那层固定英文，不走这里）
+├─ i18n.js            英文文案（只支持英文；点阵屏那层同样固定英文）
 ├─ brand.js           根图标 + 单色 mark（build.mjs 也要 import，故不碰宿主 API）
 ├─ api/
 │  ├─ model.js        provider / 窗口模型、span → 标签、排序
@@ -137,7 +137,7 @@ curl -fsS -H "$AUTH" -H "Content-Type: application/json" --data-binary @check.js
 | 高度富余时加行 | `rows = max(31, h/dot)` | 固定 31 行 | 加行必然超出 Canvas 的 path points 预算 |
 | 独立无边框设备窗口 / 置顶 Mini 浮窗 | 有（可拖动、⌘± 缩放、跨全屏 app） | 菜单栏 flyout + 透明材质 | 用户明确不要独立窗口 |
 | 锁屏配件 / Watch / 手机 / 硬件屏 | 有 | 无 | 宿主只有 tray / panel / notch / widget |
-| 多语言 | PT / EN | EN / zh-Hans | 跟随宿主 `app.locale` |
+| 多语言 | PT / EN | 只支持英文 | 点阵字模只有大写 A–Z / 数字，UI 文案也无多语言需求 |
 
 ## 截图
 

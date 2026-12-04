@@ -3,7 +3,7 @@ import { loadAllBuiltins, BUILTIN_IDS } from "./api/builtin.js";
 import { loadRelay, loadRelayConfigs, readRelayTokens } from "./api/relay.js";
 import { errorText } from "./api/http.js";
 import { readJSON, writeJSON, readText, writeText } from "./persist.js";
-import { invalidate, appLocale } from "./host.js";
+import { invalidate } from "./host.js";
 import { runAlerts } from "./alerts.js";
 import { resolveLang } from "./i18n.js";
 import { baseColor, DEFAULT_COLORS } from "./led/theme.js";
@@ -22,7 +22,6 @@ export const DEFAULT_LOOK = {
   levelColors: false,
   warnRed: true,
   tray: "both",
-  lang: "auto",
   alerts: { t80: true, t95: true, reset: true },
 };
 
@@ -222,7 +221,7 @@ export const providerColor = (provider) => {
   return provider.color ?? baseColor(provider.id);
 };
 
-export const lang = () => resolveLang(appLocale(), state.look.lang);
+export const lang = () => resolveLang();
 
 // ---------- 视图 ----------
 

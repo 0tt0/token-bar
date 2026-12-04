@@ -73,17 +73,7 @@ Built-in sources reuse the logins you already have:
 
 Custom relays: open Settings → SOURCES → ADD RELAY and pick sub2api, new-api / one-api, OpenRouter or a generic endpoint. Network access to the relay host is requested on demand and revoked when the relay is removed. Relay API keys live in the system credential store.
 
-The panel shows one source per page: swipe or scroll to change source, tap a source key to hide it, tap 5H / 7D / 5H 7D to change windows. Appearance, menu bar style, language and alerts live in Settings. The panel refreshes every 5 minutes.]]><locale lang="zh-Hans"><![CDATA[点阵 LED 屏上的 TokenBar。
-
-内置数据源直接复用本机已登录的 AI 工具：
-- Claude Code：macOS 钥匙串或 ~/.claude/.credentials.json（路径可改），也可在设置里粘贴 token。
-- Codex：~/.codex/auth.json（路径可改），先运行 codex login。
-- Gemini：运行 gemini 登录后读取 ~/.gemini/oauth_creds.json。
-- Grok：运行 grok 登录后读取 ~/.grok/auth.json。
-
-自定义中转站：打开 设置 → 数据源 → 添加中转站，可选 sub2api、new-api / one-api、OpenRouter 或通用接口。新增时按需申请该域名的网络权限，删除时自动回收。中转站 API Key 保存在系统钥匙串。
-
-面板每页显示一个数据源：拖拽或滚轮切换，点击数据源键可隐藏，点击 5H / 7D / 5H 7D 切换窗口。外观、菜单栏样式、语言与提醒都在设置里。面板每 5 分钟自动刷新。]]></locale></docs>
+The panel shows one source per page: swipe or scroll to change source, tap a source key to hide it, tap 5H / 7D / 5H 7D to change windows. Appearance, menu bar style, language and alerts live in Settings. The panel refreshes every 5 minutes.]]></docs>
 
   <script apis="app auth localStorage notification shell"><![CDATA[
 // src/host.js
@@ -156,7 +146,6 @@ var revokeNetwork = async (origin) => {
 };
 var platform = () => m()?.platform ?? "darwin";
 var userName = () => m()?.userName ?? "";
-var appLocale = () => m()?.app?.locale ?? "en";
 var notify = (title, body, tag2) => {
   if (typeof Notification === "undefined") return null;
   try {
@@ -168,16 +157,6 @@ var notify = (title, body, tag2) => {
 var openURL = (url) => {
   const host = m();
   if (host && typeof host.openURL === "function") host.openURL(url);
-};
-var openPanel = async () => {
-  const host = m();
-  if (!host || !host.panel || typeof host.panel.open !== "function") return false;
-  try {
-    await host.panel.open();
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 // src/api/http.js
@@ -1275,10 +1254,6 @@ var en = {
   "look.trayBar": "BARS",
   "look.trayRing": "RING",
   "look.trayBoth": "BOTH",
-  "look.language": "LANGUAGE",
-  "lang.auto": "AUTO",
-  "lang.en": "EN",
-  "lang.zh": "\u4E2D\u6587",
   "look.reset": "RESET",
   "alerts.t80": "AT 80%",
   "alerts.t95": "AT 95%",
@@ -1328,92 +1303,8 @@ var en = {
   "error.fetch": "Failed to refresh",
   "error.stale": "Stale"
 };
-var zh = {
-  "app.name": "TokenBar",
-  "device.noData": "\u6682\u65E0\u6570\u636E",
-  "device.settings": "\u8BBE\u7F6E",
-  "device.refresh": "\u5237\u65B0",
-  "menu.device": "\u8BBE\u5907",
-  "device.back": "\u8FD4\u56DE",
-  "device.noSources": "\u5C1A\u672A\u8FDE\u63A5\u4EFB\u4F55\u6570\u636E\u6E90",
-  "settings.title": "\u8BBE\u7F6E",
-  "settings.general": "\u5916\u89C2",
-  "settings.sources": "\u6570\u636E\u6E90",
-  "settings.alerts": "\u63D0\u9192",
-  "settings.about": "\u5173\u4E8E",
-  "look.claude": "CLAUDE",
-  "look.codex": "CODEX",
-  "look.text": "\u6587\u5B57",
-  "look.timer": "\u8BA1\u65F6\u5668",
-  "look.dots": "\u70B9\u5F62\u72B6",
-  "look.round": "\u5706\u70B9",
-  "look.square": "\u65B9\u70B9",
-  "look.brightness": "\u4EAE\u5EA6",
-  "look.levelColors": "\u6309\u7528\u91CF\u7740\u8272",
-  "look.warnRed": "85% \u8D77\u53D8\u7EA2",
-  "look.window": "\u7A97\u53E3",
-  "look.tray": "\u83DC\u5355\u680F",
-  "look.trayBar": "\u70B9\u9635\u6761",
-  "look.trayRing": "\u70B9\u9635\u73AF",
-  "look.trayBoth": "\u4E24\u8005",
-  "look.language": "\u8BED\u8A00",
-  "lang.auto": "\u81EA\u52A8",
-  "lang.en": "EN",
-  "lang.zh": "\u4E2D\u6587",
-  "look.reset": "\u6062\u590D\u9ED8\u8BA4",
-  "alerts.t80": "\u5230 80%",
-  "alerts.t95": "\u5230 95%",
-  "alerts.reset": "\u91CD\u7F6E\u65F6",
-  "alerts.body80": "\u5DF2\u8D85\u8FC7\u9650\u989D\u7684 80%\u3002",
-  "alerts.body95": "\u63A5\u8FD1\u9650\u989D\u3002",
-  "alerts.resetTitle": "{0} {1} \u5DF2\u91CA\u653E",
-  "alerts.resetBody": "\u9650\u989D\u5DF2\u91CD\u7F6E\u3002",
-  "source.ok": "\u5DF2\u8FDE\u63A5",
-  "source.missing": "\u5C1A\u672A\u767B\u5F55",
-  "source.error": "\u51FA\u9519",
-  "source.loading": "\u52A0\u8F7D\u4E2D",
-  "source.plan": "\u5957\u9910",
-  "source.open": "\u6253\u5F00",
-  "source.credentials": "\u51ED\u636E",
-  "source.hint": "\u63D0\u793A",
-  "source.windows": "\u7A97\u53E3",
-  "source.extras": "\u660E\u7EC6",
-  "relay.add": "\u6DFB\u52A0\u4E2D\u8F6C\u7AD9",
-  "relay.edit": "\u7F16\u8F91\u4E2D\u8F6C\u7AD9",
-  "relay.delete": "\u5220\u9664",
-  "relay.save": "\u4FDD\u5B58",
-  "relay.cancel": "\u53D6\u6D88",
-  "relay.type": "\u7C7B\u578B",
-  "relay.name": "\u540D\u79F0",
-  "relay.url": "\u5730\u5740",
-  "relay.path": "\u8DEF\u5F84",
-  "relay.userId": "\u7528\u6237 ID",
-  "relay.key": "API Key",
-  "relay.namePlaceholder": "\u81EA\u52A8\u63A2\u6D4B",
-  "relay.urlPlaceholder": "https://your-relay.example",
-  "relay.pathPlaceholder": "\u9ED8\u8BA4",
-  "relay.userIdPlaceholder": "\u4EC5 new-api",
-  "relay.keyPlaceholder": "sk-...",
-  "relay.empty": "\u8FD8\u6CA1\u6709\u4E2D\u8F6C\u7AD9",
-  "sources.hidden": "\u5DF2\u9690\u85CF {0} \u4E2A\u6570\u636E\u6E90",
-  "relay.saved": "\u5DF2\u4FDD\u5B58",
-  "relay.deleted": "\u5DF2\u5220\u9664",
-  "relay.needUrl": "\u5FC5\u987B\u586B\u5199\u5730\u5740",
-  "relay.needKey": "\u5FC5\u987B\u586B\u5199 API Key",
-  "relay.permission": "\u9700\u8981 {0} \u7684\u7F51\u7EDC\u8BBF\u95EE\u6743\u9650",
-  "relay.permissionDenied": "\u7F51\u7EDC\u8BBF\u95EE\u88AB\u62D2\u7EDD",
-  "about.version": "\u7248\u672C",
-  "about.license": "\u8BB8\u53EF",
-  "about.design": "\u8BBE\u8BA1\u590D\u523B TokenBar\uFF08Lucas Chacon\uFF09",
-  "about.data": "\u7528\u91CF\u63A5\u53E3\u53C2\u8003 aiusage.bar",
-  "error.fetch": "\u5237\u65B0\u5931\u8D25",
-  "error.stale": "\u6570\u636E\u5DF2\u8FC7\u671F"
-};
-var DICTS = { en, zh };
-var resolveLang = (locale, setting = "auto") => {
-  if (setting === "en" || setting === "zh") return setting;
-  return /^zh/i.test(String(locale ?? "")) ? "zh" : "en";
-};
+var DICTS = { en };
+var resolveLang = () => "en";
 var t = (key, lang2 = "en", ...args) => {
   const dict = DICTS[lang2] ?? en;
   let text = dict[key] ?? en[key] ?? key;
@@ -1521,7 +1412,6 @@ var DEFAULT_LOOK = {
   levelColors: false,
   warnRed: true,
   tray: "both",
-  lang: "auto",
   alerts: { t80: true, t95: true, reset: true }
 };
 var STALE_MS = 5 * 60 * 1e3;
@@ -1665,7 +1555,7 @@ var providerColor = (provider) => {
   if (DEFAULT_COLORS[provider.id]) return state.look.colors[provider.id] ?? DEFAULT_COLORS[provider.id];
   return provider.color ?? baseColor(provider.id);
 };
-var lang = () => resolveLang(appLocale(), state.look.lang);
+var lang = () => resolveLang();
 var setView = (view, tab) => {
   state.view = view;
   if (tab) state.settingsTab = tab;
@@ -2308,18 +2198,6 @@ var generalPage = (language) => {
         onPick: (v) => setLook({ tray: v })
       })
     ),
-    Field(
-      t("look.language", language),
-      Choice({
-        options: [
-          { value: "auto", label: "AUTO" },
-          { value: "en", label: "EN" },
-          { value: "zh", label: "ZH" }
-        ],
-        value: look.lang,
-        onPick: (v) => setLook({ lang: v })
-      })
-    ),
     Row({ tw: "justify-end pt-[4px]" }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" }))
   );
 };
@@ -2606,14 +2484,35 @@ var tray = () => {
     const content = contentRow(items, state2.look.tray === "both");
     if (content) out.content = content;
   }
+  const openDevice = async () => {
+    const host = typeof $metrix === "undefined" ? null : $metrix;
+    const tried = [];
+    for (const [name, run] of [
+      ["panel.open", () => host?.panel?.open?.()],
+      ["togglePanel", () => host?.togglePanel?.()],
+      ["panel.toggle", () => host?.panel?.toggle?.()]
+    ]) {
+      try {
+        const result = await run();
+        if (result === void 0 || result === false) {
+          tried.push(`${name}: no result`);
+          continue;
+        }
+        return;
+      } catch (error) {
+        tried.push(`${name}: ${error?.message ?? error}`);
+      }
+    }
+    notify("Device", tried.length ? tried.join(" | ") : "panel API unavailable");
+  };
   out.menu = [
-    { id: "device", label: t("menu.device", language), onClick: () => void openPanel() },
+    { id: "device", label: t("menu.device", language), onClick: () => void openDevice() },
     {
       id: "settings",
       label: t("device.settings", language),
       onClick: () => {
         setView("settings");
-        void openPanel();
+        void openDevice();
       }
     },
     { separator: true, id: "sep" },

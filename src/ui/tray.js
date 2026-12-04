@@ -1,7 +1,7 @@
 // 菜单栏：LED 条 + 百分比（默认）或 12 点环。
 // 宿主把 tray.content / iconAnimation 的内联 SVG 模板化成单色，所以这里只表达形状，文字用系统字体。
 import { barSvg, ringSvg, litCount, abbr } from "../led/surfaces.js";
-import { openPanel } from "../host.js";
+import { notify } from "../host.js";
 import { usedNow } from "../led/time.js";
 import { t } from "../i18n.js";
 import { visible, getState, lang, setView, refresh } from "../store.js";
@@ -93,14 +93,38 @@ export const tray = () => {
   // 上游的 Mini 浮窗、入门指南、更新、退出在宿主里没有等价能力：
   // 用户明确不要独立窗口；$metrix.quit() 会退出整个 Metrix.Bar，破坏性太大。
   // 窗口切换与菜单栏样式上游放在设备键与设置里，右键不放。
+  // 「设备」在菜单栏菜单回调里打开面板：宿主可能不认 panel.open()，
+  // 所以依次尝试几种入口，失败时用通知把原因打出来（否则用户只看到「点了没反应」）。
+  const openDevice = async () => {
+    const host = typeof $metrix === "undefined" ? null : $metrix;
+    const tried = [];
+    for (const [name, run] of [
+      ["panel.open", () => host?.panel?.open?.()],
+      ["togglePanel", () => host?.togglePanel?.()],
+      ["panel.toggle", () => host?.panel?.toggle?.()],
+    ]) {
+      try {
+        const result = await run();
+        if (result === undefined || result === false) {
+          tried.push(`${name}: no result`);
+          continue;
+        }
+        return;
+      } catch (error) {
+        tried.push(`${name}: ${error?.message ?? error}`);
+      }
+    }
+    notify("Device", tried.length ? tried.join(" | ") : "panel API unavailable");
+  };
+
   out.menu = [
-    { id: "device", label: t("menu.device", language), onClick: () => void openPanel() },
+    { id: "device", label: t("menu.device", language), onClick: () => void openDevice() },
     {
       id: "settings",
       label: t("device.settings", language),
       onClick: () => {
         setView("settings");
-        void openPanel();
+        void openDevice();
       },
     },
     { separator: true, id: "sep" },

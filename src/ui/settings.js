@@ -128,18 +128,6 @@ const generalPage = (language) => {
         onPick: (v) => setLook({ tray: v }),
       }),
     ),
-    Field(
-      t("look.language", language),
-      Choice({
-        options: [
-          { value: "auto", label: "AUTO" },
-          { value: "en", label: "EN" },
-          { value: "zh", label: "ZH" },
-        ],
-        value: look.lang,
-        onPick: (v) => setLook({ lang: v }),
-      }),
-    ),
     Row({ tw: "justify-end pt-[4px]" }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" })),
   );
 };

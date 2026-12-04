@@ -105,17 +105,7 @@ Built-in sources reuse the logins you already have:
 
 Custom relays: open Settings → SOURCES → ADD RELAY and pick sub2api, new-api / one-api, OpenRouter or a generic endpoint. Network access to the relay host is requested on demand and revoked when the relay is removed. Relay API keys live in the system credential store.
 
-The panel shows one source per page: swipe or scroll to change source, tap a source key to hide it, tap 5H / 7D / 5H 7D to change windows. Appearance, menu bar style, language and alerts live in Settings. The panel refreshes every 5 minutes.]]><locale lang="zh-Hans"><![CDATA[点阵 LED 屏上的 TokenBar。
-
-内置数据源直接复用本机已登录的 AI 工具：
-- Claude Code：macOS 钥匙串或 ~/.claude/.credentials.json（路径可改），也可在设置里粘贴 token。
-- Codex：~/.codex/auth.json（路径可改），先运行 codex login。
-- Gemini：运行 gemini 登录后读取 ~/.gemini/oauth_creds.json。
-- Grok：运行 grok 登录后读取 ~/.grok/auth.json。
-
-自定义中转站：打开 设置 → 数据源 → 添加中转站，可选 sub2api、new-api / one-api、OpenRouter 或通用接口。新增时按需申请该域名的网络权限，删除时自动回收。中转站 API Key 保存在系统钥匙串。
-
-面板每页显示一个数据源：拖拽或滚轮切换，点击数据源键可隐藏，点击 5H / 7D / 5H 7D 切换窗口。外观、菜单栏样式、语言与提醒都在设置里。面板每 5 分钟自动刷新。]]></locale></docs>
+The panel shows one source per page: swipe or scroll to change source, tap a source key to hide it, tap 5H / 7D / 5H 7D to change windows. Appearance, menu bar style, language and alerts live in Settings. The panel refreshes every 5 minutes.]]></docs>
 
   <script apis="${APIS.join(" ")}"><![CDATA[
 ${js}
