@@ -130,29 +130,6 @@ export const openSettings = async (section) => {
   }
 };
 
-/** 独立窗口置顶（Mini 浮窗的「始终在最前」）。返回是否真的生效。 */
-export const setAlwaysOnTop = async (value) => {
-  const host = m();
-  if (!host || !host.panel || typeof host.panel.setAlwaysOnTop !== "function") return false;
-  try {
-    const state = await host.panel.setAlwaysOnTop(Boolean(value));
-    return Boolean(state?.alwaysOnTopEffective ?? state?.alwaysOnTop);
-  } catch {
-    return false;
-  }
-};
-
-/** 当前面板状态（open / mode / alwaysOnTop…）；宿主不支持时返回 null。 */
-export const panelState = async () => {
-  const host = m();
-  if (!host || !host.panel || typeof host.panel.state !== "function") return null;
-  try {
-    return await host.panel.state();
-  } catch {
-    return null;
-  }
-};
-
 export const schedule = (ms) => {
   const host = m();
   if (!host || typeof host.schedule !== "function") return;

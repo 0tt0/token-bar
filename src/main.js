@@ -1,5 +1,5 @@
 // Worker 入口：scheduled 取数、render 出各 surface、event 处理生命周期。
-import { refresh, syncInputs, getState, isStale, applyAlwaysOnTop } from "./store.js";
+import { refresh, syncInputs, getState, isStale } from "./store.js";
 import { devicePanel } from "./ui/device.js";
 import { settingsPanel } from "./ui/settings.js";
 import { tray } from "./ui/tray.js";
@@ -43,9 +43,6 @@ export default {
 
   async event(name, payload) {
     const type = payload?.type;
-    // 置顶只在这一处应用一次（Worker 启动）。setAlwaysOnTop 会持久化并重建窗口，
-    // 在 event("panel") 里反复调用会让 frameless 窗口刚打开就被关掉。
-    if (name === "lifecycle" && type === "start") void applyAlwaysOnTop();
     if (name === "lifecycle" && type === "expand" && isStale()) void refresh();
     if (name === "system" && type === "network.change") void refresh();
     if (name === "system" && type === "power.resume") void refresh();

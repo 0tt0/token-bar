@@ -3,7 +3,7 @@ import { loadAllBuiltins, BUILTIN_IDS } from "./api/builtin.js";
 import { loadRelay, loadRelayConfigs, readRelayTokens } from "./api/relay.js";
 import { errorText } from "./api/http.js";
 import { readJSON, writeJSON, readText, writeText } from "./persist.js";
-import { invalidate, appLocale, setAlwaysOnTop } from "./host.js";
+import { invalidate, appLocale } from "./host.js";
 import { runAlerts } from "./alerts.js";
 import { resolveLang } from "./i18n.js";
 import { baseColor, DEFAULT_COLORS } from "./led/theme.js";
@@ -23,7 +23,6 @@ export const DEFAULT_LOOK = {
   warnRed: true,
   tray: "both",
   lang: "auto",
-  alwaysOnTop: true,
   alerts: { t80: true, t95: true, reset: true },
 };
 
@@ -183,13 +182,8 @@ export const pickWindows = (provider) => {
 export const setLook = (patch) => {
   state.look = mergeLook({ ...state.look, ...patch });
   writeJSON(KEYS.look, state.look);
-  // 置顶是宿主窗口属性，改了要立刻落到窗口上
-  if ("alwaysOnTop" in patch) void setAlwaysOnTop(state.look.alwaysOnTop);
   invalidate();
 };
-
-/** 应用已保存的置顶偏好（Worker 启动 / 窗口重建后调用）。 */
-export const applyAlwaysOnTop = () => setAlwaysOnTop(state.look.alwaysOnTop);
 
 export const setLookColor = (key, value) => setLook({ colors: { ...state.look.colors, [key]: value } });
 

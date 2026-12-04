@@ -101,9 +101,8 @@ export const device = (viewport) => {
   const list = visible();
   const active = current();
   const now = Math.round(Date.now() / 1000);
-  // 屏宽跟随窗口宽度：点距 = 屏宽 / 123，窗口拉大点阵就变粗（TokenBar 的 ⌘+ / ⌘-）。
-  // 高度方向不加行：31 行 × 123 列已经吃满 Canvas 的 path points 预算，
-  // 加行只会在机身下方留白，所以窗口拉高时改为机身垂直居中。
+  // 屏宽跟随面板内容区宽度：点距 = 屏宽 / 123，面板变宽点阵就变粗。
+  // 高度方向不加行：31 行 × 123 列已经吃满 Canvas 的 path points 预算。
   const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
   const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
   const page = drawPage({
@@ -118,7 +117,6 @@ export const device = (viewport) => {
 
   const body = Column(
     { padding: BODY, gap: 8, fillWidth: true },
-    // 屏是交互区（拖拽翻页），所以不标 dragWindow；按键行与边距才是拖动区
     Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
     keysRow(list, active, language),
   );
@@ -139,9 +137,8 @@ export const device = (viewport) => {
         ],
       },
       borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
-      // 透明材质下宿主不给边框与阴影，机身自己投影才能浮在桌面上
+      // transparent 材质下宿主不给边框与阴影，机身自己投影才能浮在桌面上
       shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" },
-      dragWindow: true,
     },
     body,
   );
@@ -154,10 +151,6 @@ export const device = (viewport) => {
 
 export const devicePanel = (viewport) => {
   const { node, height } = device(viewport);
-  // 窗口拉宽 → 点阵等比变粗（TokenBar 的 ⌘+ / ⌘-）；拉高 → 机身垂直居中，四周留透明
-  return h(
-    "Column",
-    { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true, fillHeight: true, justify: "center", alignItems: "center" },
-    node,
-  );
+  // flyout 按内容撑高，所以不设 fillHeight / justify；屏宽仍跟随 viewport（宿主缩放或改宽度时点阵变粗）
+  return h("Column", { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true }, node);
 };

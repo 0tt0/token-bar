@@ -32,7 +32,7 @@ src/
 │  └─ svg.js          Grid → 内联 SVG（零长度线段 path 压缩）
 └─ ui/
    ├─ kit.js          h() 与原子组件（Led / Key / Dot / Hairline）
-   ├─ device.js       机身 + 点阵屏 + 按键区 + 拖拽 / 滚轮翻页；屏宽跟随窗口、机身投影与拖动区
+   ├─ device.js       机身 + 点阵屏 + 按键区 + 拖拽 / 滚轮翻页；屏宽跟随面板宽度、机身自带投影
    ├─ settings.js     LED 风格设置视图（外观 / 数据源 / 提醒 / 关于）+ 中转站表单
    ├─ tray.js         菜单栏：LED 条 + %、12 点环、右键菜单
    ├─ notch.js        刘海 compact / minimal / expanded / activity
@@ -120,10 +120,10 @@ curl -fsS -H "$AUTH" -H "Content-Type: application/json" --data-binary @check.js
   `/v0/check` 无法模拟指针输入，这部分只能真机验证（等价入口：分页点、源键）。
 - **动态网络授权**（`$metrix.permissions.request`）必须在同步的用户激活内调用：只在「保存中转站」的
   按钮 `onClick` 里申请，不在 `scheduled` / `render` 里调。
-- **无边框悬浮窗口**：`open-mode="window"` + `window-style="frameless"` + `material="transparent"`；
-  机身自带 `shadow`，`dragWindow: true` 标拖动区，屏宽跟随 `env.viewport.width`（窗口拉宽点阵变粗）。
-  两个坑：`setAlwaysOnTop` 只能在 `lifecycle/start` 调一次（它在 `event("panel")` 里会重建并关掉窗口）；
-  不要把 `env.viewport.height` 喂给点阵加行（会与 `preferredHeight` 循环膨胀）。
+- **透明材质**：`material="transparent"`（配合 `open-mode="flyout"`）会移除宿主的填充 / 边框 / 阴影，
+  机身自己画圆角、描边与 `shadow`。flyout 是 popover，**失焦即关**，命令行打开会被立刻关掉——
+  渲染正确性用 `/v0/check` 的 panel 截图验证。
+- **不要把面板高度喂给点阵加行**：`env.viewport.height` → 加行 → `preferredHeight` 变大 → 循环膨胀。
 
 ## 与 TokenBar 的差异（技术原因）
 
@@ -134,8 +134,8 @@ curl -fsS -H "$AUTH" -H "Content-Type: application/json" --data-binary @check.js
 | 设置 | 独立窗口四页（含配对 / 服务器 / 本地 API / Webhook） | 面板内 LED 视图（外观 / 数据源 / 提醒 / 关于） | 宿主没有独立设置窗口；配对与服务器能力不存在 |
 | 余额型源 | 无 | 「BAL」布局（不填充 + 金额 + `--:--`） | 中转站多为余额而非百分比窗口 |
 | 拖拽跟手 | 页面随手指偏移 | 松手时判定翻页 | 每帧重绘 3.8k–6.4k 条命令代价过高 |
-| 高度富余时加行 | `rows = max(31, h/dot)` | 固定 31 行 + 机身垂直居中 | 加行必然超出 Canvas 的 path points 预算 |
-| ⌘⌃F 全屏 | 原生全屏 | 宿主窗口自带（`$metrix.panel.setFullScreen`） | — |
+| 高度富余时加行 | `rows = max(31, h/dot)` | 固定 31 行 | 加行必然超出 Canvas 的 path points 预算 |
+| 独立无边框设备窗口 / 置顶 Mini 浮窗 | 有（可拖动、⌘± 缩放、跨全屏 app） | 菜单栏 flyout + 透明材质 | 用户明确不要独立窗口 |
 | 锁屏配件 / Watch / 手机 / 硬件屏 | 有 | 无 | 宿主只有 tray / panel / notch / widget |
 | 多语言 | PT / EN | EN / zh-Hans | 跟随宿主 `app.locale` |
 
