@@ -1,0 +1,2823 @@
+<bar protocol-version="0"
+     id="token-bar"
+     title="TokenBar"
+     version="0.1.0"
+     min-app-version="0.4.0"
+     license="Apache-2.0"
+     category="ai"
+     refresh="5m"
+     placements="menubar"
+     open-mode="flyout"
+     material="solid"
+     widget="true"
+     notch="true"
+     description="Claude, Codex, Gemini, Grok and custom AI relay usage limits on a dot-matrix LED display, with reset countdowns."
+     homepage="https://github.com/0tt0/token-bar"
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%225.5%22%20fill%3D%22%230d0d12%22%2F%3E%3Ccircle%20cx%3D%2212.00%22%20cy%3D%224.80%22%20r%3D%220.9%22%20fill%3D%22%239e5cff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2213.86%22%20cy%3D%225.05%22%20r%3D%220.9%22%20fill%3D%22%239665fe%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.60%22%20cy%3D%225.76%22%20r%3D%220.9%22%20fill%3D%22%238f6efd%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2217.09%22%20cy%3D%226.91%22%20r%3D%220.9%22%20fill%3D%22%238777fc%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.24%22%20cy%3D%228.40%22%20r%3D%220.9%22%20fill%3D%22%237f80fb%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.95%22%20cy%3D%2210.14%22%20r%3D%220.9%22%20fill%3D%22%237889fa%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2219.20%22%20cy%3D%2212.00%22%20r%3D%220.9%22%20fill%3D%22%237092f9%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.95%22%20cy%3D%2213.86%22%20r%3D%220.9%22%20fill%3D%22%23699bf9%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.24%22%20cy%3D%2215.60%22%20r%3D%220.9%22%20fill%3D%22%2361a3f8%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2217.09%22%20cy%3D%2217.09%22%20r%3D%220.9%22%20fill%3D%22%2359acf7%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.60%22%20cy%3D%2218.24%22%20r%3D%220.9%22%20fill%3D%22%2352b5f6%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2213.86%22%20cy%3D%2218.95%22%20r%3D%220.9%22%20fill%3D%22%234abef5%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212.00%22%20cy%3D%2219.20%22%20r%3D%220.9%22%20fill%3D%22%2342c7f4%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2210.14%22%20cy%3D%2218.95%22%20r%3D%220.9%22%20fill%3D%22%233bd0f3%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%228.40%22%20cy%3D%2218.24%22%20r%3D%220.9%22%20fill%3D%22%2333d9f2%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%226.91%22%20cy%3D%2217.09%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.76%22%20cy%3D%2215.60%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.05%22%20cy%3D%2213.86%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%224.80%22%20cy%3D%2212.00%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.05%22%20cy%3D%2210.14%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.76%22%20cy%3D%228.40%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%226.91%22%20cy%3D%226.91%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%228.40%22%20cy%3D%225.76%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%2210.14%22%20cy%3D%225.05%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%228.40%22%20cy%3D%2215.20%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2210.20%22%20cy%3D%2213.60%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212.00%22%20cy%3D%2212.00%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2213.80%22%20cy%3D%2210.40%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.60%22%20cy%3D%228.80%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%228.65%22%20cy%3D%229.05%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2210.15%22%20cy%3D%229.05%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%228.65%22%20cy%3D%2210.55%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2210.15%22%20cy%3D%2210.55%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2213.85%22%20cy%3D%2213.45%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2215.35%22%20cy%3D%2213.45%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2213.85%22%20cy%3D%2214.95%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2215.35%22%20cy%3D%2214.95%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+
+  <locale lang="zh-Hans" title="TokenBar" description="在点阵 LED 屏上查看 Claude、Codex、Gemini、Grok 与自定义 AI 中转站的用量限额与重置倒计时。" />
+
+  <permissions>
+    <network origin="https://api.anthropic.com" />
+    <network origin="https://platform.claude.com" />
+    <network origin="https://chatgpt.com" />
+    <network origin="https://auth.openai.com" />
+    <network origin="https://cloudcode-pa.googleapis.com" />
+    <network origin="https://cli-chat-proxy.grok.com" />
+    <network origin="https://openrouter.ai" />
+    <file path="{{ inputs.claudeCredentials }}" />
+    <file path="{{ inputs.codexAuth }}" />
+    <file path="~/.gemini/oauth_creds.json" />
+    <file path="~/.grok/auth.json" />
+    <credential service="Claude Code-credentials" account="{{ user.name }}" />
+    <credential service="Claude Code-credentials" account="claude-code-user" />
+  </permissions>
+
+  <inputs>
+    <input name="claudeCredentials"
+           type="file"
+           label="Claude credentials file"
+           default="~/.claude/.credentials.json"
+           help="OAuth credentials written by Claude Code. On macOS the Keychain item is read as well.">
+      <locale lang="zh-Hans" label="Claude 凭据文件" help="Claude Code 写下的 OAuth 凭据。在 macOS 上也会读取钥匙串项目。" />
+    </input>
+    <input name="codexAuth"
+           type="file"
+           label="Codex auth file"
+           default="~/.codex/auth.json"
+           help="Login state from the Codex CLI. Run codex login first.">
+      <locale lang="zh-Hans" label="Codex 认证文件" help="Codex CLI 的登录状态，先运行 codex login。" />
+    </input>
+    <input name="claude"
+           type="secret"
+           label="Claude credentials override"
+           placeholder="access token or credentials JSON"
+           help="Optional manual override stored in the system credential store. Takes priority over the file and the Keychain.">
+      <locale lang="zh-Hans" label="Claude 凭据（手动覆盖）" placeholder="access token 或 credentials JSON" help="可选，粘贴 Claude access token 或 credentials JSON；仅保存在系统钥匙串，优先于文件与钥匙串。" />
+    </input>
+    <input name="relayTokens"
+           type="secret"
+           label="Relay API keys (managed)"
+           help="Managed automatically when you add or edit custom relays in the panel.">
+      <locale lang="zh-Hans" label="中转站密钥（自动管理）" help="在面板中添加或编辑自定义中转站时自动保存在系统钥匙串中，无需手动填写。" />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[TokenBar on a dot-matrix LED display.
+
+Built-in sources reuse the logins you already have:
+- Claude Code: macOS Keychain item or ~/.claude/.credentials.json (path configurable), or paste a token in Settings.
+- Codex: ~/.codex/auth.json (path configurable); run codex login first.
+- Gemini: ~/.gemini/oauth_creds.json after signing in with gemini.
+- Grok: ~/.grok/auth.json after signing in with grok.
+
+Custom relays: open Settings → SOURCES → ADD RELAY and pick sub2api, new-api / one-api, OpenRouter or a generic endpoint. Network access to the relay host is requested on demand and revoked when the relay is removed. Relay API keys live in the system credential store.
+
+The panel shows one source per page: swipe or scroll to change source, tap a source key to hide it, tap 5H / 7D / 5H 7D to change windows. Appearance, menu bar style, language and alerts live in Settings. The panel refreshes every 5 minutes.]]><locale lang="zh-Hans"><![CDATA[点阵 LED 屏上的 TokenBar。
+
+内置数据源直接复用本机已登录的 AI 工具：
+- Claude Code：macOS 钥匙串或 ~/.claude/.credentials.json（路径可改），也可在设置里粘贴 token。
+- Codex：~/.codex/auth.json（路径可改），先运行 codex login。
+- Gemini：运行 gemini 登录后读取 ~/.gemini/oauth_creds.json。
+- Grok：运行 grok 登录后读取 ~/.grok/auth.json。
+
+自定义中转站：打开 设置 → 数据源 → 添加中转站，可选 sub2api、new-api / one-api、OpenRouter 或通用接口。新增时按需申请该域名的网络权限，删除时自动回收。中转站 API Key 保存在系统钥匙串。
+
+面板每页显示一个数据源：拖拽或滚轮切换，点击数据源键可隐藏，点击 5H / 7D / 5H 7D 切换窗口。外观、菜单栏样式、语言与提醒都在设置里。面板每 5 分钟自动刷新。]]></locale></docs>
+
+  <script apis="app auth localStorage notification shell"><![CDATA[
+// src/host.js
+var m = () => typeof $metrix === "undefined" ? null : $metrix;
+var readFileText = async (path) => {
+  const host = m();
+  if (host && typeof host.readFile === "function") {
+    const text = await host.readFile(path);
+    if (!text || !text.trim()) throw new Error(`\u7A7A\u6587\u4EF6\uFF1A${path}`);
+    return text;
+  }
+  if (host && host.files && typeof host.files.read === "function") {
+    const bytes = await host.files.read(path, { length: 1048576 });
+    if (!bytes || !bytes.length) throw new Error(`\u7A7A\u6587\u4EF6\uFF1A${path}`);
+    return new TextDecoder().decode(bytes);
+  }
+  throw new Error(`ENOENT: ${path}`);
+};
+var readJSONFile = async (path) => JSON.parse(await readFileText(path));
+var secret = (name) => {
+  const host = m();
+  if (!host || typeof host.secret !== "function") return "";
+  try {
+    return host.secret(name) ?? "";
+  } catch {
+    return "";
+  }
+};
+var setSecret = async (name, value) => {
+  const host = m();
+  if (!host || typeof host.setSecret !== "function") throw new Error("\u5F53\u524D Metrix.Bar \u7248\u672C\u4E0D\u652F\u6301\u4FDD\u5B58\u5BC6\u94A5");
+  await host.setSecret(name, value);
+};
+var deleteSecret = async (name) => {
+  const host = m();
+  if (host && typeof host.deleteSecret === "function") await host.deleteSecret(name);
+};
+var readCredential = async (service, account) => {
+  const host = m();
+  if (!host || typeof host.readCredential !== "function") return null;
+  if (host.platform && host.platform !== "darwin") return null;
+  try {
+    const item = await host.readCredential(service, account);
+    return item && item.trim() ? item : null;
+  } catch {
+    return null;
+  }
+};
+var invalidate = () => {
+  const host = m();
+  if (host && typeof host.invalidate === "function") host.invalidate();
+};
+var requestNetwork = async (origin, allowHttp = false) => {
+  const host = m();
+  if (!host || !host.permissions || typeof host.permissions.request !== "function") {
+    throw new Error("\u5F53\u524D Metrix.Bar \u7248\u672C\u4E0D\u652F\u6301\u6309\u9700\u6388\u6743");
+  }
+  const result = await host.permissions.request({
+    network: [{ origin, fromURL: true, ...allowHttp ? { allowHTTP: true } : {} }]
+  });
+  return Boolean(result && result.granted);
+};
+var revokeNetwork = async (origin) => {
+  const host = m();
+  if (!host || !host.permissions || typeof host.permissions.revoke !== "function") return;
+  try {
+    await host.permissions.revoke({ network: [origin] });
+  } catch {
+  }
+};
+var platform = () => m()?.platform ?? "darwin";
+var userName = () => m()?.userName ?? "";
+var appLocale = () => m()?.app?.locale ?? "en";
+var notify = (title, body, tag2) => {
+  if (typeof Notification === "undefined") return null;
+  try {
+    return new Notification(title, { body, tag: tag2, group: "token-bar" });
+  } catch {
+    return null;
+  }
+};
+var openURL = (url) => {
+  const host = m();
+  if (host && typeof host.openURL === "function") host.openURL(url);
+};
+
+// src/api/http.js
+var errorText = (error) => {
+  if (!error) return "\u672A\u77E5\u9519\u8BEF";
+  if (typeof error === "string") return error;
+  if (error instanceof Error) return error.message || String(error);
+  try {
+    return JSON.stringify(error);
+  } catch {
+    return String(error);
+  }
+};
+var fetchWithTimeout = async (url, init = {}, timeoutMs = 12e3) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    const body = await response.arrayBuffer();
+    return new Response(body.byteLength ? body : null, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+var requestJSON = async (url, init, rateLimitMessage) => {
+  const response = await fetchWithTimeout(url, init);
+  if (response.status === 429 && rateLimitMessage) throw new Error(rateLimitMessage);
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    throw new Error(`HTTP ${response.status}${body ? `\uFF1A${body.slice(0, 120)}` : ""}`);
+  }
+  return await response.json();
+};
+var requestJSONLoose = async (url, init, timeoutMs) => {
+  const response = await fetchWithTimeout(url, init, timeoutMs);
+  const text = await response.text().catch(() => "");
+  let json = null;
+  try {
+    const parsed = text ? JSON.parse(text) : null;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) json = parsed;
+  } catch {
+  }
+  if (!response.ok) {
+    const err = json?.error;
+    const message = (typeof err === "object" ? asText(err?.message) : asText(err)) ?? asText(json?.message) ?? asText(json?.detail);
+    throw new Error(message ? `HTTP ${response.status}\uFF1A${message}` : `HTTP ${response.status}`);
+  }
+  if (!json) throw new Error("\u63A5\u53E3\u672A\u8FD4\u56DE\u6709\u6548 JSON\uFF0C\u8BF7\u68C0\u67E5\u5730\u5740\u4E0E\u8DEF\u5F84");
+  return json;
+};
+var asNumber = (value) => {
+  if (value === null || value === void 0 || value === "") return void 0;
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isFinite(n) ? n : void 0;
+};
+var asText = (value) => typeof value === "string" && value.trim() ? value.trim() : void 0;
+var asSeconds = (value) => {
+  const n = asNumber(value);
+  if (n !== void 0 && n > 0) return n < 1e10 ? n : Math.round(n / 1e3);
+  if (typeof value !== "string" || !value.trim()) return void 0;
+  const parsed = Date.parse(value);
+  return Number.isFinite(parsed) ? Math.round(parsed / 1e3) : void 0;
+};
+var clampPct = (value) => Math.round(Math.max(0, Math.min(100, value)) * 100) / 100;
+
+// src/api/model.js
+var HOUR = 3600;
+var DAY = 86400;
+var spanLabel = (seconds) => {
+  if (!seconds || seconds <= 0) return null;
+  const minutes = seconds / 60;
+  if (minutes < 60) return `${Math.round(minutes)}M`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)}H`;
+  if (minutes <= 43200) return `${Math.round(minutes / 1440)}D`;
+  return `${Math.round(minutes / 43200)}M`;
+};
+var makeWindow = ({ id, usedPercent, resetsAt, span, name }) => ({
+  id,
+  label: spanLabel(span) ?? (name ? String(name).toUpperCase().slice(0, 8) : String(id).toUpperCase().slice(0, 8)),
+  usedPercent,
+  resetsAt: resetsAt ?? null,
+  windowMinutes: span ? Math.round(span / 60) : null
+});
+var sortWindows = (windows) => [...windows].sort((a, b) => {
+  const sa = a.windowMinutes ?? Number.POSITIVE_INFINITY;
+  const sb = b.windowMinutes ?? Number.POSITIVE_INFINITY;
+  return sa - sb;
+});
+var makeProvider = ({ id, kind, name, status = "ok", plan, url, windows = [], balance = null, extras = [], error, hint, updatedAt }) => ({
+  id,
+  kind,
+  name,
+  status,
+  plan: plan ?? null,
+  url: url ?? null,
+  windows: sortWindows(windows),
+  balance: balance ?? null,
+  extras,
+  error: error ?? null,
+  hint: hint ?? null,
+  updatedAt: updatedAt ?? Math.round(Date.now() / 1e3)
+});
+var failedProvider = ({ id, kind, name, url, hint }, error) => {
+  const message = typeof error === "string" ? error : error?.message ?? String(error);
+  return makeProvider({
+    id,
+    kind,
+    name,
+    url,
+    hint,
+    status: /ENOENT|空文件|not found|no such file|does not exist|cannot find the (file|path)|尚未登录|未配置凭据/i.test(message) ? "missing" : "error",
+    error: message
+  });
+};
+
+// src/api/builtin.js
+var CLAUDE_CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
+var CODEX_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
+var DEFAULT_CLAUDE_PATH = "~/.claude/.credentials.json";
+var DEFAULT_CODEX_PATH = "~/.codex/auth.json";
+var GEMINI_PATH = "~/.gemini/oauth_creds.json";
+var GROK_PATH = "~/.grok/auth.json";
+var BUILTIN_IDS = ["claude", "codex", "gemini", "grok"];
+var NAMES = { claude: "Claude", codex: "Codex", gemini: "Gemini", grok: "Grok" };
+var USAGE_URLS = {
+  claude: "https://claude.ai/settings/usage",
+  codex: "https://chatgpt.com/settings/usage?tab=overview",
+  gemini: "https://gemini.google.com",
+  grok: "https://grok.com"
+};
+var HINTS = {
+  claude: "\u8FD0\u884C claude \u767B\u5F55\uFF0C\u6216\u5728\u8BBE\u7F6E\u91CC\u7C98\u8D34\u51ED\u636E",
+  codex: "\u8FD0\u884C codex login",
+  gemini: "\u8FD0\u884C gemini \u5B8C\u6210 Google \u767B\u5F55",
+  grok: "\u8FD0\u884C grok \u767B\u5F55"
+};
+var CLAUDE_PLANS = { pro: "Pro", max: "Max", team: "Team", enterprise: "Enterprise" };
+var CODEX_PLANS = {
+  free: "Free",
+  go: "Go",
+  plus: "Plus",
+  pro: "Pro",
+  prolite: "Pro Lite",
+  team: "Team",
+  enterprise: "Enterprise",
+  edu: "Edu"
+};
+var formatCents = (cents) => {
+  const dollars = cents / 100;
+  return `$${cents % 100 ? dollars.toFixed(2) : dollars.toFixed(0)}`;
+};
+var claudeCache;
+var codexCache;
+var parseClaude = (raw) => {
+  const text = raw.trim();
+  if (!text) return void 0;
+  if (!text.startsWith("{")) return { access: text };
+  try {
+    const root = JSON.parse(text);
+    const inner = root.claudeAiOauth ?? root.claudeAiOAuth ?? root;
+    const access = asText(inner.accessToken) ?? asText(inner.access_token);
+    if (!access) return void 0;
+    const subType = asText(inner.subscriptionType)?.toLowerCase();
+    return {
+      access,
+      refresh: asText(inner.refreshToken) ?? asText(inner.refresh_token),
+      expiresAt: asSeconds(inner.expiresAt ?? inner.expires_at ?? inner.expiry_date),
+      plan: subType ? CLAUDE_PLANS[subType] : void 0
+    };
+  } catch {
+    return void 0;
+  }
+};
+var readClaudeRaw = async (credPath) => {
+  const override = secret("claude");
+  if (override.trim()) return override;
+  if (credPath.trim()) {
+    try {
+      const text = await readFileText(credPath.trim());
+      if (text.trim()) return text;
+    } catch {
+    }
+  }
+  const user = userName();
+  const candidates = /^[a-zA-Z0-9._-]+$/.test(user) ? [user, "claude-code-user"] : ["claude-code-user"];
+  for (const account of new Set(candidates)) {
+    const item = await readCredential("Claude Code-credentials", account);
+    if (item) return item;
+  }
+  throw new Error("\u672A\u914D\u7F6E\u51ED\u636E");
+};
+var refreshClaude = async (cred) => {
+  if (!cred.refresh) throw new Error("\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u8FD0\u884C claude \u91CD\u65B0\u767B\u5F55");
+  const body = new URLSearchParams({
+    grant_type: "refresh_token",
+    refresh_token: cred.refresh,
+    client_id: CLAUDE_CLIENT_ID
+  });
+  const data = await requestJSON("https://platform.claude.com/v1/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
+    body
+  });
+  const access = asText(data.access_token);
+  if (!access) throw new Error("\u51ED\u636E\u5237\u65B0\u5931\u8D25");
+  return {
+    access,
+    refresh: asText(data.refresh_token) ?? cred.refresh,
+    expiresAt: Math.round(Date.now() / 1e3) + (asNumber(data.expires_in) ?? 3600),
+    plan: cred.plan
+  };
+};
+var fetchClaude = async ({ claudeCredentials }) => {
+  const raw = await readClaudeRaw(claudeCredentials || DEFAULT_CLAUDE_PATH);
+  let cred = claudeCache?.source === raw ? claudeCache.value : parseClaude(raw);
+  if (!cred) throw new Error("\u51ED\u636E\u683C\u5F0F\u65E0\u6548");
+  if (cred.expiresAt && cred.expiresAt < Math.round(Date.now() / 1e3) + 60 && cred.refresh) {
+    cred = await refreshClaude(cred);
+    claudeCache = { source: raw, value: cred };
+  }
+  const load = (access) => requestJSON(
+    "https://api.anthropic.com/api/oauth/usage",
+    { headers: { Authorization: `Bearer ${access}`, "anthropic-beta": "oauth-2025-04-20", Accept: "application/json" } },
+    "Anthropic \u6B63\u5728\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5"
+  );
+  let data;
+  try {
+    data = await load(cred.access);
+  } catch (error) {
+    if (!/HTTP 401/.test(errorText(error)) || !cred.refresh) throw error;
+    cred = await refreshClaude(cred);
+    claudeCache = { source: raw, value: cred };
+    data = await load(cred.access);
+  }
+  const windows = [];
+  const add = (key, span, name) => {
+    const box = data[key];
+    const used = asNumber(box?.utilization);
+    if (!box || used === void 0) return;
+    windows.push(makeWindow({ id: key, usedPercent: clampPct(used), resetsAt: asSeconds(box.resets_at), span, name }));
+  };
+  add("five_hour", 5 * HOUR);
+  add("seven_day", 7 * DAY);
+  add("seven_day_opus", 7 * DAY, "Opus");
+  add("seven_day_sonnet", 7 * DAY, "Sonnet");
+  add("seven_day_oauth_apps", 7 * DAY, "OAuth apps");
+  const extras = [];
+  const extraRaw = data.extra_usage;
+  const extraUsed = asNumber(extraRaw?.used_credits);
+  const extraLimit = asNumber(extraRaw?.monthly_limit);
+  if (extraRaw?.is_enabled === true && extraUsed !== void 0 && extraLimit !== void 0 && extraLimit > 0) {
+    extras.push({
+      id: "extra-usage",
+      label: "Extra usage",
+      value: `${formatCents(extraUsed)} / ${formatCents(extraLimit)}`
+    });
+  }
+  if (!windows.length && !extras.length) throw new Error("Claude \u672A\u8FD4\u56DE\u914D\u989D");
+  return makeProvider({ id: "claude", kind: "builtin", name: NAMES.claude, url: USAGE_URLS.claude, plan: cred.plan, windows, extras });
+};
+var refreshCodex = async (cred) => {
+  if (!cred.refresh) throw new Error("Codex \u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8FD0\u884C codex login");
+  const data = await requestJSON("https://auth.openai.com/oauth/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      client_id: CODEX_CLIENT_ID,
+      grant_type: "refresh_token",
+      refresh_token: cred.refresh,
+      scope: "openid profile email"
+    })
+  });
+  const access = asText(data.access_token);
+  if (!access) throw new Error("Codex \u5237\u65B0\u5931\u8D25\uFF0C\u8FD0\u884C codex login");
+  return { access, refresh: asText(data.refresh_token) ?? cred.refresh };
+};
+var parseCodexRateLimit = (rate, prefix, name) => {
+  if (!rate || typeof rate !== "object") return [];
+  const out = [];
+  for (const slot of ["primary_window", "secondary_window"]) {
+    const box = rate[slot];
+    const used = asNumber(box?.used_percent);
+    if (!box || used === void 0) continue;
+    const seconds = asNumber(box.limit_window_seconds) ?? 0;
+    const resetAfter = asNumber(box.reset_after_seconds);
+    out.push(
+      makeWindow({
+        id: `${prefix}:${seconds || slot}`,
+        usedPercent: clampPct(used),
+        resetsAt: asSeconds(box.reset_at) ?? (resetAfter !== void 0 ? Math.round(Date.now() / 1e3) + resetAfter : void 0),
+        span: seconds > 0 ? seconds : void 0,
+        name
+      })
+    );
+  }
+  return out;
+};
+var formatCodexPlan = (raw) => {
+  const key = (asText(raw) ?? "").toLowerCase().replace(/^chatgpt_/, "");
+  if (!key) return void 0;
+  return CODEX_PLANS[key] ?? key.split("_").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+};
+var fetchCodex = async ({ codexAuth }) => {
+  const path = (codexAuth || DEFAULT_CODEX_PATH).trim() || DEFAULT_CODEX_PATH;
+  const file = await readJSONFile(path);
+  const tokens = file.tokens ?? {};
+  const access = asText(tokens.access_token);
+  const account = asText(tokens.account_id);
+  if (!access) throw new Error("Codex \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0C\u8FD0\u884C codex login");
+  const source = JSON.stringify(tokens);
+  let cred = codexCache?.source === source ? codexCache.value : { access, refresh: asText(tokens.refresh_token) };
+  const load = async (token) => {
+    const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
+    if (account) headers["ChatGPT-Account-Id"] = account;
+    return requestJSON("https://chatgpt.com/backend-api/wham/usage", { headers }, "ChatGPT \u6B63\u5728\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+  };
+  let data;
+  try {
+    data = await load(cred.access);
+  } catch (error) {
+    const message = errorText(error);
+    if (!/HTTP 401/.test(message)) {
+      if (/HTTP 403/.test(message)) throw new Error("Codex \u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8FD0\u884C codex login");
+      throw error;
+    }
+    cred = await refreshCodex(cred);
+    codexCache = { source, value: cred };
+    data = await load(cred.access);
+  }
+  const windows = [
+    ...parseCodexRateLimit(data.rate_limit, "main"),
+    ...parseCodexRateLimit(data.code_review_rate_limit, "review", "Code review")
+  ];
+  if (Array.isArray(data.additional_rate_limits)) {
+    for (const item of data.additional_rate_limits) {
+      if (!item || typeof item !== "object") continue;
+      const limitName = asText(item.limit_name) ?? asText(item.metered_feature) ?? "Limit";
+      windows.push(...parseCodexRateLimit(item.rate_limit, `extra-${limitName}`, limitName));
+    }
+  }
+  const extras = [];
+  const credits = data.credits;
+  if (credits && typeof credits === "object") {
+    if (credits.unlimited === true) extras.push({ id: "credits", label: "Credits", value: "\u221E" });
+    else {
+      const balance = asNumber(credits.balance);
+      if (credits.has_credits && balance !== void 0 && balance > 0) {
+        extras.push({ id: "credits", label: "Credits", value: balance.toLocaleString("en-US", { maximumFractionDigits: 2 }) });
+      }
+    }
+  }
+  if (!windows.length && !extras.length) throw new Error("Codex \u672A\u8FD4\u56DE\u914D\u989D");
+  return makeProvider({ id: "codex", kind: "builtin", name: NAMES.codex, url: USAGE_URLS.codex, plan: formatCodexPlan(data.plan_type), windows, extras });
+};
+var fetchGemini = async () => {
+  const file = await readJSONFile(GEMINI_PATH);
+  const access = asText(file.access_token);
+  if (!access) throw new Error("Gemini \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0C\u8FD0\u884C gemini");
+  const expiry = asSeconds(file.expiry_date);
+  if (expiry && expiry < Math.round(Date.now() / 1e3)) throw new Error("\u767B\u5F55\u5DF2\u8FC7\u671F");
+  const headers = { Authorization: `Bearer ${access}`, "Content-Type": "application/json", Accept: "application/json" };
+  let project = asText(file.project_id);
+  let tier = "";
+  try {
+    const assist = await requestJSON("https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist", {
+      method: "POST",
+      headers,
+      body: "{}"
+    });
+    const projectValue = assist.cloudaicompanionProject;
+    if (typeof projectValue === "string") project = projectValue;
+    else if (projectValue && typeof projectValue === "object") project = asText(projectValue.id) ?? project;
+    tier = asText(assist.currentTier?.name) ?? asText(assist.currentTier?.id) ?? "";
+  } catch {
+  }
+  const quota = await requestJSON("https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(project ? { project } : {})
+  });
+  const buckets = Array.isArray(quota.buckets) ? quota.buckets : [];
+  const windows = [];
+  for (const bucket of buckets) {
+    const remaining = asNumber(bucket?.remainingFraction);
+    const model = asText(bucket?.modelId);
+    if (remaining === void 0 || !model) continue;
+    windows.push(
+      makeWindow({
+        id: model,
+        usedPercent: clampPct((1 - remaining) * 100),
+        resetsAt: asSeconds(bucket.resetTime),
+        name: model.replace(/^gemini-/i, "")
+      })
+    );
+  }
+  if (!windows.length) throw new Error("Gemini \u672A\u8FD4\u56DE\u914D\u989D");
+  windows.sort((a, b) => b.usedPercent - a.usedPercent);
+  return makeProvider({ id: "gemini", kind: "builtin", name: NAMES.gemini, url: USAGE_URLS.gemini, plan: tier || void 0, windows });
+};
+var fetchGrok = async () => {
+  const file = await readJSONFile(GROK_PATH);
+  let entry;
+  for (const [scope, value] of Object.entries(file)) {
+    if (!value || typeof value !== "object") continue;
+    if (!asText(value.key)) continue;
+    if (scope.startsWith("https://auth.x.ai") || scope.includes("/sign-in")) entry = value;
+  }
+  const access = asText(entry?.key);
+  if (!access) throw new Error("Grok \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0C\u8FD0\u884C grok \u767B\u5F55");
+  const expiry = asSeconds(entry?.expires_at);
+  if (expiry && expiry < Math.round(Date.now() / 1e3)) throw new Error("\u767B\u5F55\u5DF2\u8FC7\u671F");
+  const data = await requestJSON("https://cli-chat-proxy.grok.com/v1/billing?format=credits", {
+    headers: { Authorization: `Bearer ${access}`, "X-XAI-Token-Auth": "xai-grok-cli", Accept: "application/json" }
+  });
+  const config = data.config ?? {};
+  const used = asNumber(config.creditUsagePercent);
+  if (used === void 0) throw new Error("Grok \u672A\u8FD4\u56DE\u914D\u989D");
+  const period = config.currentPeriod ?? {};
+  const start = asSeconds(period.start);
+  const end = asSeconds(period.end) ?? asSeconds(config.billingPeriodEnd);
+  const rawPlan = asText(config.subscriptionTier) ?? asText(data.subscriptionTier);
+  const plan = rawPlan ? rawPlan.replace(/^grok[_-]?/i, "").split(/[_-]+/).filter(Boolean).map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(" ") || "Grok" : void 0;
+  const span = start && end && end > start ? end - start : void 0;
+  return makeProvider({
+    id: "grok",
+    kind: "builtin",
+    name: NAMES.grok,
+    url: USAGE_URLS.grok,
+    plan,
+    windows: [makeWindow({ id: "period", usedPercent: clampPct(used), resetsAt: end, span, name: "Cycle" })]
+  });
+};
+var FETCHERS = { claude: fetchClaude, codex: fetchCodex, gemini: fetchGemini, grok: fetchGrok };
+var loadBuiltin = async (id, options = {}) => {
+  try {
+    return await FETCHERS[id](options);
+  } catch (error) {
+    return failedProvider({ id, kind: "builtin", name: NAMES[id], url: USAGE_URLS[id], hint: HINTS[id] }, error);
+  }
+};
+var loadAllBuiltins = (options = {}) => Promise.all(BUILTIN_IDS.map((id) => loadBuiltin(id, options)));
+
+// src/persist.js
+var memory = /* @__PURE__ */ new Map();
+var store = () => {
+  try {
+    return typeof localStorage === "undefined" ? null : localStorage;
+  } catch {
+    return null;
+  }
+};
+var readText = (key, fallback2 = "") => {
+  const s = store();
+  if (!s) return memory.get(key) ?? fallback2;
+  try {
+    const value = s.getItem(key);
+    return value === null ? fallback2 : value;
+  } catch {
+    return fallback2;
+  }
+};
+var writeText = (key, value) => {
+  const s = store();
+  if (!s) {
+    memory.set(key, value);
+    return;
+  }
+  try {
+    s.setItem(key, value);
+  } catch {
+    memory.set(key, value);
+  }
+};
+var readJSON = (key, fallback2) => {
+  const raw = readText(key, "");
+  if (!raw) return fallback2;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return fallback2;
+  }
+};
+var writeJSON = (key, value) => writeText(key, JSON.stringify(value));
+
+// src/api/relay.js
+var RELAYS_STORAGE_KEY = "token-bar:relays:v1";
+var RELAY_TOKENS_SECRET = "relayTokens";
+var MAX_SECRET_BYTES = 2560;
+var NEWAPI_QUOTA_PER_USD = 5e5;
+var RELAY_TYPES = ["sub2api", "newapi", "openrouter", "generic"];
+var RELAY_META = {
+  sub2api: { label: "sub2api", defaultPath: "/v1/usage" },
+  newapi: { label: "new-api / one-api", defaultPath: "/api/user/self" },
+  openrouter: { label: "OpenRouter", defaultPath: "/api/v1/key", defaultBaseUrl: "https://openrouter.ai" },
+  generic: { label: "Generic", defaultPath: "/v1/usage" }
+};
+var STATIC_ORIGINS = /* @__PURE__ */ new Set([
+  "https://api.anthropic.com",
+  "https://platform.claude.com",
+  "https://chatgpt.com",
+  "https://auth.openai.com",
+  "https://cloudcode-pa.googleapis.com",
+  "https://cli-chat-proxy.grok.com",
+  "https://openrouter.ai"
+]);
+var currencySymbol = (unit) => {
+  switch (String(unit ?? "").trim().toUpperCase()) {
+    case "USD":
+    case "$":
+      return "$";
+    default:
+      return null;
+  }
+};
+var formatAmount = (value, unit = "USD") => {
+  const text = value.toFixed(2);
+  const symbol = currencySymbol(unit);
+  if (symbol) return `${symbol}${text}`;
+  const u = String(unit ?? "").trim().toUpperCase() || "USD";
+  return `${text} ${u}`;
+};
+var formatDateShort = (ts) => {
+  const d = new Date(ts * 1e3);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+var parseWindowSpan = (raw) => {
+  const s = String(raw ?? "").trim().toLowerCase();
+  if (!s) return void 0;
+  if (s === "daily" || s === "day") return DAY;
+  if (s === "weekly" || s === "week") return 7 * DAY;
+  if (s === "monthly" || s === "month") return 30 * DAY;
+  const match = /^(\d+(?:\.\d+)?)\s*(m|min|h|hr|d|w)$/.exec(s);
+  if (!match) return void 0;
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount) || amount <= 0) return void 0;
+  switch (match[2]) {
+    case "m":
+    case "min":
+      return Math.round(amount * 60);
+    case "h":
+    case "hr":
+      return Math.round(amount * HOUR);
+    case "d":
+      return Math.round(amount * DAY);
+    case "w":
+      return Math.round(amount * 7 * DAY);
+    default:
+      return void 0;
+  }
+};
+var normalizeRelayUrl = (raw, type) => {
+  const trimmed = String(raw ?? "").trim();
+  const candidate = !trimmed && type === "openrouter" ? RELAY_META.openrouter.defaultBaseUrl : trimmed;
+  if (!candidate) return null;
+  let parsed;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  if (!parsed.hostname || parsed.username || parsed.password) return null;
+  const pathname = parsed.pathname.replace(/\/+$/, "");
+  return {
+    baseUrl: `${parsed.origin}${pathname}`,
+    origin: parsed.origin,
+    hostname: parsed.hostname,
+    isHttp: parsed.protocol === "http:"
+  };
+};
+var normalizeRelayPath = (raw, type) => {
+  const value = String(raw ?? "").trim() || RELAY_META[type].defaultPath;
+  return value.startsWith("/") ? value : `/${value}`;
+};
+var relayId = (id) => `relay:${id}`;
+var relayDisplayName = (relay) => {
+  if (relay.name.trim()) return relay.name.trim();
+  if (relay.type === "openrouter") return "OpenRouter";
+  try {
+    return new URL(relay.baseUrl).hostname;
+  } catch {
+    return relay.baseUrl || RELAY_META[relay.type].label;
+  }
+};
+var newRelayId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+var loadRelayConfigs = () => {
+  const raw = readJSON(RELAYS_STORAGE_KEY, []);
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const { type, id } = item;
+    if (!RELAY_TYPES.includes(type)) continue;
+    const parsed = normalizeRelayUrl(item.baseUrl ?? "", type);
+    if (!id || !parsed) continue;
+    out.push({
+      id,
+      type,
+      name: asText(item.name) ?? "",
+      baseUrl: parsed.baseUrl,
+      path: normalizeRelayPath(item.path ?? "", type),
+      userId: asText(item.userId) ?? ""
+    });
+  }
+  return out;
+};
+var saveRelayConfigs = (relays) => writeJSON(RELAYS_STORAGE_KEY, relays);
+var readRelayTokens = () => {
+  const raw = secret(RELAY_TOKENS_SECRET);
+  if (!raw.trim()) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const map = {};
+    for (const [k, v] of Object.entries(parsed)) if (typeof v === "string" && v.trim()) map[k] = v.trim();
+    return map;
+  } catch {
+    return {};
+  }
+};
+var writeRelayTokens = async (tokens) => {
+  const clean = {};
+  for (const [k, v] of Object.entries(tokens)) {
+    const trimmed = String(v ?? "").trim();
+    if (trimmed) clean[k] = trimmed;
+  }
+  if (!Object.keys(clean).length) {
+    await deleteSecret(RELAY_TOKENS_SECRET);
+    return;
+  }
+  const encoded = JSON.stringify(clean);
+  if (new TextEncoder().encode(encoded).byteLength > MAX_SECRET_BYTES) {
+    throw new Error(`\u4E2D\u8F6C\u7AD9\u5BC6\u94A5\u603B\u5927\u5C0F\u8D85\u51FA\u7CFB\u7EDF\u94A5\u5319\u4E32\u4E0A\u9650\uFF08${MAX_SECRET_BYTES} \u5B57\u8282\uFF09`);
+  }
+  await setSecret(RELAY_TOKENS_SECRET, encoded);
+};
+var pctOf = (used, limit) => limit === void 0 || limit <= 0 ? void 0 : clampPct((used ?? 0) / limit * 100);
+var relayError = (json, fallback2) => {
+  const err = json.error;
+  const message = (typeof err === "object" ? asText(err?.message) : asText(err)) ?? asText(json.message);
+  return message || fallback2;
+};
+var buildRelay = (relay, { plan, windows = [], extras = [] }) => {
+  const summary = extras.find((e) => e.summary) ?? extras.find((e) => e.id === "remaining" || e.id === "balance");
+  const balance = !windows.length && summary ? { text: summary.value } : null;
+  return makeProvider({
+    id: relayId(relay.id),
+    kind: "relay",
+    name: relayDisplayName(relay),
+    plan,
+    url: relay.baseUrl,
+    windows,
+    balance,
+    extras: extras.filter((e) => e !== summary || !balance)
+  });
+};
+var parseSub2Api = (relay, json) => {
+  if (json.error || json.isValid === false) throw new Error(relayError(json, "API Key \u65E0\u6548\u6216\u67E5\u8BE2\u5931\u8D25"));
+  const unit = asText(json.unit) ?? "USD";
+  const windows = [];
+  const extras = [];
+  let plan = asText(json.planName);
+  if (json.subscription && typeof json.subscription === "object") {
+    const sub = json.subscription;
+    const weeklyStart = asSeconds(sub.weekly_window_start);
+    const addSubWindow = (key, span, usedVal, limitVal, resetsAt) => {
+      const limit = asNumber(limitVal);
+      const used = asNumber(usedVal) ?? 0;
+      const pct = pctOf(used, limit);
+      if (pct === void 0) return;
+      windows.push(makeWindow({ id: key, usedPercent: pct, resetsAt, span }));
+      extras.push({ id: `${key}-detail`, label: key.replace(/^sub-/, ""), value: `${formatAmount(used, unit)} / ${formatAmount(limit, unit)}` });
+    };
+    addSubWindow("sub-daily", DAY, sub.daily_usage_usd, sub.daily_limit_usd);
+    addSubWindow("sub-weekly", 7 * DAY, sub.weekly_usage_usd, sub.weekly_limit_usd, weeklyStart ? weeklyStart + 7 * DAY : void 0);
+    addSubWindow("sub-monthly", 30 * DAY, sub.monthly_usage_usd, sub.monthly_limit_usd);
+    const remaining2 = asNumber(json.remaining);
+    if (remaining2 !== void 0 && remaining2 < 0) extras.push({ id: "remaining", label: "Remaining", value: "\u221E", summary: true });
+    else if (remaining2 !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining2, unit), summary: true });
+    else if (!windows.length) extras.push({ id: "remaining", label: "Remaining", value: "\u221E", summary: true });
+    const expiresAt = asSeconds(sub.expires_at);
+    if (expiresAt) extras.push({ id: "expires", label: "Expires", value: formatDateShort(expiresAt) });
+    return buildRelay(relay, { plan: plan ?? "Subscription", windows, extras });
+  }
+  if (json.quota && typeof json.quota === "object") {
+    const q = json.quota;
+    const qUnit = asText(q.unit) ?? unit;
+    const limit = asNumber(q.limit);
+    const used = asNumber(q.used);
+    const remaining2 = asNumber(q.remaining);
+    const pct = pctOf(used, limit);
+    if (pct !== void 0) {
+      windows.push(makeWindow({ id: "quota", usedPercent: pct, name: "Quota" }));
+      const rem = remaining2 !== void 0 ? Math.max(0, remaining2) : Math.max(0, limit - (used ?? 0));
+      extras.push({ id: "quota-detail", label: "Quota", value: `${formatAmount(rem, qUnit)} / ${formatAmount(limit, qUnit)}` });
+    }
+    if (remaining2 !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining2, qUnit), summary: true });
+    else if (!windows.length && used !== void 0) extras.push({ id: "used", label: "Used", value: formatAmount(used, qUnit), summary: true });
+    return buildRelay(relay, { plan: plan ?? "Quota", windows, extras });
+  }
+  if (Array.isArray(json.rate_limits) && json.rate_limits.length > 0) {
+    for (const item of json.rate_limits) {
+      if (!item || typeof item !== "object") continue;
+      const winName = asText(item.window) ?? "Limit";
+      const span = parseWindowSpan(winName);
+      const limit = asNumber(item.limit);
+      const used = asNumber(item.used);
+      const pct = pctOf(used, limit);
+      if (pct !== void 0) {
+        windows.push(makeWindow({ id: `rl-${winName}`, usedPercent: pct, resetsAt: asSeconds(item.reset_at), span, name: span ? void 0 : winName }));
+        extras.push({ id: `rl-${winName}-detail`, label: winName, value: `${formatAmount(used ?? 0, unit)} / ${formatAmount(limit, unit)}` });
+      } else {
+        extras.push({ id: `rl-${winName}`, label: winName, value: used !== void 0 ? formatAmount(used, unit) : "\u221E", summary: !extras.length });
+      }
+    }
+    return buildRelay(relay, { plan: plan ?? "Rate limit", windows, extras });
+  }
+  const remaining = asNumber(json.remaining ?? json.balance);
+  if (remaining === void 0) throw new Error("sub2api \u672A\u8FD4\u56DE\u4F59\u989D\u6570\u636E");
+  if (plan === "\u94B1\u5305\u4F59\u989D") plan = void 0;
+  extras.push({ id: "balance", label: "Balance", value: remaining < 0 ? "\u221E" : formatAmount(remaining, unit), summary: true });
+  return buildRelay(relay, { plan, windows, extras });
+};
+var isNewApiSubscriptionShape = (json) => json.hard_limit_usd !== void 0 || json.soft_limit_usd !== void 0 || json.system_hard_limit_usd !== void 0;
+var scaleTokenUsageAmount = (value, useQuotaUnits) => value === void 0 ? void 0 : useQuotaUnits ? value / NEWAPI_QUOTA_PER_USD : value;
+var parseNewApiSubscription = (relay, json, usedUsd) => {
+  const err = relayError(json, "");
+  if (err) throw new Error(err);
+  const total = asNumber(json.hard_limit_usd) ?? asNumber(json.soft_limit_usd) ?? asNumber(json.system_hard_limit_usd);
+  if (total === void 0) throw new Error("\u672A\u8FD4\u56DE\u8BA2\u9605\u989D\u5EA6");
+  const windows = [];
+  const extras = [];
+  if (usedUsd !== void 0 && total > 0) {
+    const remaining = Math.max(0, total - usedUsd);
+    windows.push(makeWindow({ id: "subscription", usedPercent: clampPct(usedUsd / total * 100), name: "Subscription" }));
+    extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining, "USD"), summary: true });
+  } else {
+    extras.push({ id: "total", label: "Total", value: formatAmount(total, "USD"), summary: true });
+  }
+  const accessUntil = asSeconds(json.access_until);
+  if (accessUntil) extras.push({ id: "expires", label: "Expires", value: formatDateShort(accessUntil) });
+  return buildRelay(relay, { plan: "Subscription", windows, extras });
+};
+var parseNewApiBody = (relay, json, subscriptionUsedUsd) => {
+  if (isNewApiSubscriptionShape(json)) return parseNewApiSubscription(relay, json, subscriptionUsedUsd);
+  const ok = json.success === true || json.code === true;
+  if (!ok) throw new Error(asText(json.message) ?? "\u67E5\u8BE2\u5931\u8D25");
+  const data = json.data ?? {};
+  const windows = [];
+  const extras = [];
+  if (data.total_available !== void 0 || data.total_used !== void 0 || data.unlimited_quota !== void 0) {
+    const rawGranted = asNumber(data.total_granted);
+    const rawUsed = asNumber(data.total_used);
+    const rawAvailable = asNumber(data.total_available);
+    const nums = [rawGranted, rawUsed, rawAvailable].filter((n) => n !== void 0 && n > 0);
+    const useQuotaUnits = data.object === "token_usage" || nums.length > 0 && nums.every(Number.isInteger) && Math.max(...nums) >= 1e3;
+    const granted = scaleTokenUsageAmount(rawGranted, useQuotaUnits);
+    const used = scaleTokenUsageAmount(rawUsed, useQuotaUnits);
+    const available = scaleTokenUsageAmount(rawAvailable, useQuotaUnits);
+    const unlimited = Boolean(data.unlimited_quota);
+    const tokenName = asText(data.name);
+    if (unlimited) {
+      extras.push({ id: "remaining", label: "Remaining", value: "\u221E", summary: true });
+      if (used !== void 0) extras.push({ id: "used", label: "Used", value: formatAmount(used, "USD") });
+    } else {
+      const total = granted ?? (available !== void 0 && used !== void 0 ? available + used : void 0);
+      const pct = pctOf(used, total);
+      if (pct !== void 0) {
+        windows.push(makeWindow({ id: "token-quota", usedPercent: pct, name: tokenName ?? "Token" }));
+        const rem = available !== void 0 ? Math.max(0, available) : Math.max(0, total - (used ?? 0));
+        extras.push({ id: "token-detail", label: tokenName ?? "Token", value: `${formatAmount(rem, "USD")} / ${formatAmount(total, "USD")}` });
+      }
+      if (available !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(available, "USD"), summary: true });
+      else if (used !== void 0) extras.push({ id: "used", label: "Used", value: formatAmount(used, "USD"), summary: true });
+    }
+    const expiresAt = asSeconds(data.expires_at);
+    if (expiresAt) extras.push({ id: "expires", label: "Expires", value: formatDateShort(expiresAt) });
+    return buildRelay(relay, { plan: tokenName, windows, extras });
+  }
+  const quota = asNumber(data.quota);
+  const usedQuota = asNumber(data.used_quota);
+  if (quota === void 0 && usedQuota === void 0) throw new Error("\u672A\u8FD4\u56DE\u8D26\u6237\u989D\u5EA6\u4FE1\u606F");
+  if (!(data.status === void 0 || data.status === null || data.status === 1)) throw new Error("\u8D26\u6237\u5DF2\u88AB\u7981\u7528");
+  const group = asText(data.group);
+  const plan = group && group.toLowerCase() !== "default" ? group : void 0;
+  if (quota !== void 0) extras.push({ id: "balance", label: "Balance", value: formatAmount(quota / NEWAPI_QUOTA_PER_USD, "USD"), summary: true });
+  if (usedQuota !== void 0) extras.push({ id: "used", label: "Used", value: formatAmount(usedQuota / NEWAPI_QUOTA_PER_USD, "USD"), summary: quota === void 0 });
+  return buildRelay(relay, { plan, windows, extras });
+};
+var parseOpenRouter = (relay, json, creditsJson) => {
+  if (json.error) throw new Error(relayError(json, "OpenRouter \u67E5\u8BE2\u5931\u8D25"));
+  const data = json.data;
+  if (!data || typeof data !== "object") throw new Error("OpenRouter \u672A\u8FD4\u56DE\u6709\u6548\u6570\u636E");
+  const windows = [];
+  const extras = [];
+  if (data.total_credits !== void 0 || data.total_usage !== void 0) {
+    const total = asNumber(data.total_credits);
+    const used2 = asNumber(data.total_usage);
+    const remaining2 = total !== void 0 && used2 !== void 0 ? Math.max(0, total - used2) : total;
+    const pct2 = pctOf(used2, total);
+    if (pct2 !== void 0) {
+      windows.push(makeWindow({ id: "credits", usedPercent: pct2, name: "Credits" }));
+      extras.push({ id: "credits-detail", label: "Credits", value: `${formatAmount(used2 ?? 0, "USD")} / ${formatAmount(total, "USD")}` });
+    }
+    if (remaining2 !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining2, "USD"), summary: true });
+    return buildRelay(relay, { plan: "Credits", windows, extras });
+  }
+  let limit = asNumber(data.limit);
+  let remaining = asNumber(data.limit_remaining);
+  let used = asNumber(data.usage);
+  const creditsData = creditsJson?.data;
+  if (limit === void 0 && remaining === void 0 && creditsData) {
+    const totalCredits = asNumber(creditsData.total_credits);
+    const totalUsage = asNumber(creditsData.total_usage);
+    if (totalCredits !== void 0) {
+      limit = totalCredits;
+      if (totalUsage !== void 0) {
+        used = totalUsage;
+        remaining = Math.max(0, totalCredits - totalUsage);
+      } else remaining = totalCredits;
+    }
+  }
+  const resetSpan = parseWindowSpan(asText(data.limit_reset) ?? "");
+  const isFree = Boolean(data.is_free_tier);
+  const windowUsed = limit !== void 0 && remaining !== void 0 ? Math.max(0, limit - remaining) : used;
+  const pct = pctOf(windowUsed, limit);
+  if (pct !== void 0) {
+    windows.push(
+      makeWindow({
+        id: resetSpan ? `limit-${resetSpan}` : "limit",
+        usedPercent: pct,
+        span: resetSpan,
+        name: resetSpan ? void 0 : "Limit"
+      })
+    );
+    const rem = remaining !== void 0 ? Math.max(0, remaining) : Math.max(0, limit - (windowUsed ?? 0));
+    extras.push({ id: "limit-detail", label: "Limit", value: `${formatAmount(rem, "USD")} / ${formatAmount(limit, "USD")}` });
+  }
+  if (remaining !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining, "USD"), summary: true });
+  else extras.push({ id: "remaining", label: "Remaining", value: "\u221E", summary: true });
+  if (used !== void 0 && !windows.length) extras.push({ id: "used", label: "Used", value: formatAmount(used, "USD") });
+  return buildRelay(relay, { plan: isFree ? "Free" : void 0, windows, extras });
+};
+var parseGeneric = (relay, json) => {
+  const isValid = json.is_active ?? json.isValid ?? true;
+  if (isValid === false) throw new Error(asText(json.message) ?? "API Key \u65E0\u6548");
+  const quota = json.quota && typeof json.quota === "object" ? json.quota : {};
+  const unit = asText(json.unit) ?? asText(quota.unit) ?? "USD";
+  const remaining = asNumber(json.remaining ?? quota.remaining ?? json.balance);
+  const used = asNumber(quota.used ?? json.used);
+  const limit = asNumber(quota.limit ?? json.limit);
+  const windows = [];
+  const extras = [];
+  const pct = pctOf(used, limit);
+  if (pct !== void 0) {
+    windows.push(makeWindow({ id: "quota", usedPercent: pct, name: "Quota" }));
+    const rem = remaining !== void 0 ? Math.max(0, remaining) : Math.max(0, limit - (used ?? 0));
+    extras.push({ id: "quota-detail", label: "Quota", value: `${formatAmount(rem, unit)} / ${formatAmount(limit, unit)}` });
+  }
+  if (remaining !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining, unit), summary: true });
+  else if (used !== void 0 && !windows.length) extras.push({ id: "used", label: "Used", value: formatAmount(used, unit), summary: true });
+  const note = asText(json.extra);
+  if (note) extras.push({ id: "note", label: "Note", value: note });
+  if (!windows.length && !extras.length) throw new Error("\u672A\u89E3\u6790\u5230\u4F59\u989D\u6216\u989D\u5EA6\u5B57\u6BB5");
+  return buildRelay(relay, { plan: asText(json.planName), windows, extras });
+};
+var queryJson = (baseUrl, path, headers, timeoutMs) => requestJSONLoose(`${baseUrl}${path.startsWith("/") ? path : `/${path}`}`, { method: "GET", headers }, timeoutMs);
+var fetchNewApiSubscriptionUsage = async (baseUrl, headers) => {
+  try {
+    const json = await queryJson(baseUrl, "/dashboard/billing/usage", headers, 1e4);
+    const total = asNumber(json.total_usage);
+    return total !== void 0 ? total / 100 : void 0;
+  } catch {
+    return void 0;
+  }
+};
+var fetchRelay = async (relay, token) => {
+  const cleanToken = token.trim();
+  if (!cleanToken) throw new Error("\u672A\u914D\u7F6E API Key");
+  const parsed = normalizeRelayUrl(relay.baseUrl, relay.type);
+  if (!parsed) throw new Error("\u4E2D\u8F6C\u7AD9\u5730\u5740\u65E0\u6548");
+  const path = normalizeRelayPath(relay.path, relay.type);
+  const headers = { Authorization: `Bearer ${cleanToken}`, Accept: "application/json" };
+  if (relay.type === "newapi") {
+    headers["Content-Type"] = "application/json";
+    if (relay.userId.trim()) headers["New-Api-User"] = relay.userId.trim();
+  }
+  const subHeaders = { ...headers };
+  delete subHeaders["New-Api-User"];
+  try {
+    const json = await queryJson(parsed.baseUrl, path, headers);
+    switch (relay.type) {
+      case "sub2api":
+        return parseSub2Api(relay, json);
+      case "newapi": {
+        if (isNewApiSubscriptionShape(json)) {
+          const usedUsd = await fetchNewApiSubscriptionUsage(parsed.baseUrl, subHeaders);
+          return parseNewApiBody(relay, json, usedUsd);
+        }
+        return parseNewApiBody(relay, json);
+      }
+      case "openrouter": {
+        const data = json.data ?? {};
+        let creditsJson;
+        if (data.total_credits === void 0 && data.total_usage === void 0 && data.limit == null && data.limit_remaining == null) {
+          try {
+            creditsJson = await queryJson(parsed.baseUrl, "/api/v1/credits", headers, 8e3);
+          } catch {
+          }
+        }
+        return parseOpenRouter(relay, json, creditsJson);
+      }
+      default:
+        return parseGeneric(relay, json);
+    }
+  } catch (firstError) {
+    if (relay.type === "newapi" && path !== "/dashboard/billing/subscription") {
+      try {
+        const subJson = await queryJson(parsed.baseUrl, "/dashboard/billing/subscription", subHeaders);
+        const usedUsd = await fetchNewApiSubscriptionUsage(parsed.baseUrl, subHeaders);
+        return parseNewApiBody(relay, subJson, usedUsd);
+      } catch {
+      }
+    }
+    throw firstError;
+  }
+};
+var loadRelay = async (relay, token) => {
+  try {
+    return await fetchRelay(relay, token);
+  } catch (error) {
+    return failedProvider({ id: relayId(relay.id), kind: "relay", name: relayDisplayName(relay), url: relay.baseUrl }, error);
+  }
+};
+var detectRelaySiteName = async (baseUrl, type) => {
+  if (type === "openrouter") return "OpenRouter";
+  const parsed = normalizeRelayUrl(baseUrl, type);
+  if (!parsed) return null;
+  const candidates = [];
+  if (type === "newapi") candidates.push(`${parsed.baseUrl}/api/status`);
+  candidates.push(`${parsed.baseUrl}/`);
+  for (const url of candidates) {
+    try {
+      const response = await fetchWithTimeout(url, { method: "GET" }, 5e3);
+      if (!response.ok) continue;
+      const text = await response.text();
+      if (!text.trim()) continue;
+      if (url.endsWith("/api/status")) {
+        try {
+          const json = JSON.parse(text);
+          const name = asText(json.data?.system_name) ?? asText(json.system_name);
+          if (name) return name.slice(0, 40);
+        } catch {
+        }
+      }
+      const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(text)?.[1];
+      const cleaned = title?.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
+      if (cleaned) return cleaned;
+    } catch {
+    }
+  }
+  return null;
+};
+
+// src/led/glyphs.js
+var GLYPHS = {
+  "0": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+  "3": ["#####", "...#.", "..#..", "...#.", "....#", "#...#", ".###."],
+  "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
+  "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+  "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
+  "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
+  "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+  "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
+  "%": ["##...", "##..#", "...#.", "..#..", ".#...", "#..##", "...##"],
+  "$": ["..#..", ".####", "#.#..", ".###.", "..#.#", "####.", "..#.."],
+  ":": ["..", "##", "##", "..", "##", "##", ".."],
+  ".": [".", ".", ".", ".", ".", ".", "#"],
+  ",": ["..", "..", "..", "..", ".#", ".#", "#."],
+  "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
+  ">": ["#....", ".#...", "..#..", "...#.", "..#..", ".#...", "#...."],
+  "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
+  "+": [".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."],
+  "\u221E": [".......", ".......", ".##.##.", "#..#..#", "#..#..#", ".##.##.", "......."],
+  " ": ["...", "...", "...", "...", "...", "...", "..."],
+  "A": [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+  "C": [".###.", "#...#", "#....", "#....", "#....", "#...#", ".###."],
+  "D": ["###..", "#..#.", "#...#", "#...#", "#...#", "#..#.", "###.."],
+  "E": ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+  "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+  "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
+  "H": ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  "I": [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  "J": ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
+  "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+  "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+  "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+  "N": ["#...#", "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#"],
+  "O": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "P": ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+  "Q": [".###.", "#...#", "#...#", "#...#", "#.#.#", "#..#.", ".##.#"],
+  "R": ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+  "S": [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+  "T": ["#####", "..#..", "..#..", "..#..", "..#..", "..#..", "..#.."],
+  "U": ["#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+  "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+  "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+  "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+  "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"]
+};
+var GLYPH_HEIGHT = 7;
+var fallback = GLYPHS[" "];
+var glyph = (c) => GLYPHS[String(c).toUpperCase()] ?? fallback;
+var textWidth = (text, k = 1) => ([...String(text)].reduce((sum, c) => sum + glyph(c)[0].length, 0) + Math.max(0, [...String(text)].length - 1)) * k;
+
+// src/led/time.js
+var usedNow = (w, now) => {
+  if (!w) return 0;
+  return w.resetsAt != null && w.resetsAt <= now ? 0 : w.usedPercent ?? 0;
+};
+var percentText = (pct) => `${Math.min(Math.round(pct), 999)}%`;
+var fillFraction = (pct) => Math.min(Math.max(pct, 0), 100) / 100;
+var timeLeft = (w, now, long = true) => {
+  if (!w || w.resetsAt == null) return "--:--";
+  if (w.resetsAt <= now) return "OK";
+  const s = Math.max(0, Math.floor(w.resetsAt - now));
+  const d = Math.floor(s / 86400);
+  const h2 = Math.floor(s % 86400 / 3600);
+  const m2 = Math.floor(s % 3600 / 60);
+  if (d > 0) return long ? `${d}D${h2}H` : `${d}D`;
+  return `${h2}:${String(m2).padStart(2, "0")}`;
+};
+var fitTime = (w, now, cols, k = 2) => {
+  const long = timeLeft(w, now, true);
+  return textWidth(long, k) + 4 > cols ? timeLeft(w, now, false) : long;
+};
+var countdown = (w, now) => {
+  if (!w || w.resetsAt == null) return "";
+  if (w.resetsAt <= now) return "OK";
+  const s = Math.max(0, Math.floor(w.resetsAt - now));
+  const d = Math.floor(s / 86400);
+  const h2 = Math.floor(s % 86400 / 3600);
+  const m2 = Math.floor(s % 3600 / 60);
+  const sec = Math.floor(s % 60);
+  if (d > 0) return `${d}D ${String(h2).padStart(2, "0")}H`;
+  return `${h2}:${String(m2).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+};
+
+// src/i18n.js
+var en = {
+  "app.name": "TokenBar",
+  "device.noData": "No data yet",
+  "device.settings": "Settings",
+  "device.refresh": "Refresh",
+  "device.back": "Back",
+  "device.noSources": "No sources connected",
+  "settings.title": "SETTINGS",
+  "settings.general": "GENERAL",
+  "settings.sources": "SOURCES",
+  "settings.alerts": "ALERTS",
+  "settings.about": "ABOUT",
+  "look.claude": "CLAUDE",
+  "look.codex": "CODEX",
+  "look.text": "TEXT",
+  "look.timer": "TIMER",
+  "look.dots": "DOTS",
+  "look.round": "ROUND",
+  "look.square": "SQUARE",
+  "look.brightness": "BRIGHTNESS",
+  "look.levelColors": "COLOR BY USAGE",
+  "look.warnRed": "RED FROM 85%",
+  "look.window": "WINDOWS",
+  "look.tray": "MENU BAR",
+  "look.trayBar": "BARS",
+  "look.trayRing": "RING",
+  "look.trayBoth": "BOTH",
+  "look.language": "LANGUAGE",
+  "lang.auto": "AUTO",
+  "lang.en": "EN",
+  "lang.zh": "\u4E2D\u6587",
+  "look.reset": "RESET",
+  "alerts.t80": "AT 80%",
+  "alerts.t95": "AT 95%",
+  "alerts.reset": "ON RESET",
+  "alerts.body80": "Passed 80% of the limit.",
+  "alerts.body95": "Almost at the limit.",
+  "alerts.resetTitle": "{0} {1} freed",
+  "alerts.resetBody": "The limit reset.",
+  "source.ok": "Connected",
+  "source.missing": "Not signed in",
+  "source.error": "Error",
+  "source.loading": "Loading",
+  "source.plan": "Plan",
+  "source.open": "OPEN",
+  "source.credentials": "CREDENTIALS",
+  "source.hint": "HINT",
+  "source.windows": "WINDOWS",
+  "source.extras": "DETAILS",
+  "relay.add": "ADD RELAY",
+  "relay.edit": "EDIT RELAY",
+  "relay.delete": "DELETE",
+  "relay.save": "SAVE",
+  "relay.cancel": "CANCEL",
+  "relay.type": "TYPE",
+  "relay.name": "NAME",
+  "relay.url": "ADDRESS",
+  "relay.path": "PATH",
+  "relay.userId": "USER ID",
+  "relay.key": "API KEY",
+  "relay.namePlaceholder": "auto-detect",
+  "relay.urlPlaceholder": "https://your-relay.example",
+  "relay.pathPlaceholder": "default",
+  "relay.userIdPlaceholder": "new-api only",
+  "relay.keyPlaceholder": "sk-...",
+  "relay.empty": "No relays yet",
+  "relay.saved": "Saved",
+  "relay.deleted": "Deleted",
+  "relay.needUrl": "Address is required",
+  "relay.needKey": "API key is required",
+  "relay.permission": "Network access to {0} is required",
+  "relay.permissionDenied": "Network access was declined",
+  "about.version": "VERSION",
+  "about.license": "LICENSE",
+  "about.design": "Design after TokenBar by Lucas Chacon",
+  "about.data": "Usage endpoints after aiusage.bar",
+  "error.fetch": "Failed to refresh",
+  "error.stale": "Stale"
+};
+var zh = {
+  "app.name": "TokenBar",
+  "device.noData": "\u6682\u65E0\u6570\u636E",
+  "device.settings": "\u8BBE\u7F6E",
+  "device.refresh": "\u5237\u65B0",
+  "device.back": "\u8FD4\u56DE",
+  "device.noSources": "\u5C1A\u672A\u8FDE\u63A5\u4EFB\u4F55\u6570\u636E\u6E90",
+  "settings.title": "\u8BBE\u7F6E",
+  "settings.general": "\u5916\u89C2",
+  "settings.sources": "\u6570\u636E\u6E90",
+  "settings.alerts": "\u63D0\u9192",
+  "settings.about": "\u5173\u4E8E",
+  "look.claude": "CLAUDE",
+  "look.codex": "CODEX",
+  "look.text": "\u6587\u5B57",
+  "look.timer": "\u8BA1\u65F6\u5668",
+  "look.dots": "\u70B9\u5F62\u72B6",
+  "look.round": "\u5706\u70B9",
+  "look.square": "\u65B9\u70B9",
+  "look.brightness": "\u4EAE\u5EA6",
+  "look.levelColors": "\u6309\u7528\u91CF\u7740\u8272",
+  "look.warnRed": "85% \u8D77\u53D8\u7EA2",
+  "look.window": "\u7A97\u53E3",
+  "look.tray": "\u83DC\u5355\u680F",
+  "look.trayBar": "\u70B9\u9635\u6761",
+  "look.trayRing": "\u70B9\u9635\u73AF",
+  "look.trayBoth": "\u4E24\u8005",
+  "look.language": "\u8BED\u8A00",
+  "lang.auto": "\u81EA\u52A8",
+  "lang.en": "EN",
+  "lang.zh": "\u4E2D\u6587",
+  "look.reset": "\u6062\u590D\u9ED8\u8BA4",
+  "alerts.t80": "\u5230 80%",
+  "alerts.t95": "\u5230 95%",
+  "alerts.reset": "\u91CD\u7F6E\u65F6",
+  "alerts.body80": "\u5DF2\u8D85\u8FC7\u9650\u989D\u7684 80%\u3002",
+  "alerts.body95": "\u63A5\u8FD1\u9650\u989D\u3002",
+  "alerts.resetTitle": "{0} {1} \u5DF2\u91CA\u653E",
+  "alerts.resetBody": "\u9650\u989D\u5DF2\u91CD\u7F6E\u3002",
+  "source.ok": "\u5DF2\u8FDE\u63A5",
+  "source.missing": "\u5C1A\u672A\u767B\u5F55",
+  "source.error": "\u51FA\u9519",
+  "source.loading": "\u52A0\u8F7D\u4E2D",
+  "source.plan": "\u5957\u9910",
+  "source.open": "\u6253\u5F00",
+  "source.credentials": "\u51ED\u636E",
+  "source.hint": "\u63D0\u793A",
+  "source.windows": "\u7A97\u53E3",
+  "source.extras": "\u660E\u7EC6",
+  "relay.add": "\u6DFB\u52A0\u4E2D\u8F6C\u7AD9",
+  "relay.edit": "\u7F16\u8F91\u4E2D\u8F6C\u7AD9",
+  "relay.delete": "\u5220\u9664",
+  "relay.save": "\u4FDD\u5B58",
+  "relay.cancel": "\u53D6\u6D88",
+  "relay.type": "\u7C7B\u578B",
+  "relay.name": "\u540D\u79F0",
+  "relay.url": "\u5730\u5740",
+  "relay.path": "\u8DEF\u5F84",
+  "relay.userId": "\u7528\u6237 ID",
+  "relay.key": "API Key",
+  "relay.namePlaceholder": "\u81EA\u52A8\u63A2\u6D4B",
+  "relay.urlPlaceholder": "https://your-relay.example",
+  "relay.pathPlaceholder": "\u9ED8\u8BA4",
+  "relay.userIdPlaceholder": "\u4EC5 new-api",
+  "relay.keyPlaceholder": "sk-...",
+  "relay.empty": "\u8FD8\u6CA1\u6709\u4E2D\u8F6C\u7AD9",
+  "relay.saved": "\u5DF2\u4FDD\u5B58",
+  "relay.deleted": "\u5DF2\u5220\u9664",
+  "relay.needUrl": "\u5FC5\u987B\u586B\u5199\u5730\u5740",
+  "relay.needKey": "\u5FC5\u987B\u586B\u5199 API Key",
+  "relay.permission": "\u9700\u8981 {0} \u7684\u7F51\u7EDC\u8BBF\u95EE\u6743\u9650",
+  "relay.permissionDenied": "\u7F51\u7EDC\u8BBF\u95EE\u88AB\u62D2\u7EDD",
+  "about.version": "\u7248\u672C",
+  "about.license": "\u8BB8\u53EF",
+  "about.design": "\u8BBE\u8BA1\u590D\u523B TokenBar\uFF08Lucas Chacon\uFF09",
+  "about.data": "\u7528\u91CF\u63A5\u53E3\u53C2\u8003 aiusage.bar",
+  "error.fetch": "\u5237\u65B0\u5931\u8D25",
+  "error.stale": "\u6570\u636E\u5DF2\u8FC7\u671F"
+};
+var DICTS = { en, zh };
+var resolveLang = (locale, setting = "auto") => {
+  if (setting === "en" || setting === "zh") return setting;
+  return /^zh/i.test(String(locale ?? "")) ? "zh" : "en";
+};
+var t = (key, lang2 = "en", ...args) => {
+  const dict = DICTS[lang2] ?? en;
+  let text = dict[key] ?? en[key] ?? key;
+  args.forEach((value, i) => {
+    text = text.replace(`{${i}}`, String(value));
+  });
+  return text;
+};
+
+// src/alerts.js
+var KEY = "token-bar:alerts:v1";
+var runAlerts = (providers, settings, lang2, now, notifyFn = notify) => {
+  const store2 = readJSON(KEY, {});
+  const next = {};
+  const cycles = /* @__PURE__ */ new Map();
+  for (const p of providers) {
+    if (p.status !== "ok") continue;
+    for (const w of p.windows.slice(0, 2)) {
+      const key = `${p.id}|${w.id}`;
+      const cycle = w.resetsAt ?? 0;
+      const pct = usedNow(w, now);
+      const prev = store2[key];
+      cycles.set(key, cycle);
+      for (const threshold of [80, 95]) {
+        if (!settings[threshold === 80 ? "t80" : "t95"] || pct < threshold) continue;
+        const alertKey = `${key}#${threshold}`;
+        if (store2[alertKey] === cycle) continue;
+        next[alertKey] = cycle;
+        notifyFn(
+          `${p.name} ${w.label}: ${Math.round(pct)}%`,
+          t(threshold === 80 ? "alerts.body80" : "alerts.body95", lang2),
+          `token-bar:${alertKey}`
+        );
+      }
+      if (settings.reset && w.resetsAt != null && w.resetsAt <= now && prev && prev.cycle === cycle && prev.lastPct >= 50) {
+        notifyFn(t("alerts.resetTitle", lang2, p.name, w.label), t("alerts.resetBody", lang2), `token-bar:${key}:reset`);
+      }
+      next[key] = { cycle, lastPct: pct };
+    }
+  }
+  for (const [key, value] of Object.entries(store2)) {
+    if (typeof value === "object") continue;
+    if (cycles.get(key.split("#")[0]) === value && !(key in next)) next[key] = value;
+  }
+  writeJSON(KEY, next);
+};
+
+// src/led/theme.js
+var RED = "#ff383d";
+var DEFAULT_COLORS = {
+  claude: "#9e5cff",
+  codex: "#33d9f2",
+  text: "#ffffff",
+  timer: "#ffffff"
+};
+var EXTRA_COLORS = ["#ff9e33", "#59d973", "#ffd940", "#6699ff", "#ff73a6", "#a6e6f2"];
+var LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
+var SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
+var hash = (s) => {
+  let h2 = 5381;
+  for (const c of String(s)) h2 = h2 * 33 + c.codePointAt(0) | 0;
+  return Math.abs(h2);
+};
+var baseColor = (id, colors = {}) => DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[hash(id) % EXTRA_COLORS.length];
+var fillColor = (base, pct, { levelColors = false, warnRed = true } = {}) => {
+  if (levelColors) return pct < 60 ? LEVEL_COLORS.low : pct < 85 ? LEVEL_COLORS.mid : LEVEL_COLORS.high;
+  if (warnRed && pct >= 85) return RED;
+  return base;
+};
+var dotSize = (dot, round = true) => dot * (round ? 0.84 : 0.78);
+var ALPHA = {
+  device: { field: 0.62, off: 0.1, dim: 0.72 },
+  timer: { field: 0.35, off: 0.06, dim: 0.72 },
+  line: { field: 0.75, off: 0.13, dim: 0.72 },
+  slim: { field: 0.65, off: 0.1, dim: 0.72 },
+  mini: { field: 0.78, off: 0.15, dim: 0.72 }
+};
+
+// src/store.js
+var KEYS = {
+  hidden: "token-bar:hidden:v1",
+  window: "token-bar:window:v1",
+  look: "token-bar:look:v1"
+};
+var DEFAULT_LOOK = {
+  colors: { ...DEFAULT_COLORS },
+  round: true,
+  glow: 1,
+  levelColors: false,
+  warnRed: true,
+  tray: "both",
+  lang: "auto",
+  alerts: { t80: true, t95: true, reset: true }
+};
+var STALE_MS = 5 * 60 * 1e3;
+var mergeLook = (stored) => ({
+  ...DEFAULT_LOOK,
+  ...stored && typeof stored === "object" ? stored : {},
+  colors: { ...DEFAULT_COLORS, ...stored?.colors ?? {} },
+  alerts: { ...DEFAULT_LOOK.alerts, ...stored?.alerts ?? {} }
+});
+var state = {
+  inputs: {},
+  providers: [],
+  status: "idle",
+  // idle | loading | ready | error
+  error: null,
+  lastFetch: 0,
+  inflight: null,
+  page: 0,
+  hidden: new Set(readJSON(KEYS.hidden, [])),
+  windowMode: readText(KEYS.window, "both"),
+  look: mergeLook(readJSON(KEYS.look, null)),
+  view: "device",
+  // device | settings
+  settingsTab: "general",
+  // general | sources | alerts | about
+  relayDraft: null,
+  relayMessage: null
+};
+var getState = () => state;
+var syncInputs = (inputs) => {
+  if (inputs) state.inputs = inputs;
+};
+var isStale = () => state.lastFetch > 0 && Date.now() - state.lastFetch > STALE_MS;
+var refresh = (env) => {
+  if (state.inflight) return state.inflight;
+  if (env?.inputs) state.inputs = env.inputs;
+  if (!state.providers.length) state.status = "loading";
+  state.inflight = (async () => {
+    try {
+      const relays = loadRelayConfigs();
+      const tokens = readRelayTokens();
+      const [builtins, relayResults] = await Promise.all([
+        loadAllBuiltins({
+          claudeCredentials: state.inputs.claudeCredentials,
+          codexAuth: state.inputs.codexAuth
+        }),
+        Promise.all(relays.map((relay) => loadRelay(relay, tokens[relay.id] ?? "")))
+      ]);
+      state.providers = [...builtins, ...relayResults];
+      state.status = "ready";
+      state.error = null;
+      const now = Math.round(Date.now() / 1e3);
+      runAlerts(state.providers, state.look.alerts, lang(), now);
+    } catch (error) {
+      state.status = "error";
+      state.error = errorText(error);
+    } finally {
+      state.lastFetch = Date.now();
+      state.inflight = null;
+      invalidate();
+    }
+  })();
+  return state.inflight;
+};
+var ordered = () => {
+  const have = state.providers;
+  const builtins = BUILTIN_IDS.map((id) => have.find((p) => p.id === id)).filter(Boolean);
+  const rest = have.filter((p) => !BUILTIN_IDS.includes(p.id));
+  return [...builtins, ...rest];
+};
+var visible = () => {
+  const all = ordered();
+  const shown = all.filter((p) => !state.hidden.has(p.id));
+  return shown.length ? shown : all;
+};
+var current = () => {
+  const list = visible();
+  if (!list.length) return null;
+  state.page = Math.min(Math.max(state.page, 0), list.length - 1);
+  return list[state.page];
+};
+var setPage = (index) => {
+  const list = visible();
+  if (!list.length) return;
+  state.page = Math.min(Math.max(index, 0), list.length - 1);
+  invalidate();
+};
+var stepPage = (delta) => {
+  const list = visible();
+  if (list.length < 2) return;
+  state.page = (state.page + delta + list.length) % list.length;
+  invalidate();
+};
+var dragPage = (delta) => {
+  const list = visible();
+  if (list.length < 2) return;
+  state.page = Math.min(Math.max(state.page + delta, 0), list.length - 1);
+  invalidate();
+};
+var toggleHidden = (id) => {
+  const all = ordered();
+  if (state.hidden.has(id)) state.hidden.delete(id);
+  else if (all.length - state.hidden.size > 1) state.hidden.add(id);
+  else return;
+  writeJSON(KEYS.hidden, [...state.hidden]);
+  state.page = 0;
+  invalidate();
+};
+var cycleWindow = () => {
+  state.windowMode = { short: "long", long: "both", both: "short" }[state.windowMode] ?? "both";
+  writeText(KEYS.window, state.windowMode);
+  invalidate();
+};
+var pickWindows = (provider) => {
+  if (!provider || provider.balance) return [];
+  const ws = provider.windows ?? [];
+  if (state.windowMode === "both") return ws.length ? ws.slice(0, 2) : [null];
+  if (state.windowMode === "long") return [ws[1] ?? ws[0] ?? null];
+  return [ws[0] ?? null];
+};
+var setLook = (patch) => {
+  state.look = mergeLook({ ...state.look, ...patch });
+  writeJSON(KEYS.look, state.look);
+  invalidate();
+};
+var setLookColor = (key, value) => setLook({ colors: { ...state.look.colors, [key]: value } });
+var resetLook = () => {
+  state.look = mergeLook(null);
+  writeJSON(KEYS.look, state.look);
+  invalidate();
+};
+var theme = () => {
+  const { colors, round, glow, levelColors, warnRed } = state.look;
+  return { text: colors.text, timer: colors.timer, round, glow, levelColors, warnRed };
+};
+var providerColor = (provider) => {
+  if (DEFAULT_COLORS[provider.id]) return state.look.colors[provider.id] ?? DEFAULT_COLORS[provider.id];
+  return provider.color ?? baseColor(provider.id);
+};
+var lang = () => resolveLang(appLocale(), state.look.lang);
+var setView = (view, tab) => {
+  state.view = view;
+  if (tab) state.settingsTab = tab;
+  if (view !== "settings") {
+    state.relayDraft = null;
+    state.relayMessage = null;
+  }
+  invalidate();
+};
+var setSettingsTab = (tab) => {
+  state.settingsTab = tab;
+  state.relayDraft = null;
+  state.relayMessage = null;
+  invalidate();
+};
+var startRelayDraft = (relay) => {
+  state.relayDraft = relay ? { ...relay } : { id: null, type: "sub2api", name: "", baseUrl: "", path: "", userId: "" };
+  state.relayMessage = null;
+  invalidate();
+};
+var setRelayMessage = (message) => {
+  state.relayMessage = message;
+  invalidate();
+};
+var clearRelayDraft = () => {
+  state.relayDraft = null;
+  state.relayMessage = null;
+  invalidate();
+};
+
+// src/led/grid.js
+var OFF = 0;
+var FIELD = 1;
+var TEXT = 2;
+var DIM = 3;
+var Grid = class {
+  constructor(cols, rows) {
+    this.cols = cols;
+    this.rows = rows;
+    this.cells = new Uint8Array(cols * rows);
+  }
+  set(x, y, v) {
+    if (x >= 0 && y >= 0 && x < this.cols && y < this.rows) this.cells[y * this.cols + x] = v;
+    return this;
+  }
+  get(x, y) {
+    return x >= 0 && y >= 0 && x < this.cols && y < this.rows ? this.cells[y * this.cols + x] : OFF;
+  }
+  /** 用量底色从左边缘填到 round(frac × cols) 列，整行高。 */
+  fill(frac) {
+    const n = Math.round(Math.min(Math.max(frac, 0), 1) * this.cols);
+    for (let x = 0; x < n; x++) for (let y = 0; y < this.rows; y++) this.set(x, y, FIELD);
+    return this;
+  }
+  /** 逐字符绘制点阵文字，字间固定 1 点（×k）间隔。 */
+  draw(text, x, y, k = 1, v = TEXT) {
+    let cx = x;
+    for (const ch of String(text)) {
+      const g = glyph(ch);
+      for (let r = 0; r < GLYPH_HEIGHT; r++) {
+        const line2 = g[r];
+        for (let c = 0; c < line2.length; c++) {
+          if (line2[c] !== "#") continue;
+          for (let sy = 0; sy < k; sy++) for (let sx = 0; sx < k; sx++) this.set(cx + c * k + sx, y + r * k + sy, v);
+        }
+      }
+      cx += (g[0].length + 1) * k;
+    }
+    return this;
+  }
+  /** 在 [lo, hi) 区间内水平居中。 */
+  center(text, y, k = 1, v = TEXT, lo = 0, hi = this.cols) {
+    return this.draw(text, lo + Math.max(0, Math.floor((hi - lo - textWidth(text, k)) / 2)), y, k, v);
+  }
+  /** 右对齐到 xRight（不含）。 */
+  right(text, xRight, y, k = 1, v = TEXT) {
+    return this.draw(text, xRight - textWidth(text, k), y, k, v);
+  }
+};
+
+// src/led/paint.js
+var MAX_COMMANDS = 8192;
+var MAX_POINTS = 65536;
+var clamp01 = (v) => Math.min(Math.max(v, 0), 1);
+var rgba = (hex, alpha) => {
+  const n = parseInt(hex.slice(1), 16);
+  const a = Math.round(clamp01(alpha) * 255).toString(16).padStart(2, "0");
+  return `#${(n >> 16 & 255).toString(16).padStart(2, "0")}${(n >> 8 & 255).toString(16).padStart(2, "0")}${(n & 255).toString(16).padStart(2, "0")}${a}`;
+};
+var paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, glow = 1, round = true, glowShape = "rect" }) => {
+  const size = dotSize(dot, round);
+  const fills = [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
+  const glowSize = size * 1.9;
+  const glowAlpha = 0.1 * glow;
+  const out = [];
+  for (let y = 0; y < grid.rows; y++) {
+    for (let x = 0; x < grid.cols; x++) {
+      const v = grid.cells[y * grid.cols + x];
+      const cx = left + x * dot + size / 2;
+      const cy = top + y * dot + size / 2;
+      if (glow > 0 && (v === FIELD || v === TEXT)) {
+        const glowColor = rgba(v === TEXT ? textColor : color, glowAlpha);
+        if (glowShape === "circle") out.push({ op: "circle", x: cx, y: cy, radius: glowSize / 2, color: glowColor });
+        else out.push({ op: "rect", rect: { x: cx - glowSize / 2, y: cy - glowSize / 2, width: glowSize, height: glowSize }, color: glowColor });
+      }
+      if (round) out.push({ op: "circle", x: cx, y: cy, radius: size / 2, color: fills[v] });
+      else out.push({ op: "rect", rect: { x: cx - size / 2, y: cy - size / 2, width: size, height: size }, radius: size * 0.22, color: fills[v] });
+    }
+  }
+  return out;
+};
+var budget = (commands) => {
+  let points = 0;
+  for (const c of commands) {
+    if (c.op === "circle") points += 12;
+    else if (c.op === "rect") points += c.radius ? 8 : 4;
+    else if (c.op === "path") points += c.path.length;
+  }
+  return { commands: commands.length, points };
+};
+var withinBudget = (commands) => {
+  const b = budget(commands);
+  return b.commands <= MAX_COMMANDS && b.points <= MAX_POINTS;
+};
+
+// src/led/page.js
+var COLS = { total: 123, left: 68, gap: 3, right: 52 };
+var ROWS = { full: 31, band: 14, gap: 3 };
+var BIG = 2;
+var pageRows = (count) => count > 1 ? ROWS.band * count + ROWS.gap * (count - 1) : ROWS.full;
+var pageDot = (width, rows, height) => {
+  const byWidth = width / COLS.total;
+  const byHeight = height ? height / rows : Infinity;
+  return Math.max(1, Math.min(byWidth, byHeight));
+};
+var balanceText = (text, cols) => {
+  if (textWidth(text, BIG) + 6 <= cols) return { text, k: BIG };
+  if (textWidth(text, 1) + 6 <= cols) return { text, k: 1 };
+  const head = text.replace(/[.,]\d+$/, "");
+  return { text: head, k: textWidth(head, BIG) + 6 <= cols ? BIG : 1 };
+};
+var leftSingle = (win, name, balance, now) => {
+  const g = new Grid(COLS.left, ROWS.full);
+  const pct = usedNow(win, now);
+  g.fill(fillFraction(pct));
+  const label = (win?.label ?? "").toUpperCase();
+  g.center(balance ? `${name} BAL` : label ? `${name} ${label}` : name, 3, 1);
+  if (balance) {
+    const big = balanceText(balance.text, COLS.left);
+    g.center(big.text, 13, big.k);
+  } else {
+    g.center(win ? percentText(pct) : "--", 13, BIG);
+  }
+  return g;
+};
+var rightSingle = (win, now) => {
+  const g = new Grid(COLS.right, ROWS.full);
+  if (!win) {
+    g.center("OFF", 1, BIG);
+    g.center("LINE", 17, BIG);
+    return g;
+  }
+  g.center(fitTime(win, now, COLS.right, BIG), 1, BIG);
+  g.center(win.resetsAt != null && win.resetsAt <= now ? "NEW" : "LEFT", 17, BIG);
+  return g;
+};
+var band = (win, now) => {
+  const left = new Grid(COLS.left, ROWS.band);
+  const pct = usedNow(win, now);
+  left.fill(fillFraction(pct));
+  const big = percentText(pct);
+  const bigX = COLS.left - 3 - textWidth(big, BIG);
+  const label = (win?.label ?? "").toUpperCase();
+  if (label && 3 + textWidth(label, 1) + 5 <= bigX) left.draw(label, 3, 4, 1);
+  left.draw(big, bigX, 0, BIG);
+  const right = new Grid(COLS.right, ROWS.band);
+  right.center(fitTime(win, now, COLS.right, BIG), 0, BIG);
+  return { left, right, pct };
+};
+var drawPage = (options) => {
+  const { width, height } = options;
+  const wins = options.balance ? [] : (options.windows ?? []).slice(0, 2);
+  const count = Math.max(1, wins.length);
+  const rows = pageRows(count);
+  const dot = pageDot(width, rows, height);
+  let commands = compose({ ...options, windows: wins, dot, glow: options.theme?.glow ?? 1 });
+  if (!withinBudget(commands)) commands = compose({ ...options, windows: wins, dot, glow: 0 });
+  return { commands, dot, width: dot * COLS.total, height: dot * rows };
+};
+var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 = {}, dot }) => {
+  const { levelColors = false, warnRed = true, round = true, glow = 1, text = "#ffffff", timer = "#ffffff" } = theme2;
+  const count = Math.max(1, windows.length);
+  const commands = [];
+  const rightLeft = (COLS.left + COLS.gap) * dot;
+  if (count === 1) {
+    const win = windows[0] ?? null;
+    const pct = usedNow(win, now);
+    const field = fillColor(color, pct, { levelColors, warnRed });
+    commands.push(
+      ...paint(leftSingle(win, name.toUpperCase(), balance, now), {
+        dot,
+        color: field,
+        textColor: text,
+        ...ALPHA.device,
+        glow,
+        round
+      }),
+      ...paint(rightSingle(balance ? { resetsAt: null } : win, now), {
+        left: rightLeft,
+        dot,
+        color: timer,
+        textColor: timer,
+        ...ALPHA.timer,
+        glow: 0,
+        round
+      })
+    );
+  } else {
+    windows.forEach((win, i) => {
+      const top = i * dot * (ROWS.band + ROWS.gap);
+      const { left, right, pct } = band(win, now);
+      const field = fillColor(color, pct, { levelColors, warnRed });
+      commands.push(
+        ...paint(left, { top, dot, color: field, textColor: text, ...ALPHA.device, glow, round }),
+        ...paint(right, { left: rightLeft, top, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: 0, round })
+      );
+    });
+  }
+  return commands;
+};
+var keyGrid = (text) => {
+  const g = new Grid(Math.max(1, textWidth(text, 1)), GLYPH_HEIGHT);
+  return g.draw(text, 0, 0);
+};
+
+// src/led/svg.js
+var f = (n) => Number(n.toFixed(2));
+var paths = (points, size, round) => {
+  const groups = /* @__PURE__ */ new Map();
+  for (const [x, y, fill, alpha] of points) {
+    const key = `${fill}|${alpha}`;
+    const list = groups.get(key);
+    if (list) list.push([x, y]);
+    else groups.set(key, [[x, y]]);
+  }
+  let body = "";
+  for (const [key, list] of groups) {
+    const [fill, alpha] = key.split("|");
+    if (round) {
+      const d = list.map(([x, y]) => `M${f(x)} ${f(y)}h.01`).join("");
+      body += `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${f(size)}" stroke-linecap="round"${alpha === "1" ? "" : ` stroke-opacity="${alpha}"`}/>`;
+    } else {
+      const half = size / 2;
+      body += `<g fill="${fill}"${alpha === "1" ? "" : ` fill-opacity="${alpha}"`}>` + list.map(([x, y]) => `<rect x="${f(x - half)}" y="${f(y - half)}" width="${f(size)}" height="${f(size)}" rx="${f(size * 0.22)}"/>`).join("") + "</g>";
+    }
+  }
+  return body;
+};
+var gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false }) => {
+  const size = dotSize(dot, round);
+  const fills = mono ? ["currentColor", "currentColor", "currentColor", "currentColor"] : [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
+  const alphas = ["1", "1", "1", "1"];
+  const monoAlphas = ["0.28", "1", "1", "0.72"];
+  const points = [];
+  for (let y = 0; y < grid.rows; y++) {
+    for (let x = 0; x < grid.cols; x++) {
+      const v = grid.cells[y * grid.cols + x];
+      points.push([x * dot + size / 2, y * dot + size / 2, fills[v], mono ? monoAlphas[v] : alphas[v]]);
+    }
+  }
+  const w = f(grid.cols * dot);
+  const h2 = f(grid.rows * dot);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h2}" width="${w}" height="${h2}">${paths(points, size, round)}</svg>`;
+};
+var keySvg = (grid, { dot = 1.8, color = "#ffffff", on = true } = {}) => {
+  const size = dotSize(dot, true);
+  const fill = on ? color : "#ffffff";
+  const alpha = on ? "1" : "0.5";
+  const points = [];
+  for (let y = 0; y < grid.rows; y++) {
+    for (let x = 0; x < grid.cols; x++) {
+      if (grid.cells[y * grid.cols + x] === 0) continue;
+      points.push([x * dot + size / 2, y * dot + size / 2, fill, alpha]);
+    }
+  }
+  const w = f(grid.cols * dot);
+  const h2 = f(grid.rows * dot);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h2}" width="${w}" height="${h2}">${paths(points, size, true)}</svg>`;
+};
+
+// src/ui/kit.js
+var h = (type, props, ...children) => ({
+  type,
+  props: props ?? {},
+  children: children.flat(Infinity).filter((c) => c !== null && c !== void 0 && c !== false)
+});
+var Box = (props, ...children) => h("Box", props, ...children);
+var Row = (props, ...children) => h("Row", props, ...children);
+var Column = (props, ...children) => h("Column", props, ...children);
+var Text = (props, ...children) => h("Text", props, ...children);
+var Spacer = (props = {}) => h("Spacer", props);
+var Led = ({ text, color = "#ffffff", on = true, dot = 1.8 }) => h("Image", {
+  svg: keySvg(keyGrid(text), { dot, color, on }),
+  width: Math.max(1, Math.ceil(textWidth(text, 1) * dot)),
+  height: Math.ceil(7 * dot)
+});
+var Key = ({ text, color = "#ffffff", on = true, onClick, disabled = false, key }) => h(
+  "Button",
+  {
+    ...key ? { key } : {},
+    tw: `rounded-full px-[8px] py-[5px] border ${on ? "bg-[#000000b8] border-[#ffffff73]" : "bg-[#000000b8] border-[#ffffff2e]"}`,
+    pressed: { transform: { scale: 0.94 }, opacity: 0.82 },
+    onClick,
+    disabled
+  },
+  Led({ text, color, on })
+);
+var Dot = ({ color = "#ffffff", size = 6, onClick, key }) => h("Box", { ...key ? { key } : {}, width: size, height: size, radius: size / 2, background: color, shrink: 0, onClick });
+var Hairline = () => h("Box", { height: 1, fillWidth: true, background: "#ffffff1f" });
+
+// src/led/surfaces.js
+var shortName = (name) => String(name ?? "").toUpperCase().slice(0, 8);
+var ABBR = { claude: "CL", codex: "CX" };
+var abbr = (name) => {
+  const key = String(name ?? "").trim().toLowerCase();
+  if (ABBR[key]) return ABBR[key];
+  const n = shortName(name).replace(/ /g, "");
+  return n.slice(0, 2) || n;
+};
+var lineGrid = ({ cols, rows = 9, name, win, now, showWindow = false, showTime = false }) => {
+  const g = new Grid(cols, rows);
+  const pct = usedNow(win, now);
+  g.fill(fillFraction(pct));
+  const y = Math.max(0, Math.floor((rows - GLYPH_HEIGHT) / 2));
+  const label = showWindow ? `${(win?.label ?? "").toUpperCase()} ` : "";
+  const right = `${label}${percentText(pct)}`;
+  const rightX = cols - 2;
+  let cursor = rightX - textWidth(right, 1);
+  if (showTime) {
+    const t2 = timeLeft(win, now, false);
+    const slot = textWidth("0:00", 1) + 4;
+    g.draw(t2, cursor - slot, y, 1, DIM);
+    cursor -= slot;
+  }
+  let nameText = shortName(name);
+  if (2 + textWidth(nameText, 1) + 4 > cursor) nameText = abbr(name);
+  if (2 + textWidth(nameText, 1) + 4 <= cursor) g.draw(nameText, 2, y, 1);
+  g.draw(right, rightX - textWidth(right, 1), y, 1);
+  return { grid: g, pct };
+};
+var abbreviateTitle = (title) => {
+  let out = String(title ?? "").replace("CLAUDE", "CL").replace("CODEX", "CX");
+  const first = out.split(" ")[0] ?? "";
+  if (first.length > 4) out = first.slice(0, 2) + out.slice(first.length);
+  return out;
+};
+var panelGrid = ({ width, height, title, win, now }) => {
+  const pct = usedNow(win, now);
+  const big = win ? percentText(pct) : "--";
+  const time = win ? timeLeft(win, now, false) : "";
+  const rowsFor = (k2) => 14 + 7 * k2;
+  const colsFor = (k2, label2) => Math.max(textWidth("100%", k2) + 4, 2 + textWidth(label2, 1) + 6 + textWidth("0:00", 1) + 2);
+  let k = 3;
+  let dot = 1;
+  for (; k >= 2; k--) {
+    dot = Math.max(1, Math.min(height / rowsFor(k), width / colsFor(k, title)));
+    if (dot >= 1.9) break;
+  }
+  if (k < 2) {
+    k = 1;
+    dot = Math.max(1, Math.min(height / rowsFor(1), width / colsFor(1, title)));
+  }
+  const rows = Math.max(rowsFor(k), Math.floor(height / dot));
+  const cols = Math.max(10, Math.floor(width / dot));
+  const g = new Grid(cols, rows);
+  g.fill(fillFraction(pct));
+  const fits = (label2) => 2 + textWidth(label2, 1) + 6 + textWidth(time, 1) + 2 <= cols;
+  const label = fits(title) ? title : abbreviateTitle(title);
+  if (2 + textWidth(label, 1) <= cols) g.draw(label, 2, 2, 1);
+  if (time && fits(label)) g.draw(time, cols - 2 - textWidth(time, 1), 2, 1, DIM);
+  const y = 12 + Math.max(0, Math.floor((rows - 2 - 12 - 7 * k) / 2));
+  g.center(big, y, k);
+  return { grid: g, dot, cols, rows, k, pct };
+};
+var barSvg = (lit, { color = "currentColor", off = 0.28, total = 10 } = {}) => {
+  let body = "";
+  for (let i = 0; i < total; i++) {
+    const cx = i % 5 * 3.5 + 1.3;
+    const cy = 4 + Math.floor(i / 5) * 3.5 + 1.3;
+    const on = i < lit;
+    body += `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="1.3" fill="${on ? color : "#ffffff"}"${on ? "" : ` fill-opacity="${off}"`}/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 17 14" width="17" height="14">${body}</svg>`;
+};
+var ringSvg = (lit, { color = "currentColor", off = 0.3, total = 12 } = {}) => {
+  let body = "";
+  for (let i = 0; i < total; i++) {
+    const a = -Math.PI / 2 + i / total * Math.PI * 2;
+    const cx = 8 + Math.cos(a) * 6;
+    const cy = 9 + Math.sin(a) * 6;
+    const on = i < lit;
+    body += `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="1.4" fill="${on ? color : "#ffffff"}"${on ? "" : ` fill-opacity="${off}"`}/>`;
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 18" width="16" height="18">${body}</svg>`;
+};
+var litCount = (pct, total, min = 0) => Math.min(total, Math.max(min, Math.round(Math.min(Math.max(pct, 0), 100) / 100 * total)));
+
+// src/ui/device.js
+var PANEL_WIDTH = 536;
+var OUTER = 10;
+var BODY = 12;
+var SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
+var gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1 };
+var onFrame = (frame) => {
+  const now = Math.round(frame.time / 1e3);
+  for (const e of frame.input.events) {
+    if (e.type === "pointerdown") {
+      gesture.startX = e.x;
+    } else if ((e.type === "pointerup" || e.type === "pointercancel") && gesture.startX !== null) {
+      const dx = e.x - gesture.startX;
+      gesture.startX = null;
+      if (dx < -40) dragPage(1);
+      else if (dx > 40) dragPage(-1);
+    } else if (e.type === "scroll") {
+      if (Math.abs(e.dx) < Math.abs(e.dy)) continue;
+      if (frame.time < gesture.wheelLock) continue;
+      gesture.wheel += e.dx;
+      if (Math.abs(gesture.wheel) > 60) {
+        stepPage(gesture.wheel > 0 ? 1 : -1);
+        gesture.wheel = 0;
+        gesture.wheelLock = frame.time + 450;
+      }
+    }
+  }
+  if (now !== gesture.lastSecond) {
+    gesture.lastSecond = now;
+    invalidate();
+  }
+};
+var screen = (page) => h("Canvas", {
+  key: "screen",
+  width: Math.round(page.width),
+  height: Math.round(page.height),
+  commands: page.commands,
+  fps: 30,
+  onFrame
+});
+var keysRow = (list, active, language) => {
+  const names = list.length > 2;
+  return Row(
+    { tw: "gap-[8px] items-center", fillWidth: true },
+    list.map(
+      (p) => Key({
+        text: names ? abbr(p.name) : shortName(p.name),
+        color: providerColor(p),
+        on: p.id === active?.id,
+        onClick: () => toggleHidden(p.id)
+      })
+    ),
+    Spacer({ grow: 1 }),
+    list.length > 1 ? Row(
+      { tw: "gap-[6px] items-center" },
+      list.map(
+        (p, i) => Dot({
+          color: p.id === active?.id ? providerColor(p) : "#ffffff26",
+          size: 10,
+          onClick: () => setPage(i),
+          key: `dot-${i}`
+        })
+      )
+    ) : null,
+    Spacer({ grow: 1 }),
+    Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[getState().windowMode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" }),
+    Key({ text: "SET", onClick: () => setView("settings"), key: "key-settings" })
+  );
+};
+var device = () => {
+  const language = lang();
+  const list = visible();
+  const active = current();
+  const now = Math.round(Date.now() / 1e3);
+  const page = drawPage({
+    width: SCREEN_WIDTH,
+    windows: pickWindows(active),
+    name: active?.name ?? "",
+    color: active ? providerColor(active) : "#ffffff",
+    balance: active?.balance ?? null,
+    now,
+    theme: theme()
+  });
+  const body = Column(
+    { padding: BODY, gap: 8, fillWidth: true },
+    Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
+    keysRow(list, active, language)
+  );
+  const frame = Box(
+    {
+      tw: "rounded-[22px]",
+      fillWidth: true,
+      // 纯黑机身 + 顶部 6% 白高光（到 35% 高度处渐隐）
+      // 机身完全不透明：顶部是黑 + 6% 白的高光，往下渐隐到纯黑。
+      // （用半透明白会让宿主的 material 底色透出来，在 35% 处出现一条硬边）
+      linearGradient: {
+        angle: 180,
+        stops: [
+          { color: "#0f0f10", at: 0 },
+          { color: "#000000", at: 0.35 },
+          { color: "#000000", at: 1 }
+        ]
+      },
+      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 }
+    },
+    body
+  );
+  return {
+    node: Box({ padding: OUTER, fillWidth: true }, frame),
+    height: Math.round(page.height) + 2 * BODY + 8 + 30 + 2 * OUTER
+  };
+};
+var devicePanel = () => {
+  const { node, height } = device();
+  return h("Column", { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true }, node);
+};
+
+// src/ui/settings.js
+var OUTER2 = 10;
+var BODY2 = 12;
+var TABS = ["general", "sources", "alerts", "about"];
+var Label = (text) => Text({ text: String(text).toUpperCase(), fontSize: 11, fontWeight: 600, letterSpacing: 0.6, tw: "text-[#ffffffb3]", shrink: 0 });
+var Switch = ({ on, onClick, disabled = false, accent = "#38ff6b" }) => Box(
+  {
+    width: 40,
+    height: 20,
+    radius: 10,
+    shrink: 0,
+    background: on ? `${accent}33` : "#ffffff14",
+    borderWidth: 1,
+    borderColor: on ? `${accent}99` : "#ffffff33",
+    onClick,
+    disabled
+  },
+  Box({ absolute: true, left: on ? 24 : 4, top: 3, width: 12, height: 12, radius: 6, background: on ? accent : "#ffffff80" })
+);
+var Swatches = ({ value, onPick }) => Row(
+  { tw: "gap-[8px] items-center" },
+  SWATCHES.map(
+    (color) => Box(
+      {
+        width: 20,
+        height: 20,
+        radius: 10,
+        borderWidth: 2,
+        borderColor: color.toLowerCase() === String(value).toLowerCase() ? "#ffffff" : "#00000000",
+        center: true,
+        onClick: () => onPick(color)
+      },
+      Box({ width: 14, height: 14, radius: 7, background: color })
+    )
+  )
+);
+var Brightness = ({ value, onPick }) => Row(
+  { tw: "gap-[5px] items-center" },
+  Array.from({ length: 12 }, (_, i) => {
+    const v = i * 2 / 11;
+    const lit = value > 0 && v <= value + 1e-6;
+    return Box({ width: 9, height: 9, radius: 5, background: lit ? "#ffffff" : "#ffffff33", onClick: () => onPick(v) });
+  })
+);
+var Choice = ({ options, value, onPick }) => Row(
+  { tw: "gap-[6px] items-center" },
+  options.map(
+    (o) => Key({ text: o.label, color: o.value === value ? "#ffb31a" : "#ffffff", on: o.value === value, onClick: () => onPick(o.value) })
+  )
+);
+var Field = (label, ...children) => Row({ tw: "items-center justify-between gap-[12px] min-w-0", fillWidth: true }, Label(label), ...children);
+var SectionTitle = (text) => Row({ tw: "items-center gap-[8px] pt-[4px]", fillWidth: true }, Led({ text, dot: 1.5, color: "#ffffffb3" }), Hairline());
+var generalPage = (language) => {
+  const { look } = getState();
+  return Column(
+    { tw: "gap-[10px]", fillWidth: true },
+    SectionTitle("colors"),
+    Field(t("look.claude", language), Swatches({ value: look.colors.claude, onPick: (c) => setLookColor("claude", c) })),
+    Field(t("look.codex", language), Swatches({ value: look.colors.codex, onPick: (c) => setLookColor("codex", c) })),
+    Field(t("look.text", language), Swatches({ value: look.colors.text, onPick: (c) => setLookColor("text", c) })),
+    Field(t("look.timer", language), Swatches({ value: look.colors.timer, onPick: (c) => setLookColor("timer", c) })),
+    SectionTitle("display"),
+    Field(
+      t("look.dots", language),
+      Choice({
+        options: [
+          { value: true, label: "ROUND" },
+          { value: false, label: "SQUARE" }
+        ],
+        value: look.round,
+        onPick: (v) => setLook({ round: v })
+      })
+    ),
+    Field(t("look.brightness", language), Brightness({ value: look.glow, onPick: (v) => setLook({ glow: v }) })),
+    Field(t("look.levelColors", language), Switch({ on: look.levelColors, onClick: () => setLook({ levelColors: !look.levelColors }) })),
+    Field(
+      t("look.warnRed", language),
+      Switch({ on: look.warnRed, accent: "#ff383d", disabled: look.levelColors, onClick: () => setLook({ warnRed: !look.warnRed }) })
+    ),
+    Field(
+      t("look.tray", language),
+      Choice({
+        options: [
+          { value: "bar", label: "BARS" },
+          { value: "ring", label: "RING" },
+          { value: "both", label: "BOTH" }
+        ],
+        value: look.tray,
+        onPick: (v) => setLook({ tray: v })
+      })
+    ),
+    Field(
+      t("look.language", language),
+      Choice({
+        options: [
+          { value: "auto", label: "AUTO" },
+          { value: "en", label: "EN" },
+          { value: "zh", label: "ZH" }
+        ],
+        value: look.lang,
+        onPick: (v) => setLook({ lang: v })
+      })
+    ),
+    Row({ tw: "justify-end pt-[4px]" }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" }))
+  );
+};
+var sourceRow = (provider, language, now) => {
+  const tone = { ok: "#38ff6b", missing: "#ffffff66", error: "#ff383d", loading: "#ffb31a" }[provider.status] ?? "#ffffff66";
+  const detail = provider.balance ? provider.balance.text : provider.windows.slice(0, 2).map((w) => `${w.label} ${percentText(usedNow(w, now))} \xB7 ${timeLeft(w, now, false)}`).join("   ");
+  return Column(
+    { tw: "gap-[3px] py-[6px]", fillWidth: true },
+    Row(
+      { tw: "items-center gap-[8px]", fillWidth: true },
+      Box({ width: 8, height: 8, radius: 4, background: tone, shrink: 0 }),
+      Text({ text: provider.name, fontSize: 13, fontWeight: 600, tw: "text-white" }),
+      provider.plan ? Text({ text: provider.plan, fontSize: 11, tw: "text-[#ffffff80]" }) : null,
+      Spacer({ grow: 1 }),
+      provider.url ? h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => openURL(provider.url) }, Text({ text: t("source.open", language), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" })) : null
+    ),
+    detail ? Text({ text: detail, fontSize: 11, tw: "text-[#ffffffb3] font-mono" }) : null,
+    provider.error ? Text({ text: provider.error, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : provider.hint && provider.status !== "ok" ? Text({ text: provider.hint, fontSize: 11, tw: "text-[#ffffff80]", wrap: true }) : null
+  );
+};
+var relayRow = (relay, language, onEdit) => Row(
+  { tw: "items-center gap-[8px] py-[6px]", fillWidth: true },
+  Box({ width: 8, height: 8, radius: 4, background: "#ffffff66", shrink: 0 }),
+  Column(
+    { tw: "gap-[2px] min-w-0", grow: 1 },
+    Text({ text: relayDisplayName(relay), fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
+    Text({ text: `${RELAY_META[relay.type].label} \xB7 ${relay.baseUrl}${relay.path}`, fontSize: 11, tw: "text-[#ffffff80] truncate" })
+  ),
+  h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => onEdit(relay) }, Text({ text: t("relay.edit", language), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" }))
+);
+var relayForm = (language) => {
+  const { relayDraft: draft, relayMessage } = getState();
+  const update = (patch) => {
+    getState().relayDraft = { ...getState().relayDraft, ...patch };
+    invalidate();
+  };
+  const isEditing = Boolean(draft.id);
+  const isNewApi = draft.type === "newapi";
+  const input = (key, extra = {}) => h("TextInput", {
+    key: `relay-${key}`,
+    value: draft[key] ?? "",
+    tw: "text-[13px]",
+    onChange: (value) => update({ [key]: value }),
+    ...extra
+  });
+  return Column(
+    { tw: "gap-[10px]", fillWidth: true },
+    SectionTitle(isEditing ? "edit relay" : "add relay"),
+    Field(
+      t("relay.type", language),
+      h("Segmented", {
+        key: "relay-type",
+        items: RELAY_TYPES.map((type) => ({ label: RELAY_META[type].label, value: type })),
+        value: draft.type,
+        onChange: (value) => RELAY_TYPES.includes(value) && update({ type: value })
+      })
+    ),
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.url", language)), input("baseUrl", { placeholder: t("relay.urlPlaceholder", language) })),
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.key", language)), input("token", { placeholder: t("relay.keyPlaceholder", language), password: true })),
+    isNewApi ? Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.userId", language)), input("userId", { placeholder: t("relay.userIdPlaceholder", language) })) : null,
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.name", language)), input("name", { placeholder: t("relay.namePlaceholder", language) })),
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.path", language)), input("path", { placeholder: RELAY_META[draft.type].defaultPath })),
+    relayMessage ? Text({ text: relayMessage, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : null,
+    Row(
+      { tw: "items-center gap-[8px] pt-[4px]", fillWidth: true },
+      isEditing ? h("Button", { key: "relay-delete", onClick: () => void removeRelay(draft.id, language) }, Text({ text: t("relay.delete", language), fontSize: 12, textColor: "danger" })) : null,
+      Spacer({ grow: 1 }),
+      h("Button", { key: "relay-cancel", onClick: clearRelayDraft }, Text({ text: t("relay.cancel", language), fontSize: 12 })),
+      h("PrimaryButton", { key: "relay-save", onClick: () => void saveRelay(draft, language) }, Text({ text: t("relay.save", language), fontSize: 12, fontWeight: 600 }))
+    )
+  );
+};
+var sourcesPage = (language) => {
+  const { relayDraft, providers } = getState();
+  if (relayDraft) return relayForm(language);
+  const now = Math.round(Date.now() / 1e3);
+  const relays = loadRelayConfigs();
+  const builtins = BUILTIN_IDS.map((id) => providers.find((p) => p.id === id)).filter(Boolean);
+  return Column(
+    { tw: "gap-[2px]", fillWidth: true },
+    SectionTitle("builtins"),
+    builtins.map((p) => sourceRow(p, language, now)),
+    SectionTitle("relays"),
+    relays.length ? relays.map((relay) => relayRow(relay, language, startRelayDraft)) : Text({ text: t("relay.empty", language), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
+    Row({ tw: "justify-end pt-[6px]" }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" }))
+  );
+};
+var alertsPage = (language) => {
+  const { look } = getState();
+  const toggle = (key) => setLook({ alerts: { ...look.alerts, [key]: !look.alerts[key] } });
+  return Column(
+    { tw: "gap-[10px]", fillWidth: true },
+    SectionTitle("notifications"),
+    Field(t("alerts.t80", language), Switch({ on: look.alerts.t80, onClick: () => toggle("t80") })),
+    Field(t("alerts.t95", language), Switch({ on: look.alerts.t95, accent: "#ff383d", onClick: () => toggle("t95") })),
+    Field(t("alerts.reset", language), Switch({ on: look.alerts.reset, accent: "#33d9f2", onClick: () => toggle("reset") })),
+    Text({ text: t("alerts.body80", language), fontSize: 11, tw: "text-[#ffffff80]" })
+  );
+};
+var aboutPage = (language) => Column(
+  { tw: "gap-[8px]", fillWidth: true },
+  SectionTitle("token bar"),
+  Row({ tw: "items-center gap-[8px]" }, Led({ text: "TOKENBAR", dot: 2, color: "#9e5cff" }), Text({ text: "0.1.0", fontSize: 12, tw: "text-[#ffffffb3] font-mono" })),
+  Text({ text: t("about.design", language), fontSize: 11, tw: "text-[#ffffff80]", wrap: true }),
+  Text({ text: t("about.data", language), fontSize: 11, tw: "text-[#ffffff80]", wrap: true }),
+  Text({ text: "Apache-2.0", fontSize: 11, tw: "text-[#ffffff80]" })
+);
+var saveRelay = async (draft, language) => {
+  const parsed = normalizeRelayUrl(draft.baseUrl, draft.type);
+  if (!parsed) return setRelayMessage(t("relay.needUrl", language));
+  const tokens = readRelayTokens();
+  const token = String(draft.token ?? "").trim() || (tokens[draft.id] ?? "");
+  if (!token) return setRelayMessage(t("relay.needKey", language));
+  if (!STATIC_ORIGINS.has(parsed.origin)) {
+    try {
+      const granted = await requestNetwork(parsed.origin, parsed.isHttp);
+      if (!granted) return setRelayMessage(t("relay.permissionDenied", language));
+    } catch (error) {
+      return setRelayMessage(`${t("relay.permission", language, parsed.origin)}\uFF1A${error?.message ?? error}`);
+    }
+  }
+  const relays = loadRelayConfigs();
+  const id = draft.id ?? newRelayId();
+  let name = String(draft.name ?? "").trim();
+  if (!name) name = await detectRelaySiteName(parsed.baseUrl, draft.type) ?? "";
+  const next = relays.filter((r) => r.id !== id);
+  next.push({
+    id,
+    type: draft.type,
+    name,
+    baseUrl: parsed.baseUrl,
+    path: normalizeRelayPath(draft.path ?? "", draft.type),
+    userId: String(draft.userId ?? "").trim()
+  });
+  saveRelayConfigs(next);
+  try {
+    await writeRelayTokens({ ...tokens, [id]: token });
+  } catch (error) {
+    return setRelayMessage(String(error?.message ?? error));
+  }
+  clearRelayDraft();
+  await refresh();
+};
+var removeRelay = async (id, language) => {
+  const relays = loadRelayConfigs();
+  const target = relays.find((r) => r.id === id);
+  const rest = relays.filter((r) => r.id !== id);
+  saveRelayConfigs(rest);
+  const tokens = readRelayTokens();
+  delete tokens[id];
+  try {
+    await writeRelayTokens(tokens);
+  } catch {
+  }
+  if (target) {
+    const parsed = normalizeRelayUrl(target.baseUrl, target.type);
+    if (parsed && !STATIC_ORIGINS.has(parsed.origin) && !rest.some((r) => normalizeRelayUrl(r.baseUrl, r.type)?.origin === parsed.origin)) {
+      await revokeNetwork(parsed.origin);
+    }
+  }
+  clearRelayDraft();
+  setRelayMessage(t("relay.deleted", language));
+  await refresh();
+};
+var settingsPanel = () => {
+  const language = lang();
+  const { settingsTab } = getState();
+  const page = {
+    general: () => generalPage(language),
+    sources: () => sourcesPage(language),
+    alerts: () => alertsPage(language),
+    about: () => aboutPage(language)
+  }[settingsTab]?.() ?? generalPage(language);
+  const frame = Box(
+    {
+      tw: "rounded-[22px]",
+      fillWidth: true,
+      // 机身完全不透明：顶部是黑 + 6% 白的高光，往下渐隐到纯黑。
+      // （用半透明白会让宿主的 material 底色透出来，在 35% 处出现一条硬边）
+      linearGradient: {
+        angle: 180,
+        stops: [
+          { color: "#0f0f10", at: 0 },
+          { color: "#000000", at: 0.35 },
+          { color: "#000000", at: 1 }
+        ]
+      },
+      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 }
+    },
+    Column(
+      { padding: BODY2, gap: 10, fillWidth: true, minHeight: 0 },
+      Row(
+        { tw: "items-center gap-[8px]", fillWidth: true },
+        Led({ text: "SETTINGS", dot: 2, color: "#ffffff" }),
+        Spacer({ grow: 1 }),
+        Key({ text: "BACK", onClick: () => setView("device"), key: "key-back" })
+      ),
+      Row(
+        { tw: "gap-[6px] items-center", fillWidth: true },
+        TABS.map(
+          (tab) => Key({
+            text: tab.toUpperCase(),
+            color: tab === settingsTab ? "#ffb31a" : "#ffffff",
+            on: tab === settingsTab,
+            onClick: () => setSettingsTab(tab),
+            key: `key-tab-${tab}`
+          })
+        )
+      ),
+      h("Scroll", { tw: "grow min-h-0 w-full" }, Box({ padding: 2, fillWidth: true }, page))
+    )
+  );
+  return Column({ preferredWidth: PANEL_WIDTH, preferredHeight: 560, fillWidth: true }, Box({ padding: OUTER2, fillWidth: true }, frame));
+};
+
+// src/ui/tray.js
+var ICON_BYTES = 2048;
+var MAX_WIDTH = 240;
+var MIN_WIDTH = 16;
+var TEXT_SIZE = 12;
+var textWidth2 = (text) => Math.ceil(String(text).length * TEXT_SIZE * 0.62);
+var topPercent = (provider, now, windowMode = "both") => {
+  if (!provider || provider.balance || !provider.windows?.length) return null;
+  const index = windowMode === "long" ? 1 : 0;
+  const win = provider.windows[index] ?? provider.windows[0];
+  return usedNow(win, now);
+};
+var percentLabel = (pct) => pct === null ? "\u2014" : `${Math.round(pct)}%`;
+var cell = (provider, pct) => {
+  const color = provider.color ?? "#ffffff";
+  return [
+    { type: "Icon", props: { svg: barSvg(litCount(pct ?? 0, 10, pct ? 1 : 0), { color }), fontSize: 14 } },
+    { type: "Text", props: { text: percentLabel(pct), fontSize: TEXT_SIZE, fontWeight: 600 } }
+  ];
+};
+var contentRow = (items, withRing) => {
+  const children = [];
+  let width = 4;
+  if (withRing) {
+    const top = items.reduce((best, i) => i.pct !== null && (best === null || i.pct > best.pct) ? i : best, null);
+    children.push({ type: "Icon", props: { svg: ringSvg(litCount(top?.pct ?? 0, 12, top?.pct ? 1 : 0), { color: top?.provider.color ?? "#ffffff" }), fontSize: 16 } });
+    width += 16 + 8;
+  }
+  for (const item of items) {
+    const label = percentLabel(item.pct);
+    const cellWidth = 17 + 3 + textWidth2(label);
+    if (width + cellWidth + 8 > MAX_WIDTH) break;
+    children.push(...cell(item.provider, item.pct));
+    width += cellWidth + 8;
+  }
+  if (!children.length) return null;
+  return {
+    type: "Row",
+    props: { width: Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, width)), height: 22, alignItems: "center", gap: 3, paddingX: 2 },
+    children
+  };
+};
+var tray = () => {
+  const state2 = getState();
+  const language = lang();
+  const now = Math.round(Date.now() / 1e3);
+  const items = visible().filter((p) => p.status === "ok" && !p.balance).map((provider) => ({ provider, pct: topPercent(provider, now, state2.windowMode) }));
+  const title = items.map((i) => `${abbr(i.provider.name)} ${percentLabel(i.pct)}`).join(" \xB7 ") || t("app.name", language);
+  const out = { title };
+  if (state2.look.tray === "ring") {
+    const top = items.reduce((best, i) => i.pct !== null && (best === null || i.pct > best.pct) ? i : best, null);
+    const lit = litCount(top?.pct ?? 0, 12, top?.pct ? 1 : 0);
+    const color = top?.provider.color ?? "#ffffff";
+    const breathing = (top?.pct ?? 0) >= 85;
+    const frames = breathing ? [0.55, 0.7, 0.85, 1, 1, 0.85, 0.7, 0.55].map((a) => ringSvg(lit, { color, off: 0.3 * a })) : [ringSvg(lit, { color })];
+    const bytes = Math.max(...frames.map((f2) => new TextEncoder().encode(f2).length));
+    if (bytes <= ICON_BYTES) {
+      out.iconAnimation = { frames, intervalMS: breathing ? 240 : 0 };
+      out.iconTemplate = true;
+    }
+  } else {
+    const content = contentRow(items, state2.look.tray === "both");
+    if (content) out.content = content;
+  }
+  out.menu = [
+    { id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() },
+    { id: "window", label: t("look.window", language), onClick: cycleWindow },
+    { separator: true, id: "sep" },
+    {
+      id: "tray-style",
+      label: t("look.tray", language),
+      items: [
+        { id: "bar", label: t("look.trayBar", language), checked: state2.look.tray === "bar", onClick: () => setLook({ tray: "bar" }) },
+        { id: "ring", label: t("look.trayRing", language), checked: state2.look.tray === "ring", onClick: () => setLook({ tray: "ring" }) },
+        { id: "both", label: t("look.trayBoth", language), checked: state2.look.tray === "both", onClick: () => setLook({ tray: "both" }) }
+      ]
+    },
+    { id: "settings", label: t("device.settings", language), onClick: () => setView("settings") }
+  ];
+  return out;
+};
+
+// src/ui/notch.js
+var tag = (provider, pct) => Row(
+  { tw: "items-center gap-[4px]" },
+  Box(
+    { radius: 3, paddingX: 3, paddingY: 1, background: providerColor(provider) },
+    Text({ text: abbr(provider.name), fontSize: 10, fontWeight: 800, tw: "text-black font-mono" })
+  ),
+  Text({ text: percentText(pct), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: providerColor(provider) })
+);
+var compact = (list, now, windowMode) => {
+  const first = list[0];
+  if (!first) {
+    return {
+      leading: Led({ text: "TOKENBAR", dot: 1.1, color: "#ffffffcc" }),
+      trailing: null
+    };
+  }
+  const pct = topPercent(first, now, windowMode) ?? 0;
+  const second = list[1];
+  let trailing;
+  if (second) trailing = tag(second, topPercent(second, now, windowMode) ?? 0);
+  else if (windowMode === "both" && first.windows[1]) {
+    trailing = Row(
+      { tw: "items-center gap-[3px]" },
+      Text({ text: first.windows[1].label.toUpperCase(), fontSize: 9, tw: "text-[#ffffff8c]" }),
+      Text({ text: percentText(usedNow(first.windows[1], now)), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: providerColor(first) })
+    );
+  } else {
+    trailing = Text({ text: countdown(first.windows[0], now) || "\u2014", fontSize: 12, fontWeight: 600, tw: "font-mono", textColor: "#ffffff" });
+  }
+  return { leading: tag(first, pct), trailing };
+};
+var minimal = (list, now, windowMode) => {
+  const top = list.reduce((best, p) => {
+    const pct = topPercent(p, now, windowMode);
+    return pct !== null && (best === null || pct > best.pct) ? { p, pct } : best;
+  }, null);
+  if (!top) return Led({ text: "TB", dot: 1.4, color: "#ffffffcc" });
+  return h("Icon", { svg: ringSvg(litCount(top.pct, 12, 1), { color: providerColor(top.p) }), fontSize: 16 });
+};
+var line = (provider, win, now, dot, width, look) => {
+  const cols = Math.max(24, Math.floor(width / dot));
+  const { grid, pct } = lineGrid({
+    cols,
+    rows: 9,
+    name: provider.name,
+    win,
+    now,
+    showWindow: look.windowMode === "both"
+  });
+  const color = fillColor(providerColor(provider), pct, look);
+  const svg = gridSvg(grid, { dot, color, textColor: look.text, ...ALPHA.line, round: look.round });
+  const time = countdown(win, now);
+  return Row(
+    { tw: "items-center gap-[8px]", fillWidth: true },
+    h("Image", {
+      key: `line-${provider.id}-${win?.id ?? "none"}`,
+      src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+      width: Math.round(cols * dot),
+      height: Math.round(9 * dot)
+    }),
+    Text({ text: time, fontSize: 11, fontWeight: 600, tw: "font-mono text-[#ffffffcc]", singleLine: true, shrink: 0 })
+  );
+};
+var expanded = (list, now, look, language) => {
+  const shown = list.slice(0, 3);
+  const windowsPer = look.windowMode === "both" ? 2 : 1;
+  const dot = shown.length > 1 && windowsPer > 1 ? 1.6 : 1.9;
+  const width = 330;
+  const blocks = shown.map((provider) => {
+    const wins = pickWindows(provider).filter(Boolean);
+    if (provider.balance) {
+      return Column(
+        { tw: "gap-[2px]", fillWidth: true },
+        line(provider, null, now, dot, width, look),
+        Text({ text: provider.balance.text, fontSize: 11, tw: "font-mono text-[#ffffffcc]" })
+      );
+    }
+    return Column(
+      { tw: "gap-[3px]", fillWidth: true },
+      (wins.length ? wins : [null]).map((win) => line(provider, win, now, dot, width, look))
+    );
+  });
+  return Column(
+    { padding: 14, gap: 8, fillWidth: true },
+    Row(
+      { tw: "items-center gap-[8px]", fillWidth: true },
+      Led({ text: "TOKENBAR", dot: 1.25, color: "#ffffff" }),
+      Spacer({ grow: 1 }),
+      Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[look.windowMode] ?? "5H 7D", onClick: cycleWindow }),
+      Key({ text: "SET", onClick: () => setView("settings") })
+    ),
+    Column({ tw: "gap-[8px]", fillWidth: true }, blocks)
+  );
+};
+var notch = () => {
+  const state2 = getState();
+  const now = Math.round(Date.now() / 1e3);
+  const language = lang();
+  const list = visible().filter((p) => p.status === "ok");
+  const look = { ...theme(), windowMode: state2.windowMode, round: state2.look.round };
+  const urgent = list.find((p) => (topPercent(p, now, state2.windowMode) ?? 0) >= 85);
+  const activity = urgent ? { id: `urgent-${urgent.id}-${Math.floor(now / 300)}`, expiresAt: (now + 60) * 1e3 } : void 0;
+  return {
+    compact: compact(list, now, state2.windowMode),
+    minimal: minimal(list, now, state2.windowMode),
+    expanded: expanded(list, now, look, language),
+    ...activity ? { activity } : {}
+  };
+};
+
+// src/ui/widget.js
+var SIZES = {
+  darwin: { small: [158, 158], medium: [338, 158], large: [338, 354] },
+  windows: { small: [300, 180], medium: [180, 180], large: [300, 360] },
+  linux: { small: [180, 180], medium: [300, 180], large: [300, 360] }
+};
+var sizeOf = (family) => (SIZES[platform()] ?? SIZES.linux)[family];
+var image = (svg, width, height) => ({
+  type: "Image",
+  props: { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) }
+});
+var panel = (entry, width, height, look, now) => {
+  const { grid, dot, cols, rows, pct } = panelGrid({ width, height, title: entry.title, win: entry.win, now });
+  const color = fillColor(providerColor(entry.provider), pct, look);
+  return image(gridSvg(grid, { dot, color, textColor: look.text, field: 0.62, off: 0.1, dim: 0.72, round: look.round }), cols * dot, rows * dot);
+};
+var slim = (entry, width, height, look, now) => {
+  const dot = Math.max(1, Math.min(height / 9, 2.4));
+  const cols = Math.max(20, Math.floor(width / dot));
+  const { grid, pct } = lineGrid({
+    cols,
+    rows: 9,
+    name: entry.provider.name,
+    win: entry.win,
+    now,
+    showWindow: look.windowMode === "both",
+    // TokenBar 的 SlimRow 细行不显示时间（Mini 浮窗的 MiniRow 才显示）
+    showTime: false
+  });
+  const color = fillColor(providerColor(entry.provider), pct, look);
+  return image(gridSvg(grid, { dot, color, textColor: look.text, ...ALPHA.slim, round: look.round }), cols * dot, 9 * dot);
+};
+var entries = (list, windowMode) => {
+  const out = [];
+  for (const provider of list) {
+    const wins = pickWindows(provider).filter(Boolean);
+    if (!wins.length) {
+      out.push({ provider, win: null, title: shortName(provider.name) });
+      continue;
+    }
+    for (const win of wins) {
+      const withName = list.length > 1 || windowMode === "both";
+      out.push({
+        provider,
+        win,
+        title: withName ? `${abbr(provider.name)} ${win.label.toUpperCase()}` : win.label.toUpperCase()
+      });
+    }
+  }
+  return out;
+};
+var grid2x2 = (items, cellWidth, cellHeight, look, now) => {
+  const cells = items.slice(0, 4).map((entry) => panel(entry, cellWidth, cellHeight, look, now));
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 2) {
+    rows.push({
+      type: "Row",
+      props: { gap: 5, alignItems: "center" },
+      children: cells.slice(i, i + 2)
+    });
+  }
+  return rows;
+};
+var empty = (width, height) => ({
+  type: "Column",
+  props: { padding: 8, gap: 4, alignItems: "center", width, height },
+  children: [{ type: "Text", props: { text: "NO DATA", fontSize: 11, fontWeight: 600, color: "#ffffff80" } }]
+});
+var widget = (families) => {
+  const state2 = getState();
+  const now = Math.round(Date.now() / 1e3);
+  const list = visible().filter((p) => p.status === "ok");
+  const look = { ...theme(), windowMode: state2.windowMode };
+  const items = entries(list, state2.windowMode);
+  const want = families?.length ? families : ["small", "medium", "large"];
+  const [sw, sh] = sizeOf("small");
+  const [mw, mh] = sizeOf("medium");
+  const [lw, lh] = sizeOf("large");
+  if (!items.length) {
+    const out2 = {};
+    if (want.includes("small")) out2.small = empty(sw, sh);
+    if (want.includes("medium")) out2.medium = empty(mw, mh);
+    if (want.includes("large")) out2.large = empty(lw, lh);
+    return out2;
+  }
+  const out = {};
+  if (want.includes("small")) {
+    out.small = {
+      type: "Column",
+      props: { padding: 8, gap: 4, alignItems: "center", width: sw, height: sh },
+      children: [
+        panel(items[0], sw - 16, Math.round(sh * 0.58), look, now),
+        ...items.slice(1, 4).map((entry) => slim(entry, sw - 16, 18, look, now))
+      ]
+    };
+  }
+  if (want.includes("medium")) {
+    out.medium = {
+      type: "Column",
+      props: { padding: 8, gap: 5, alignItems: "center", width: mw, height: mh },
+      children: grid2x2(items, Math.floor((mw - 21) / 2), Math.floor((mh - 21) / 2), look, now)
+    };
+  }
+  if (want.includes("large")) {
+    out.large = {
+      type: "Column",
+      props: { padding: 8, gap: 6, alignItems: "center", width: lw, height: lh },
+      children: [
+        {
+          type: "Row",
+          props: { gap: 6, alignItems: "center", width: lw - 16 },
+          children: [
+            image(keySvg(keyGrid("TOKENBAR"), { dot: 2.2, color: "#ffffffcc" }), textWidth("TOKENBAR") * 2.2, 7 * 2.2),
+            { type: "Spacer", props: {} },
+            { type: "Text", props: { text: `${items.length}`, fontSize: 11, fontWeight: 600, color: "#ffffff73" } }
+          ]
+        },
+        ...grid2x2(items, Math.floor((lw - 21) / 2), Math.floor((lh - 60) / 2), look, now)
+      ]
+    };
+  }
+  return out;
+};
+
+// src/main.js
+var requested = () => {
+  try {
+    if (typeof $metrix === "undefined" || typeof $metrix.outputs !== "function") return null;
+    return $metrix.outputs();
+  } catch {
+    return null;
+  }
+};
+var main_default = {
+  async scheduled(env) {
+    syncInputs(env?.inputs);
+    await refresh(env);
+  },
+  render(env) {
+    syncInputs(env?.inputs);
+    const { view } = getState();
+    const outputs = requested();
+    const families = outputs?.widget?.families;
+    const out = {
+      tray: tray(),
+      panel: view === "settings" ? settingsPanel() : devicePanel()
+    };
+    if (!outputs || outputs.widget?.known !== false) {
+      out.widget = families?.length ? widget(families) : widget();
+    }
+    if (platform() !== "linux" && (!outputs || outputs.notch)) out.notch = notch();
+    return out;
+  },
+  async event(name, payload) {
+    const type = payload?.type;
+    if (name === "lifecycle" && type === "expand" && isStale()) void refresh();
+    if (name === "system" && type === "network.change") void refresh();
+    if (name === "system" && type === "power.resume") void refresh();
+    if (name === "outputs") invalidate();
+  }
+};
+export {
+  main_default as default
+};
+  ]]></script>
+</bar>

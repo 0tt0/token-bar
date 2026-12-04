@@ -1,0 +1,46 @@
+token-bar
+Copyright 2026 token-bar contributors
+
+This product includes software developed at token-bar (https://github.com/0tt0/token-bar).
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at http://www.apache.org/licenses/LICENSE-2.0
+
+--------------------------------------------------------------------------------
+Third-party components
+--------------------------------------------------------------------------------
+
+1. aiusage.bar — https://github.com/miantiao-me/aiusage.bar
+   Licensed under the Apache License, Version 2.0.
+   The provider and relay usage endpoints, credential discovery and response
+   parsing in `src/api/` are derived from aiusage.bar (src/api.ts, src/relay.ts,
+   src/shared/http.ts), adapted for the token-bar window model.
+
+2. TokenBar — https://github.com/ChaconLucas/tokenbar
+   Licensed under the MIT License (full text below).
+   `src/led/glyphs.js` (5×7 dot-matrix font data) and the display constants in
+   `docs/spec-led.md` (grid, colors, time formatting) are taken from TokenBar's
+   Shared/DotMatrix.swift, Shared/Theme.swift and desktop/src/led.js.
+
+MIT License
+
+Copyright (c) 2026 Lucas Chacon
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
