@@ -124,7 +124,7 @@ Worker 的 15 s 预算是**按模块数**消耗的（每个远程 import 一次 
 pnpm install --ignore-scripts   # esbuild 的 postinstall 只做校验，平台二进制已在 optional 依赖里
 pnpm build                      # src/ → token-bar.bar
 pnpm check                      # XML 良构、CDATA 语法、apis 与 permissions 双向审计、与 src/ 构建一致
-pnpm test                       # node --test：LED 27 + 数据层 35 + 内置源冒烟 3
+pnpm test                       # node --test：LED 27 + 数据层 35 + 内置源冒烟 3 + widget 字节预算 3
 ```
 
 - `pnpm-workspace.yaml` 的 `allowBuilds: esbuild` 是 pnpm 12 的构建脚本授权；`package.json` 里的 `pnpm.onlyBuiltDependencies` 在 pnpm 12 已被忽略（实测打 WARN），不要再往 package.json 里加。
