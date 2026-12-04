@@ -7,8 +7,9 @@
      category="ai"
      refresh="5m"
      placements="menubar"
-     open-mode="flyout"
-     material="solid"
+     open-mode="window"
+     window-style="frameless"
+     material="transparent"
      widget="true"
      notch="true"
      description="Claude, Codex, Gemini, Grok and custom AI relay usage limits on a dot-matrix LED display, with reset countdowns."
@@ -168,6 +169,16 @@ var notify = (title, body, tag2) => {
 var openURL = (url) => {
   const host = m();
   if (host && typeof host.openURL === "function") host.openURL(url);
+};
+var setAlwaysOnTop = async (value) => {
+  const host = m();
+  if (!host || !host.panel || typeof host.panel.setAlwaysOnTop !== "function") return false;
+  try {
+    const state2 = await host.panel.setAlwaysOnTop(Boolean(value));
+    return Boolean(state2?.alwaysOnTopEffective ?? state2?.alwaysOnTop);
+  } catch {
+    return false;
+  }
 };
 
 // src/api/http.js
@@ -1252,6 +1263,7 @@ var en = {
   "look.trayBar": "BARS",
   "look.trayRing": "RING",
   "look.trayBoth": "BOTH",
+  "look.alwaysOnTop": "ALWAYS ON TOP",
   "look.language": "LANGUAGE",
   "lang.auto": "AUTO",
   "lang.en": "EN",
@@ -1331,6 +1343,7 @@ var zh = {
   "look.trayBar": "\u70B9\u9635\u6761",
   "look.trayRing": "\u70B9\u9635\u73AF",
   "look.trayBoth": "\u4E24\u8005",
+  "look.alwaysOnTop": "\u59CB\u7EC8\u7F6E\u9876",
   "look.language": "\u8BED\u8A00",
   "lang.auto": "\u81EA\u52A8",
   "lang.en": "EN",
@@ -1480,6 +1493,7 @@ var DEFAULT_LOOK = {
   warnRed: true,
   tray: "both",
   lang: "auto",
+  alwaysOnTop: true,
   alerts: { t80: true, t95: true, reset: true }
 };
 var STALE_MS = 5 * 60 * 1e3;
@@ -1603,8 +1617,10 @@ var pickWindows = (provider) => {
 var setLook = (patch) => {
   state.look = mergeLook({ ...state.look, ...patch });
   writeJSON(KEYS.look, state.look);
+  if ("alwaysOnTop" in patch) void setAlwaysOnTop(state.look.alwaysOnTop);
   invalidate();
 };
+var applyAlwaysOnTop = () => setAlwaysOnTop(state.look.alwaysOnTop);
 var setLookColor = (key, value) => setLook({ colors: { ...state.look.colors, [key]: value } });
 var resetLook = () => {
   state.look = mergeLook(null);
@@ -1750,11 +1766,6 @@ var COLS = { total: 123, left: 68, gap: 3, right: 52 };
 var ROWS = { full: 31, band: 14, gap: 3 };
 var BIG = 2;
 var pageRows = (count) => count > 1 ? ROWS.band * count + ROWS.gap * (count - 1) : ROWS.full;
-var pageDot = (width, rows, height) => {
-  const byWidth = width / COLS.total;
-  const byHeight = height ? height / rows : Infinity;
-  return Math.max(1, Math.min(byWidth, byHeight));
-};
 var balanceText = (text, cols) => {
   if (textWidth(text, BIG) + 6 <= cols) return { text, k: BIG };
   if (textWidth(text, 1) + 6 <= cols) return { text, k: 1 };
@@ -1803,15 +1814,24 @@ var drawPage = (options) => {
   const { width, height } = options;
   const wins = options.balance ? [] : (options.windows ?? []).slice(0, 2);
   const count = Math.max(1, wins.length);
-  const rows = pageRows(count);
-  const dot = pageDot(width, rows, height);
-  let commands = compose({ ...options, windows: wins, dot, glow: options.theme?.glow ?? 1 });
-  if (!withinBudget(commands)) commands = compose({ ...options, windows: wins, dot, glow: 0 });
-  return { commands, dot, width: dot * COLS.total, height: dot * rows };
+  const baseRows = pageRows(count);
+  const dot = Math.max(1, Math.min(width / COLS.total, height ? height / baseRows : Infinity));
+  const wantRows = height ? Math.min(Math.max(baseRows, Math.floor(height / dot)), baseRows * 2) : baseRows;
+  const glow = options.theme?.glow ?? 1;
+  let rows = wantRows;
+  let commands = compose({ ...options, windows: wins, dot, rows, glow });
+  if (!withinBudget(commands)) {
+    rows = baseRows;
+    commands = compose({ ...options, windows: wins, dot, rows, glow });
+    if (!withinBudget(commands)) commands = compose({ ...options, windows: wins, dot, rows, glow: 0 });
+  }
+  return { commands, dot, rows, width: dot * COLS.total, height: dot * rows };
 };
-var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 = {}, dot }) => {
+var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 = {}, dot, rows }) => {
   const { levelColors = false, warnRed = true, round = true, glow = 1, text = "#ffffff", timer = "#ffffff" } = theme2;
   const count = Math.max(1, windows.length);
+  const baseRows = pageRows(count);
+  const offset = Math.floor((rows - baseRows) / 2) * dot;
   const commands = [];
   const rightLeft = (COLS.left + COLS.gap) * dot;
   if (count === 1) {
@@ -1820,6 +1840,7 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
     const field = fillColor(color, pct, { levelColors, warnRed });
     commands.push(
       ...paint(leftSingle(win, name.toUpperCase(), balance, now), {
+        top: offset,
         dot,
         color: field,
         textColor: text,
@@ -1829,6 +1850,7 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
       }),
       ...paint(rightSingle(balance ? { resetsAt: null } : win, now), {
         left: rightLeft,
+        top: offset,
         dot,
         color: timer,
         textColor: timer,
@@ -1839,7 +1861,7 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
     );
   } else {
     windows.forEach((win, i) => {
-      const top = i * dot * (ROWS.band + ROWS.gap);
+      const top = offset + i * dot * (ROWS.band + ROWS.gap);
       const { left, right, pct } = band(win, now);
       const field = fillColor(color, pct, { levelColors, warnRed });
       commands.push(
@@ -2032,6 +2054,8 @@ var PANEL_WIDTH = 536;
 var OUTER = 10;
 var BODY = 12;
 var SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
+var MIN_SCREEN = 190;
+var MAX_SCREEN = 1400;
 var gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1 };
 var onFrame = (frame) => {
   const now = Math.round(frame.time / 1e3);
@@ -2096,13 +2120,15 @@ var keysRow = (list, active, language) => {
     Key({ text: "SET", onClick: () => setView("settings"), key: "key-settings" })
   );
 };
-var device = () => {
+var device = (viewport) => {
   const language = lang();
   const list = visible();
   const active = current();
   const now = Math.round(Date.now() / 1e3);
+  const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
+  const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
   const page = drawPage({
-    width: SCREEN_WIDTH,
+    width: screenWidth,
     windows: pickWindows(active),
     name: active?.name ?? "",
     color: active ? providerColor(active) : "#ffffff",
@@ -2112,6 +2138,7 @@ var device = () => {
   });
   const body = Column(
     { padding: BODY, gap: 8, fillWidth: true },
+    // 屏是交互区（拖拽翻页），所以不标 dragWindow；按键行与边距才是拖动区
     Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
     keysRow(list, active, language)
   );
@@ -2130,7 +2157,10 @@ var device = () => {
           { color: "#000000", at: 1 }
         ]
       },
-      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 }
+      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
+      // 透明材质下宿主不给边框与阴影，机身自己投影才能浮在桌面上
+      shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" },
+      dragWindow: true
     },
     body
   );
@@ -2139,9 +2169,13 @@ var device = () => {
     height: Math.round(page.height) + 2 * BODY + 8 + 30 + 2 * OUTER
   };
 };
-var devicePanel = () => {
-  const { node, height } = device();
-  return h("Column", { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true }, node);
+var devicePanel = (viewport) => {
+  const { node, height } = device(viewport);
+  return h(
+    "Column",
+    { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true, fillHeight: true, justify: "center", alignItems: "center" },
+    node
+  );
 };
 
 // src/ui/settings.js
@@ -2234,6 +2268,10 @@ var generalPage = (language) => {
         value: look.tray,
         onPick: (v) => setLook({ tray: v })
       })
+    ),
+    Field(
+      t("look.alwaysOnTop", language),
+      Switch({ on: look.alwaysOnTop, accent: "#33d9f2", onClick: () => setLook({ alwaysOnTop: !look.alwaysOnTop }) })
     ),
     Field(
       t("look.language", language),
@@ -2800,7 +2838,8 @@ var main_default = {
     const families = outputs?.widget?.families;
     const out = {
       tray: tray(),
-      panel: view === "settings" ? settingsPanel() : devicePanel()
+      // 设备屏跟随窗口尺寸（frameless 窗口可缩放），设置页固定宽度
+      panel: view === "settings" ? settingsPanel() : devicePanel(env?.viewport)
     };
     if (!outputs || outputs.widget?.known !== false) {
       out.widget = families?.length ? widget(families) : widget();
@@ -2810,6 +2849,7 @@ var main_default = {
   },
   async event(name, payload) {
     const type = payload?.type;
+    if (name === "lifecycle" && type === "start") void applyAlwaysOnTop();
     if (name === "lifecycle" && type === "expand" && isStale()) void refresh();
     if (name === "system" && type === "network.change") void refresh();
     if (name === "system" && type === "power.resume") void refresh();

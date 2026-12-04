@@ -13,6 +13,9 @@ in the menu bar, panel, screen notch and desktop widgets. All credentials stay o
 
 ## What it does
 
+- **A frameless floating device, like TokenBar's Mini.** The panel opens as a borderless window that floats
+  on the desktop: drag the body to move it, resize it and the dot matrix grows with it (the dots are always
+  123 columns wide), and it stays on top by default (Settings → ALWAYS ON TOP).
 - **One page per source, on a real dot-matrix display.** 5H / 7D windows fill from the left like an LED
   gauge, the percentage sits on top in white dots, and a separate dark panel counts down to the reset
   (`3:41`, `6D8H`, `OK`). Windows that have already reset drop to 0% on their own.
@@ -46,6 +49,7 @@ The panel refreshes every 5 minutes, and refreshes on demand when you open it af
 - **Click a source key** to hide or show it; the last visible source cannot be hidden.
 - **`5H` / `7D` / `5H 7D`** switches between the short window, the long window and both.
 - **`SET`** opens settings (appearance, sources, alerts, about).
+- **Drag the black body** to move the window; **resize** it to make the dots bigger or smaller.
 
 ## Privacy and permissions
 
@@ -64,7 +68,8 @@ come from TokenBar (MIT); the usage endpoints and response parsing come from
 
 What the host cannot do, and what we do instead, is documented in
 [docs/bar-limits.md](docs/bar-limits.md) — the short version: the menu bar is single-colour, the panel
-has no separate settings window, and phones / watches / hardware displays are out of scope.
+has no separate settings window, extra height cannot add dot rows (so the body centres vertically
+instead), and phones / watches / hardware displays are out of scope.
 
 ## Development
 

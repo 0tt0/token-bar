@@ -93,18 +93,29 @@ export const drawPage = (options) => {
   const { width, height } = options;
   const wins = options.balance ? [] : (options.windows ?? []).slice(0, 2);
   const count = Math.max(1, wins.length);
-  const rows = pageRows(count);
-  const dot = pageDot(width, rows, height);
-  // 预算守卫：超了就先砍辉光层，再砍不掉就照画（宿主会报诊断，总比空白好）
-  let commands = compose({ ...options, windows: wins, dot, glow: options.theme?.glow ?? 1 });
-  if (!withinBudget(commands)) commands = compose({ ...options, windows: wins, dot, glow: 0 });
-  return { commands, dot, width: dot * COLS.total, height: dot * rows };
+  const baseRows = pageRows(count);
+  // 点距受宽度与「基础行数下的高度」共同约束；高度有富余时**加行**（内容居中），不缩小点（TokenBar 的做法）
+  const dot = Math.max(1, Math.min(width / COLS.total, height ? height / baseRows : Infinity));
+  const wantRows = height ? Math.min(Math.max(baseRows, Math.floor(height / dot)), baseRows * 2) : baseRows;
+  const glow = options.theme?.glow ?? 1;
+
+  let rows = wantRows;
+  let commands = compose({ ...options, windows: wins, dot, rows, glow });
+  // 预算守卫：加行后超了就退回基础行数，再超就砍辉光层
+  if (!withinBudget(commands)) {
+    rows = baseRows;
+    commands = compose({ ...options, windows: wins, dot, rows, glow });
+    if (!withinBudget(commands)) commands = compose({ ...options, windows: wins, dot, rows, glow: 0 });
+  }
+  return { commands, dot, rows, width: dot * COLS.total, height: dot * rows };
 };
 
-/** 按给定辉光强度生成一页命令。 */
-const compose = ({ windows, name = "", color, balance = null, now, theme = {}, dot }) => {
+/** 按给定行数与辉光强度生成一页命令；内容在富余行里垂直居中。 */
+const compose = ({ windows, name = "", color, balance = null, now, theme = {}, dot, rows }) => {
   const { levelColors = false, warnRed = true, round = true, glow = 1, text = "#ffffff", timer = "#ffffff" } = theme;
   const count = Math.max(1, windows.length);
+  const baseRows = pageRows(count);
+  const offset = Math.floor((rows - baseRows) / 2) * dot;
   const commands = [];
   const rightLeft = (COLS.left + COLS.gap) * dot;
 
@@ -114,15 +125,15 @@ const compose = ({ windows, name = "", color, balance = null, now, theme = {}, d
     const field = fillColor(color, pct, { levelColors, warnRed });
     commands.push(
       ...paint(leftSingle(win, name.toUpperCase(), balance, now), {
-        dot, color: field, textColor: text, ...ALPHA.device, glow, round,
+        top: offset, dot, color: field, textColor: text, ...ALPHA.device, glow, round,
       }),
       ...paint(rightSingle(balance ? { resetsAt: null } : win, now), {
-        left: rightLeft, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: 0, round,
+        left: rightLeft, top: offset, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: 0, round,
       }),
     );
   } else {
     windows.forEach((win, i) => {
-      const top = i * dot * (ROWS.band + ROWS.gap);
+      const top = offset + i * dot * (ROWS.band + ROWS.gap);
       const { left, right, pct } = band(win, now);
       const field = fillColor(color, pct, { levelColors, warnRed });
       commands.push(

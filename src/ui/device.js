@@ -9,11 +9,14 @@ import {
 } from "../store.js";
 import { invalidate } from "../host.js";
 
-/** 面板宽度与内边距：屏宽 = 面板宽 - 2×外边距 - 2×机身内边距。 */
+/** 初始面板宽度与内边距：屏宽 = 面板宽 - 2×外边距 - 2×机身内边距。 */
 export const PANEL_WIDTH = 536;
 const OUTER = 10;
 const BODY = 12;
 const SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
+/** 窗口缩放时的屏宽范围（TokenBar Mini：最小 210，最大 1400）。 */
+const MIN_SCREEN = 190;
+const MAX_SCREEN = 1400;
 
 /** 拖拽 / 滚轮状态（模块级，跨 render 保持）。 */
 const gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1 };
@@ -90,15 +93,21 @@ const keysRow = (list, active, language) => {
 
 /**
  * 机身 + 屏 + 按键。
+ * @param {{width?: number, height?: number}} [viewport] 宿主给的面板内容区（DIP）；窗口缩放时点阵跟着变粗
  * @returns {{node: object, height: number}}
  */
-export const device = () => {
+export const device = (viewport) => {
   const language = lang();
   const list = visible();
   const active = current();
   const now = Math.round(Date.now() / 1000);
+  // 屏宽跟随窗口宽度：点距 = 屏宽 / 123，窗口拉大点阵就变粗（TokenBar 的 ⌘+ / ⌘-）。
+  // 高度方向不加行：31 行 × 123 列已经吃满 Canvas 的 path points 预算，
+  // 加行只会在机身下方留白，所以窗口拉高时改为机身垂直居中。
+  const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
+  const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
   const page = drawPage({
-    width: SCREEN_WIDTH,
+    width: screenWidth,
     windows: pickWindows(active),
     name: active?.name ?? "",
     color: active ? providerColor(active) : "#ffffff",
@@ -109,6 +118,7 @@ export const device = () => {
 
   const body = Column(
     { padding: BODY, gap: 8, fillWidth: true },
+    // 屏是交互区（拖拽翻页），所以不标 dragWindow；按键行与边距才是拖动区
     Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
     keysRow(list, active, language),
   );
@@ -129,6 +139,9 @@ export const device = () => {
         ],
       },
       borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
+      // 透明材质下宿主不给边框与阴影，机身自己投影才能浮在桌面上
+      shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" },
+      dragWindow: true,
     },
     body,
   );
@@ -139,7 +152,12 @@ export const device = () => {
   };
 };
 
-export const devicePanel = () => {
-  const { node, height } = device();
-  return h("Column", { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true }, node);
+export const devicePanel = (viewport) => {
+  const { node, height } = device(viewport);
+  // 窗口拉宽 → 点阵等比变粗（TokenBar 的 ⌘+ / ⌘-）；拉高 → 机身垂直居中，四周留透明
+  return h(
+    "Column",
+    { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true, fillHeight: true, justify: "center", alignItems: "center" },
+    node,
+  );
 };

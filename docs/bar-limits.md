@@ -58,6 +58,20 @@
 | 设备内外观抽屉（`DeviceEditor`） | 同上 | 合并进设置的「外观」页 |
 | 机身 `liquidGlass` 变体 | 宿主 material 只有 `glass / solid / transparent` | 用纯黑机身 + 顶部 6% 白高光 + 渐变描边（`material="solid"`） |
 
+## 5b. 无边框悬浮窗口（TokenBar 的 device / Mini 形态）
+
+TokenBar 的签名形态是**独立无边框设备窗口**（620×226，⌘+/⌘- 等比缩放、⌘⌃F 全屏）与**置顶 Mini 浮窗**
+（420×150 基准，跨全屏 app）。宿主全部支持，本仓按 Mini 形态实现：
+
+| 源码能力 | 宿主实现 |
+| --- | --- |
+| 无边框窗口 | `<bar open-mode="window" window-style="frameless">` |
+| 机身浮在桌面（无宿主底色 / 边框 / 阴影） | `<bar material="transparent">` + 机身节点 `shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" }` |
+| ⌘+ / ⌘- 等比缩放 | 屏宽读 `env.viewport.width`，`dot = 屏宽 / 123`（clamp 190–1400）；窗口拉宽点阵就变粗 |
+| 高度富余时加行 | **做不到**：31 行 × 123 列已吃满 Canvas 预算，加行必然超 `path points` 上限。改为机身垂直居中（`fillHeight` + `justify: "center"`） |
+| Mini 始终置顶 | `$metrix.panel.setAlwaysOnTop(true)`，在 `lifecycle/start` 应用一次；设置里可关 |
+| 无标题栏时的拖动区 | 机身 `dragWindow: true`；屏（Canvas）是交互区，不参与拖动，用于拖拽翻页 |
+
 ## 6. 数据与设置
 
 | 源码能力 | 落差 | 替代 |
@@ -85,3 +99,8 @@
 - **`props.key` 必须是 string**：`undefined` 会报「expected a string」，用 `...(key ? { key } : {})` 展开。
 - **Canvas `onFrame` 的 `input.events`** 提供 pointerdown/move/up 与 scroll，可实现拖拽/滚轮翻页；
   `/v0/check` 无法模拟指针输入，这部分只能真机验证。
+- **`setAlwaysOnTop` 不能在 `event("panel")` 里调用**：它会持久化并**重建窗口**，面板刚打开就被关掉。
+  只在 `lifecycle/start` 应用一次、之后仅在用户拨开关时调用。
+- **不要把窗口高度喂给点阵**：`env.viewport.height` → 加行 → `preferredHeight` 变大 → `viewport.height` 再变大，
+  循环膨胀（本仓曾把 `preferredHeight` 从 206 撑到 330）。点阵高度固定 31 行，窗口拉高只做垂直居中。
+- **frameless + transparent 窗口首次布局较慢**（实测 `phase` 要 6–12s 才到 `laid_out`），不是卡死。

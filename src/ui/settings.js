@@ -128,6 +128,10 @@ const generalPage = (language) => {
       }),
     ),
     Field(
+      t("look.alwaysOnTop", language),
+      Switch({ on: look.alwaysOnTop, accent: "#33d9f2", onClick: () => setLook({ alwaysOnTop: !look.alwaysOnTop }) }),
+    ),
+    Field(
       t("look.language", language),
       Choice({
         options: [
