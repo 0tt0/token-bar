@@ -60,6 +60,19 @@ const screen = (page) =>
   });
 
 /**
+ * 窗口键（5H / 7D / 5H 7D）。当前源只有 ≤1 个窗口时，三种模式结果相同，
+ * 这时如实显示该窗口的标签并置灰，避免「点了没反应」的困惑。
+ */
+const windowKey = (active) => {
+  const wins = active?.balance ? [] : (active?.windows ?? []);
+  if (wins.length <= 1) {
+    return Key({ text: wins[0]?.label ?? "--", on: false, disabled: true, key: "key-window" });
+  }
+  const mode = getState().windowMode;
+  return Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[mode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" });
+};
+
+/**
  * 按键区。源键显示**全部**源（隐藏的熄灭），否则隐藏后就没有入口恢复了；
  * 当前页由分页点指示。源超过 5 个时源键区横向滚动，右侧键固定。
  */
@@ -96,7 +109,7 @@ const keysRow = (all, shown, active) => {
         )
       : null,
     Spacer({ grow: 1 }),
-    Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[getState().windowMode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" }),
+    windowKey(active),
     Key({ text: "SET", onClick: () => setView("settings"), key: "key-settings" }),
   );
 };

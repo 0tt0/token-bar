@@ -1948,8 +1948,9 @@ var Key = ({ text, color = "#ffffff", on = true, onClick, disabled = false, key 
     ...key ? { key } : {},
     tw: `rounded-full px-[8px] py-[5px] border ${on ? "bg-[#000000b8] border-[#ffffff73]" : "bg-[#000000b8] border-[#ffffff2e]"}`,
     pressed: { transform: { scale: 0.94 }, opacity: 0.82 },
-    onClick,
-    disabled
+    // 只有真的有回调时才传 onClick：宿主不接受 undefined（报 expected a function handler）
+    ...onClick ? { onClick } : {},
+    ...disabled ? { disabled: true } : {}
   },
   Led({ text, color, on })
 );
@@ -2085,6 +2086,14 @@ var screen = (page) => h("Canvas", {
   fps: 30,
   onFrame
 });
+var windowKey = (active) => {
+  const wins = active?.balance ? [] : active?.windows ?? [];
+  if (wins.length <= 1) {
+    return Key({ text: wins[0]?.label ?? "--", on: false, disabled: true, key: "key-window" });
+  }
+  const mode = getState().windowMode;
+  return Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[mode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" });
+};
 var keysRow = (all, shown, active) => {
   const names = all.length > 2;
   const sourceKeys = all.map(
@@ -2113,7 +2122,7 @@ var keysRow = (all, shown, active) => {
       )
     ) : null,
     Spacer({ grow: 1 }),
-    Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[getState().windowMode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" }),
+    windowKey(active),
     Key({ text: "SET", onClick: () => setView("settings"), key: "key-settings" })
   );
 };

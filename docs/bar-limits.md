@@ -105,6 +105,11 @@ Metrix.Bar 不在前台，面板会立刻关闭（`GET /ui` 一直 `closed`）�
 - **`props.key` 必须是 string**：`undefined` 会报「expected a string」，用 `...(key ? { key } : {})` 展开。
 - **Canvas `onFrame` 的 `input.events`** 提供 pointerdown/move/up 与 scroll，可实现拖拽/滚轮翻页；
   `/v0/check` 无法模拟指针输入，这部分只能真机验证。
+- **窗口键要如实反映当前源**：只有一个窗口的源（实测 Codex Pro 只返回 `primary_window`，
+  且 `limit_window_seconds` 是 604800 而非 18000）在 5H / 7D / 5H 7D 三种模式下结果完全相同，
+  这时把键置灰并显示该窗口的真实标签，别让用户点了没反应。
+- **不要传 `onClick: undefined`**：宿主会报 `expected a function handler`，
+  用 `...(onClick ? { onClick } : {})` 展开。
 - **隐藏的源必须留在按键区**：源键要渲染 `ordered()`（全部源）而不是 `visible()`，
   否则隐藏后按键消失、而 `toggleHidden` 又禁止隐藏最后一个可见源，用户就再也放不出来了。
   隐藏的键熄灭显示；设置 → 数据源另有「SHOW ALL」兜底。

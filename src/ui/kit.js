@@ -35,8 +35,9 @@ export const Key = ({ text, color = "#ffffff", on = true, onClick, disabled = fa
       ...(key ? { key } : {}),
       tw: `rounded-full px-[8px] py-[5px] border ${on ? "bg-[#000000b8] border-[#ffffff73]" : "bg-[#000000b8] border-[#ffffff2e]"}`,
       pressed: { transform: { scale: 0.94 }, opacity: 0.82 },
-      onClick,
-      disabled,
+      // 只有真的有回调时才传 onClick：宿主不接受 undefined（报 expected a function handler）
+      ...(onClick ? { onClick } : {}),
+      ...(disabled ? { disabled: true } : {}),
     },
     Led({ text, color, on }),
   );
