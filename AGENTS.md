@@ -135,7 +135,7 @@ pnpm test                       # node --test：LED 27 + 数据层 35 + 内置�
 # 静态校验
 curl -fsS -X POST -H "$AUTH" -H "Content-Type: text/plain" --data-binary @token-bar.bar "$MB/v0/validate"
 
-# 隔离 Worker + fixture + 截图（fixture 见 README 的「验证」一节）
+# 隔离 Worker + fixture + 截图（fixture 见本文件「截图」一节）
 curl -fsS -H "$AUTH" -H "Content-Type: application/json" --data-binary @check.json "$MB/v0/check"
 ```
 
