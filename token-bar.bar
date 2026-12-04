@@ -1231,7 +1231,6 @@ var en = {
   "device.noData": "No data yet",
   "device.settings": "Settings",
   "device.refresh": "Refresh",
-  "menu.device": "Device",
   "device.back": "Back",
   "device.noSources": "No sources connected",
   "settings.title": "SETTINGS",
@@ -2484,40 +2483,8 @@ var tray = () => {
     const content = contentRow(items, state2.look.tray === "both");
     if (content) out.content = content;
   }
-  const openDevice = async () => {
-    const host = typeof $metrix === "undefined" ? null : $metrix;
-    const tried = [];
-    for (const [name, run] of [
-      ["panel.open", () => host?.panel?.open?.()],
-      ["togglePanel", () => host?.togglePanel?.()],
-      ["panel.toggle", () => host?.panel?.toggle?.()]
-    ]) {
-      try {
-        const result = await run();
-        if (result === void 0 || result === false) {
-          tried.push(`${name}: no result`);
-          continue;
-        }
-        return;
-      } catch (error) {
-        tried.push(`${name}: ${error?.message ?? error}`);
-      }
-    }
-    notify("Device", tried.length ? tried.join(" | ") : "panel API unavailable");
-  };
-  out.menu = [
-    { id: "device", label: t("menu.device", language), onClick: () => void openDevice() },
-    {
-      id: "settings",
-      label: t("device.settings", language),
-      onClick: () => {
-        setView("settings");
-        void openDevice();
-      }
-    },
-    { separator: true, id: "sep" },
-    { id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() }
-  ];
+  out.menu = [{ id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() }];
+  out.hideDefaultRefresh = true;
   return out;
 };
 

@@ -4,7 +4,6 @@ const en = {
   "device.noData": "No data yet",
   "device.settings": "Settings",
   "device.refresh": "Refresh",
-  "menu.device": "Device",
   "device.back": "Back",
   "device.noSources": "No sources connected",
   "settings.title": "SETTINGS",
