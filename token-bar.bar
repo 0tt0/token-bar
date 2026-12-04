@@ -1773,8 +1773,12 @@ var keyGrid = (text) => {
 };
 
 // src/led/svg.js
-var f = (n) => Number(n.toFixed(2));
-var paths = (points, size, round) => {
+var intGeometry = (dot, round) => {
+  const pitch = Math.max(1, Math.round(dot));
+  const size = dotSize(pitch, round);
+  return { pitch, size, half: size / 2 };
+};
+var paths = (points, size, round, pitch) => {
   const groups = /* @__PURE__ */ new Map();
   for (const [x, y, fill, alpha] of points) {
     const key = `${fill}|${alpha}`;
@@ -1786,17 +1790,17 @@ var paths = (points, size, round) => {
   for (const [key, list] of groups) {
     const [fill, alpha] = key.split("|");
     if (round) {
-      const d = list.map(([x, y]) => `M${f(x)} ${f(y)}h.01`).join("");
-      body += `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${f(size)}" stroke-linecap="round"${alpha === "1" ? "" : ` stroke-opacity="${alpha}"`}/>`;
+      const d = list.map(([x, y]) => `M${x} ${y}h.01`).join("");
+      body += `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${size}" stroke-linecap="round"${alpha === "1" ? "" : ` stroke-opacity="${alpha}"`}/>`;
     } else {
       const half = size / 2;
-      body += `<g fill="${fill}"${alpha === "1" ? "" : ` fill-opacity="${alpha}"`}>` + list.map(([x, y]) => `<rect x="${f(x - half)}" y="${f(y - half)}" width="${f(size)}" height="${f(size)}" rx="${f(size * 0.22)}"/>`).join("") + "</g>";
+      body += `<g fill="${fill}"${alpha === "1" ? "" : ` fill-opacity="${alpha}"`}>` + list.map(([x, y]) => `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" rx="${Math.round(size * 0.22)}"/>`).join("") + "</g>";
     }
   }
   return body;
 };
 var gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false }) => {
-  const size = dotSize(dot, round);
+  const { pitch, size, half } = intGeometry(dot, round);
   const fills = mono ? ["currentColor", "currentColor", "currentColor", "currentColor"] : [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
   const alphas = ["1", "1", "1", "1"];
   const monoAlphas = ["0.28", "1", "1", "0.72"];
@@ -1804,27 +1808,29 @@ var gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.
   for (let y = 0; y < grid.rows; y++) {
     for (let x = 0; x < grid.cols; x++) {
       const v = grid.cells[y * grid.cols + x];
-      points.push([x * dot + size / 2, y * dot + size / 2, fills[v], mono ? monoAlphas[v] : alphas[v]]);
+      points.push([x * pitch, y * pitch, fills[v], mono ? monoAlphas[v] : alphas[v]]);
     }
   }
-  const w = f(grid.cols * dot);
-  const h2 = f(grid.rows * dot);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h2}" width="${w}" height="${h2}">${paths(points, size, round)}</svg>`;
+  const w = grid.cols * pitch;
+  const h2 = grid.rows * pitch;
+  const vb = `${-half} ${-half} ${w} ${h2}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h2}">${paths(points, size, round, pitch)}</svg>`;
 };
 var keySvg = (grid, { dot = 1.8, color = "#ffffff", on = true } = {}) => {
-  const size = dotSize(dot, true);
+  const { pitch, size, half } = intGeometry(dot, true);
   const fill = on ? color : "#ffffff";
   const alpha = on ? "1" : "0.5";
   const points = [];
   for (let y = 0; y < grid.rows; y++) {
     for (let x = 0; x < grid.cols; x++) {
       if (grid.cells[y * grid.cols + x] === 0) continue;
-      points.push([x * dot + size / 2, y * dot + size / 2, fill, alpha]);
+      points.push([x * pitch, y * pitch, fill, alpha]);
     }
   }
-  const w = f(grid.cols * dot);
-  const h2 = f(grid.rows * dot);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h2}" width="${w}" height="${h2}">${paths(points, size, true)}</svg>`;
+  const w = grid.cols * pitch;
+  const h2 = grid.rows * pitch;
+  const vb = `${-half} ${-half} ${w} ${h2}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h2}">${paths(points, size, true, pitch)}</svg>`;
 };
 
 // src/ui/kit.js
@@ -2452,7 +2458,7 @@ var tray = () => {
     const color = top?.provider.color ?? "#ffffff";
     const breathing = (top?.pct ?? 0) >= 85;
     const frames = breathing ? [0.55, 0.7, 0.85, 1, 1, 0.85, 0.7, 0.55].map((a) => ringSvg(lit, { color, off: 0.3 * a })) : [ringSvg(lit, { color })];
-    const bytes = Math.max(...frames.map((f2) => new TextEncoder().encode(f2).length));
+    const bytes = Math.max(...frames.map((f) => new TextEncoder().encode(f).length));
     if (bytes <= ICON_BYTES) {
       out.iconAnimation = { frames, intervalMS: breathing ? 240 : 0 };
       out.iconTemplate = true;

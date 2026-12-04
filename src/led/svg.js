@@ -1,13 +1,27 @@
 // Grid → 内联 SVG。widget 用多色；tray 的 Icon svg 会被宿主模板化，所以另有 mono 模式。
-// 点用「零长度线段 + round linecap」画：每点约 14 字节，比 <circle> 省 4–5 倍，
-// 否则 large 小组件四个面板会把 2 MiB 的渲染树预算撑爆。
+// 点用「零长度线段 + round linecap」画。为了让每点尽量短（小组件有 512 KiB 的 catalog 预算，
+// 逐点 15 字节的三档合计 646 KiB 会让宿主报 "Update failed"），坐标一律用整数：
+// 点距与点径都取整、且点径取偶数 → 圆心落在整数上，形如 `M365 177h1`（10 字节）而不是
+// `M1.89 1.89h.01`（15 字节）。
 import { dotSize } from "./theme.js";
 import { rgba } from "./paint.js";
 
 const f = (n) => Number(n.toFixed(2));
 
+/**
+ * 整数点阵参数：点距取整（<Image> 会把 SVG 缩放回目标尺寸，所以整体等比、视觉不变），
+ * 点径保持 0.84 / 0.78 的比例，**不加半格偏移** —— 圆心落在整数上，
+ * 于是每个点只需 `M365 177h1`（10 字节），而不是 `M1.89 1.89h.01`（15 字节）。
+ * viewBox 向负方向让出半个点径，避免第一个点被裁掉。
+ */
+const intGeometry = (dot, round) => {
+  const pitch = Math.max(1, Math.round(dot));
+  const size = dotSize(pitch, round);
+  return { pitch, size, half: size / 2 };
+};
+
 /** 把点按颜色分组，每组一条 path。 */
-const paths = (points, size, round) => {
+const paths = (points, size, round, pitch) => {
   const groups = new Map();
   for (const [x, y, fill, alpha] of points) {
     const key = `${fill}|${alpha}`;
@@ -19,13 +33,13 @@ const paths = (points, size, round) => {
   for (const [key, list] of groups) {
     const [fill, alpha] = key.split("|");
     if (round) {
-      const d = list.map(([x, y]) => `M${f(x)} ${f(y)}h.01`).join("");
-      body += `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${f(size)}" stroke-linecap="round"${alpha === "1" ? "" : ` stroke-opacity="${alpha}"`}/>`;
+      const d = list.map(([x, y]) => `M${x} ${y}h.01`).join("");
+      body += `<path d="${d}" fill="none" stroke="${fill}" stroke-width="${size}" stroke-linecap="round"${alpha === "1" ? "" : ` stroke-opacity="${alpha}"`}/>`;
     } else {
       const half = size / 2;
       body +=
         `<g fill="${fill}"${alpha === "1" ? "" : ` fill-opacity="${alpha}"`}>` +
-        list.map(([x, y]) => `<rect x="${f(x - half)}" y="${f(y - half)}" width="${f(size)}" height="${f(size)}" rx="${f(size * 0.22)}"/>`).join("") +
+        list.map(([x, y]) => `<rect x="${x - size / 2}" y="${y - size / 2}" width="${size}" height="${size}" rx="${Math.round(size * 0.22)}"/>`).join("") +
         "</g>";
     }
   }
@@ -42,7 +56,7 @@ const paths = (points, size, round) => {
  * @returns {string} 自包含 SVG
  */
 export const gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false }) => {
-  const size = dotSize(dot, round);
+  const { pitch, size, half } = intGeometry(dot, round);
   const fills = mono
     ? ["currentColor", "currentColor", "currentColor", "currentColor"]
     : [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
@@ -52,27 +66,29 @@ export const gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", f
   for (let y = 0; y < grid.rows; y++) {
     for (let x = 0; x < grid.cols; x++) {
       const v = grid.cells[y * grid.cols + x];
-      points.push([x * dot + size / 2, y * dot + size / 2, fills[v], mono ? monoAlphas[v] : alphas[v]]);
+      points.push([x * pitch, y * pitch, fills[v], mono ? monoAlphas[v] : alphas[v]]);
     }
   }
-  const w = f(grid.cols * dot);
-  const h = f(grid.rows * dot);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${paths(points, size, round)}</svg>`;
+  const w = grid.cols * pitch;
+  const h = grid.rows * pitch;
+  const vb = `${-half} ${-half} ${w} ${h}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${paths(points, size, round, pitch)}</svg>`;
 };
 
 /** 只画字形点的键面 SVG（按键用）。 */
 export const keySvg = (grid, { dot = 1.8, color = "#ffffff", on = true } = {}) => {
-  const size = dotSize(dot, true);
+  const { pitch, size, half } = intGeometry(dot, true);
   const fill = on ? color : "#ffffff";
   const alpha = on ? "1" : "0.5";
   const points = [];
   for (let y = 0; y < grid.rows; y++) {
     for (let x = 0; x < grid.cols; x++) {
       if (grid.cells[y * grid.cols + x] === 0) continue;
-      points.push([x * dot + size / 2, y * dot + size / 2, fill, alpha]);
+      points.push([x * pitch, y * pitch, fill, alpha]);
     }
   }
-  const w = f(grid.cols * dot);
-  const h = f(grid.rows * dot);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${paths(points, size, true)}</svg>`;
+  const w = grid.cols * pitch;
+  const h = grid.rows * pitch;
+  const vb = `${-half} ${-half} ${w} ${h}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${paths(points, size, true, pitch)}</svg>`;
 };

@@ -55,8 +55,22 @@
 `known: true` = 宿主认这个看板支持小组件；`families: []` = 桌面上还没放任何尺寸。
 所以「看板支持小组件」和「桌面上有小组件」是两件事，前者在 `.bar` 里声明 `widget="true"` 就够了。
 
-**渲染成本**：三档 widget 树合计 0.63 MiB（small 95 KiB / medium 201 KiB / large 350 KiB），
-所以在 `render()` 里按 `outputs.widget.families` 只生成被请求的档位；
+**渲染成本与 512 KiB 硬上限**：小组件有独立的字节预算（宿主二进制里的
+`widget catalog exceeds %d bytes` / `widget usage exceeds size limit`，文档写明 **512 KiB**）。
+超了就表现为桌面上的 **`Update failed` / `更新失败`**，而不是报错或空白。
+
+三档同时放在桌面时合计必须 < 512 KiB。经验数据（同一份数据、三档一起）：
+
+| SVG 编码 | 合计 | 结果 |
+| --- | --- | --- |
+| 逐点 `M1.89 1.89h.01`（两位小数） | 646 KiB | **超限 → Update failed** |
+| `stroke-dasharray` 把整行压成一条线 | 86 KiB | 宿主渲染器**不支持 dasharray**，点会糊成实心横条 |
+| 逐点 + 整数圆心 `M365 177h.01`（当前） | **442 KiB** | 通过，余量 70 KiB |
+
+整数圆心的做法：点距取整（`<Image>` 会把 SVG 等比缩回目标尺寸，所以视觉不变），
+点径保持 0.84 / 0.78 的比例，不加半格偏移，viewBox 向负方向让出半个点径避免裁边。
+
+`render()` 里也按 `outputs.widget.families` 只生成被请求的档位；
 `known` 但没有 `families`（还没放小组件）时只生成 `small` 供画廊预览。
 
 **刷新节奏由系统决定**，不走 `.bar` 的 `refresh`：macOS 会按自己的节奏向扩展要新时间线，
