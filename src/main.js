@@ -27,15 +27,18 @@ export default {
     syncInputs(env?.inputs);
     const { view } = getState();
     const outputs = requested();
-    const families = outputs?.widget?.families;
+    const families = outputs?.widget?.families ?? [];
     const out = {
       tray: tray(),
       // 设备屏跟随窗口尺寸（frameless 窗口可缩放），设置页固定宽度
       panel: view === "settings" ? settingsPanel() : devicePanel(env?.viewport),
     };
-    if (!outputs || outputs.widget?.known !== false) {
-      out.widget = families?.length ? widget(families) : widget();
-    }
+    // 只在真有小组件需求时才生成 widget 树（三档合计 0.63 MiB）：
+    //   families 有值 → 只生成被请求的档位
+    //   known 但没有 families → 桌面还没放小组件，只生成 small 供画廊预览
+    //   无 outputs()（fixture / 旧宿主）→ 三档全出
+    if (!outputs) out.widget = widget();
+    else if (outputs.widget?.known) out.widget = widget(families.length ? families : ["small"]);
     // Linux 上宿主不显示刘海
     if (platform() !== "linux" && (!outputs || outputs.notch)) out.notch = notch();
     return out;

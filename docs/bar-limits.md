@@ -37,6 +37,32 @@
 
 ## 4. 小组件
 
+**用户侧：加进桌面是两步，第二步最容易漏。** 宿主的小组件是「一个通用 Metrix.Bar 组件 + 事后选看板」：
+
+1. 右键桌面 → **编辑小组件** → 找到 **Metrix.Bar** → 添加（小 / 中 / 大任选）
+2. **右键刚放下的小组件 → 编辑小组件 → Dashboard 选 TokenBar**
+
+跳过第 2 步就会一直看到 appex 自带的提示：`Choose a dashboard` / `No dashboards available`。
+（这两句来自 `MetrixWidgets.appex`：`"Open Metrix.Bar and add or enable a dashboard that supports widgets."`、
+`"Right-click this widget, then edit it to choose a dashboard."`）
+
+实测 `$metrix.outputs()` 真实返回值（0.4.2）：
+
+```json
+{ "tray": true, "panel": false, "widget": { "known": true, "families": [] } }
+```
+
+`known: true` = 宿主认这个看板支持小组件；`families: []` = 桌面上还没放任何尺寸。
+所以「看板支持小组件」和「桌面上有小组件」是两件事，前者在 `.bar` 里声明 `widget="true"` 就够了。
+
+**渲染成本**：三档 widget 树合计 0.63 MiB（small 95 KiB / medium 201 KiB / large 350 KiB），
+所以在 `render()` 里按 `outputs.widget.families` 只生成被请求的档位；
+`known` 但没有 `families`（还没放小组件）时只生成 `small` 供画廊预览。
+
+**刷新节奏由系统决定**，不走 `.bar` 的 `refresh`：macOS 会按自己的节奏向扩展要新时间线，
+而 Worker 侧的 `scheduled` 在有小组件需求时最低 1 分钟一次。所以小组件上的倒计时会比面板滞后。
+
+
 | 源码能力 | 落差 | 替代 |
 | --- | --- | --- |
 | `DotCanvas`（SwiftUI Canvas） | 小组件**不支持 Canvas / tw / 回调 / 交互控件** | `Image src="data:image/svg+xml,…"` 多色点阵（已实测保留颜色） |

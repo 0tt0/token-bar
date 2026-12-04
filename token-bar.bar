@@ -2756,15 +2756,14 @@ var main_default = {
     syncInputs(env?.inputs);
     const { view } = getState();
     const outputs = requested();
-    const families = outputs?.widget?.families;
+    const families = outputs?.widget?.families ?? [];
     const out = {
       tray: tray(),
       // 设备屏跟随窗口尺寸（frameless 窗口可缩放），设置页固定宽度
       panel: view === "settings" ? settingsPanel() : devicePanel(env?.viewport)
     };
-    if (!outputs || outputs.widget?.known !== false) {
-      out.widget = families?.length ? widget(families) : widget();
-    }
+    if (!outputs) out.widget = widget();
+    else if (outputs.widget?.known) out.widget = widget(families.length ? families : ["small"]);
     if (platform() !== "linux" && (!outputs || outputs.notch)) out.notch = notch();
     return out;
   },
