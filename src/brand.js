@@ -1,4 +1,4 @@
-// 根图标与单色 mark。build.mjs 也要 import，所以这里不能用任何宿主 API。
+// 根图标。build.mjs 也要 import，所以这里不能用任何宿主 API。
 // 图标复刻 tokenbar 的 app icon：深色圆角方 + 紫→青渐变点阵环 + 中间的斜点线与两个 2×2 点块。
 
 const RING = 24;
@@ -46,13 +46,4 @@ const ICON_SVG = (() => {
   );
 })();
 
-/** 单色 12 点环（currentColor），给 tray / widget 的 Icon svg 用；≤2048 字节。 */
-const MARK_SVG = (() => {
-  const ring = ringPoints(6, 8, 9, 12)
-    .map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="1.3" fill="currentColor"/>`)
-    .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 18" width="16" height="18">${ring}</svg>`;
-})();
-
 export const ICON = `data:image/svg+xml,${encodeURIComponent(ICON_SVG)}`;
-export const MARK = MARK_SVG;

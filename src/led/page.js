@@ -1,4 +1,5 @@
 // 设备屏页面：123×31 固定网格，左块（用量）68 列 / 间隙 3 列 / 右块（时间）52 列。
+import { clamp } from "es-toolkit/math";
 // 单窗口 = 一整块 31 行；双窗口 = 两条 14 行带，中间 3 行空。数值见 docs/spec-led.md。
 import { Grid } from "./grid.js";
 import { paint, withinBudget } from "./paint.js";
@@ -96,7 +97,7 @@ export const drawPage = (options) => {
   const baseRows = pageRows(count);
   // 点距受宽度与「基础行数下的高度」共同约束；高度有富余时**加行**（内容居中），不缩小点（TokenBar 的做法）
   const dot = Math.max(1, Math.min(width / COLS.total, height ? height / baseRows : Infinity));
-  const wantRows = height ? Math.min(Math.max(baseRows, Math.floor(height / dot)), baseRows * 2) : baseRows;
+  const wantRows = height ? clamp(Math.floor(height / dot), baseRows, baseRows * 2) : baseRows;
   const glow = options.theme?.glow ?? 1;
 
   let rows = wantRows;

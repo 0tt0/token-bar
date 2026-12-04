@@ -28,11 +28,10 @@ export const clearAlertState = () => writeJSON(KEY, {});
 /**
  * @param {Array<object>} providers
  * @param {{t80: boolean, t95: boolean, reset: boolean}} settings
- * @param {string} lang
  * @param {number} now Unix 秒
  * @param {(title: string, body: string, tag: string) => unknown} [notifyFn] 默认走宿主通知
  */
-export const runAlerts = (providers, settings, lang, now, notifyFn = notify) => {
+export const runAlerts = (providers, settings, now, notifyFn = notify) => {
   const store = readJSON(KEY, {});
   const next = {};
   const sameCycle = (a, b) => typeof a === "number" && Math.abs(a - b) <= SAME_CYCLE;
@@ -58,7 +57,7 @@ export const runAlerts = (providers, settings, lang, now, notifyFn = notify) => 
         if (!settings[threshold === 80 ? "t80" : "t95"]) continue;
         notifyFn(
           `${p.name} ${w.label}: ${Math.round(pct)}%`,
-          t(threshold === 80 ? "alerts.body80" : "alerts.body95", lang),
+          t(threshold === 80 ? "alerts.body80" : "alerts.body95"),
           `token-bar:${alertKey}`,
         );
       }
@@ -69,7 +68,7 @@ export const runAlerts = (providers, settings, lang, now, notifyFn = notify) => 
       if (armed && armed <= now && armed > now - RESET_FRESH && store[`${key}#reset`] !== armed) {
         next[`${key}#reset`] = armed;
         if (settings.reset && (prev?.lastPct ?? 0) >= 50) {
-          notifyFn(t("alerts.resetTitle", lang, p.name, w.label), t("alerts.resetBody", lang), `token-bar:${key}:reset`);
+          notifyFn(t("alerts.resetTitle", p.name, w.label), t("alerts.resetBody"), `token-bar:${key}:reset`);
         }
       }
 

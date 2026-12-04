@@ -1,4 +1,5 @@
 // 时间与百分比口径。纯函数，无宿主依赖。
+import { clampPercent } from "./theme.js";
 // 规则取自 TokenBar 的 Shared/Model.swift（已重置归零）与 Shared/DotMatrix.swift（fitTime / rightText）。
 import { textWidth } from "./glyphs.js";
 
@@ -12,7 +13,7 @@ export const usedNow = (w, now) => {
 export const percentText = (pct) => `${Math.min(Math.round(pct), 999)}%`;
 
 /** 填充比例：先 clamp 到 0–100，再交给 Grid.fill 四舍五入到列数。 */
-export const fillFraction = (pct) => Math.min(Math.max(pct, 0), 100) / 100;
+export const fillFraction = (pct) => clampPercent(pct) / 100;
 
 /**
  * 剩余时间文本。

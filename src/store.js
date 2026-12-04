@@ -1,11 +1,10 @@
 // 状态与编排：取数、翻页、显隐、外观设置、视图切换。全部显式字段，没有隐式布尔。
-import { loadAllBuiltins, BUILTIN_IDS } from "./api/builtin.js";
-import { loadRelay, loadRelayConfigs, readRelayTokens } from "./api/relay.js";
-import { errorText } from "./api/http.js";
+import { clamp } from "es-toolkit/math";
+import { loadAllBuiltins, BUILTIN_IDS } from "./api/builtin/index.js";
+import { loadRelay, loadRelayConfigs, readRelayTokens } from "./api/relay/index.js";
 import { readJSON, writeJSON, readText, writeText } from "./persist.js";
 import { invalidate } from "./host.js";
 import { runAlerts } from "./alerts.js";
-import { resolveLang } from "./i18n.js";
 import { baseColor, DEFAULT_COLORS } from "./led/theme.js";
 
 const KEYS = {
@@ -37,8 +36,6 @@ const mergeLook = (stored) => ({
 const state = {
   inputs: {},
   providers: [],
-  status: "idle", // idle | loading | ready | error
-  error: null,
   lastFetch: 0,
   inflight: null,
   page: 0,
@@ -48,10 +45,12 @@ const state = {
   view: "device", // device | settings
   settingsTab: "general", // general | sources | alerts | about
   relayDraft: null,
+  /** null | { kind: "error" | "ok", text } —— 种类显式，别再靠字符串内容猜 */
   relayMessage: null,
 };
 
 export const getState = () => state;
+
 
 export const syncInputs = (inputs) => {
   if (inputs) state.inputs = inputs;
@@ -64,7 +63,6 @@ export const isStale = () => state.lastFetch > 0 && Date.now() - state.lastFetch
 export const refresh = (env) => {
   if (state.inflight) return state.inflight;
   if (env?.inputs) state.inputs = env.inputs;
-  if (!state.providers.length) state.status = "loading";
   state.inflight = (async () => {
     try {
       const relays = loadRelayConfigs();
@@ -77,13 +75,10 @@ export const refresh = (env) => {
         Promise.all(relays.map((relay) => loadRelay(relay, tokens[relay.id] ?? ""))),
       ]);
       state.providers = [...builtins, ...relayResults];
-      state.status = "ready";
-      state.error = null;
-      const now = Math.round(Date.now() / 1000);
-      runAlerts(state.providers, state.look.alerts, lang(), now);
-    } catch (error) {
-      state.status = "error";
-      state.error = errorText(error);
+      runAlerts(state.providers, state.look.alerts, nowSeconds());
+    } catch {
+      // 各源失败已各自落成 failedProvider（带 status + error + hint），这里只可能是
+      // 读配置出错 —— 保留上一轮快照即可，不额外维护一份全局错误态。
     } finally {
       state.lastFetch = Date.now();
       state.inflight = null;
@@ -110,35 +105,31 @@ export const visible = () => {
   return shown.length ? shown : all;
 };
 
+/** 当前页的源。纯读取：越界只做钳制，不回写 state（写回会让 getter 有副作用）。 */
+/** 当前 Unix 秒。各 surface 共用，避免每处各写一遍 Math.round(Date.now()/1000)。 */
+export const nowSeconds = () => Math.round(Date.now() / 1000);
+
+/** 可见且取数成功的源：菜单栏 / 刘海 / 小组件只展示这些。 */
+export const activeProviders = () => visible().filter((p) => p.status === "ok");
+
 export const current = () => {
   const list = visible();
-  if (!list.length) return null;
-  state.page = Math.min(Math.max(state.page, 0), list.length - 1);
-  return list[state.page];
+  return list.length ? list[clamp(state.page, 0, list.length - 1)] : null;
 };
 
-export const setPage = (index) => {
-  const list = visible();
-  if (!list.length) return;
-  state.page = Math.min(Math.max(index, 0), list.length - 1);
+/**
+ * 分页机：clamp（拖拽，到头即停）与 wrap（分页点 / 滚轮，循环）两种走法。
+ * 少于 2 页时不动，避免单源设备屏上出现无意义的 invalidate。
+ */
+const goPage = (target, { wrap = false } = {}) => {
+  const count = visible().length;
+  if (count < 2) return;
+  state.page = wrap ? ((target % count) + count) % count : clamp(target, 0, count - 1);
   invalidate();
 };
 
-/** 键 / 分页点用：循环翻页。 */
-export const stepPage = (delta) => {
-  const list = visible();
-  if (list.length < 2) return;
-  state.page = (state.page + delta + list.length) % list.length;
-  invalidate();
-};
-
-/** 拖拽翻页用：不循环。 */
-export const dragPage = (delta) => {
-  const list = visible();
-  if (list.length < 2) return;
-  state.page = Math.min(Math.max(state.page + delta, 0), list.length - 1);
-  invalidate();
-};
+export const setPage = (index) => goPage(index);
+export const dragPage = (delta) => goPage(state.page + delta);
 
 /** 点击 AI 键：亮 → 隐藏（可见数 > 1 才允许），灭 → 显示。 */
 export const toggleHidden = (id) => {
@@ -152,7 +143,7 @@ export const toggleHidden = (id) => {
   else return;
   writeJSON(KEYS.hidden, [...state.hidden]);
   // 上游不重置 index，靠 index % count 取模；我方保持当前页在可见列表里的相对位置
-  state.page = Math.min(state.page, Math.max(0, visible().length - 1));
+  state.page = clamp(state.page, 0, Math.max(0, visible().length - 1));
   invalidate();
 };
 
@@ -172,12 +163,6 @@ export const hiddenIds = () => ordered().filter((p) => state.hidden.has(p.id)).m
 export const cycleWindow = () => {
   state.windowMode = { short: "long", long: "both", both: "short" }[state.windowMode] ?? "both";
   writeText(KEYS.window, state.windowMode);
-  invalidate();
-};
-
-export const setWindowMode = (mode) => {
-  state.windowMode = mode;
-  writeText(KEYS.window, mode);
   invalidate();
 };
 
@@ -221,40 +206,43 @@ export const providerColor = (provider) => {
   return provider.color ?? baseColor(provider.id);
 };
 
-export const lang = () => resolveLang();
 
-// ---------- 视图 ----------
+// ---------- 视图与中转站表单 ----------
+
+const EMPTY_DRAFT = { id: null, type: "sub2api", name: "", baseUrl: "", path: "", userId: "" };
+
+/** 收起表单：离开设置页、切 tab、取消、保存完成都走这里，避免三处各清一遍。 */
+const closeRelayForm = () => {
+  state.relayDraft = null;
+  state.relayMessage = null;
+};
 
 export const setView = (view, tab) => {
   state.view = view;
   if (tab) state.settingsTab = tab;
-  if (view !== "settings") {
-    state.relayDraft = null;
-    state.relayMessage = null;
-  }
+  if (view !== "settings") closeRelayForm();
   invalidate();
 };
 
 export const setSettingsTab = (tab) => {
   state.settingsTab = tab;
-  state.relayDraft = null;
-  state.relayMessage = null;
+  closeRelayForm();
   invalidate();
 };
 
+/** 打开表单：传 relay 是编辑，不传是新增。 */
 export const startRelayDraft = (relay) => {
-  state.relayDraft = relay ? { ...relay } : { id: null, type: "sub2api", name: "", baseUrl: "", path: "", userId: "" };
+  state.relayDraft = relay ? { ...relay } : { ...EMPTY_DRAFT };
   state.relayMessage = null;
   invalidate();
 };
 
-export const setRelayMessage = (message) => {
-  state.relayMessage = message;
+export const setRelayMessage = (kind, text) => {
+  state.relayMessage = text ? { kind, text } : null;
   invalidate();
 };
 
 export const clearRelayDraft = () => {
-  state.relayDraft = null;
-  state.relayMessage = null;
+  closeRelayForm();
   invalidate();
 };

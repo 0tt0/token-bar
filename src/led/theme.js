@@ -1,4 +1,5 @@
 // 主题：配色、≥85% 变红、按用量着色、点形状与亮度。纯函数，无宿主依赖。
+import { clamp } from "es-toolkit/math";
 // 数值取自 TokenBar 的 Shared/Theme.swift 与 Shared/UsageViews.swift，见 docs/spec-led.md。
 
 export const RED = "#ff383d";
@@ -16,6 +17,9 @@ export const EXTRA_COLORS = ["#ff9e33", "#59d973", "#ffd940", "#6699ff", "#ff73a
 
 /** 「按用量着色」的三档（60% / 85% 两道门槛）。 */
 export const LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
+
+/** UI 强调色（开关、分段、状态灯）。改一处即可整体换色。 */
+export const UI = { accent: "#ffb31a", ok: "#38ff6b", warn: "#ffc71a", error: RED, muted: "#ffffff66" };
 
 /** 设置里的预设色板。 */
 export const SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
@@ -64,3 +68,6 @@ export const ALPHA = {
   slim: { field: 0.65, off: 0.1, dim: 0.72 },
   mini: { field: 0.78, off: 0.15, dim: 0.72 },
 };
+
+/** 用量百分比夹到 0–100（填充比例与点亮点数用）。 */
+export const clampPercent = (value) => clamp(value ?? 0, 0, 100);

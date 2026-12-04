@@ -1,4 +1,6 @@
 // 窄布局变体：Notch 行、Widget 细行与面板、菜单栏 LED 条与 12 点环。纯函数，无宿主依赖。
+import { clamp } from "es-toolkit/math";
+import { clampPercent } from "./theme.js";
 import { Grid, DIM } from "./grid.js";
 import { textWidth, GLYPH_HEIGHT } from "./glyphs.js";
 import { usedNow, percentText, fillFraction, timeLeft } from "./time.js";
@@ -132,4 +134,4 @@ export const ringSvg = (lit, { color = "currentColor", off = 0.3, total = 12 } =
 /** 点亮点数：round(pct/100 × total)，至少 1（tokenbar 的 VS Code 状态栏口径）。 */
 /** 点亮点数：clamp 0–100 → ×total → round。上游没有「至少亮 1 点」的下限。 */
 export const litCount = (pct, total) =>
-  Math.min(total, Math.max(0, Math.round((Math.min(Math.max(pct ?? 0, 0), 100) / 100) * total)));
+  clamp(Math.round((clampPercent(pct ?? 0) / 100) * total), 0, total);

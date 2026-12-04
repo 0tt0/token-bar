@@ -1,20 +1,20 @@
 // Grid → Canvas 2D 命令（circle / rect）。
+import { clamp } from "es-toolkit/math";
+
 // 宿主预算（实测）：每树 ≤8192 条命令、≤65536 个 path points；circle ≈12 点/个，rect ≈4 点/个，带圆角 rect ≈8 点/个。
 // 所以圆点全部用 circle，辉光层改用无圆角 rect —— 亮区每点叠一个 1.9×点径的低 alpha 方块，
 // 相邻块重叠成连续光带，近似 TokenBar 的 shadowBlur，同时把 path points 压回预算内。
-import { OFF, FIELD, TEXT } from "./grid.js";
+import { FIELD, TEXT } from "./grid.js";
 import { dotSize } from "./theme.js";
 
 /** 整棵树的预算上限（实测值，见 docs/bar-limits.md）。 */
 export const MAX_COMMANDS = 8192;
 export const MAX_POINTS = 65536;
 
-const clamp01 = (v) => Math.min(Math.max(v, 0), 1);
-
 /** "#rrggbb" + 0..1 alpha → "#rrggbbaa"（宿主颜色解析支持 8 位 hex）。 */
 export const rgba = (hex, alpha) => {
   const n = parseInt(hex.slice(1), 16);
-  const a = Math.round(clamp01(alpha) * 255).toString(16).padStart(2, "0");
+  const a = Math.round(clamp(alpha, 0, 1) * 255).toString(16).padStart(2, "0");
   return `#${((n >> 16) & 255).toString(16).padStart(2, "0")}${((n >> 8) & 255).toString(16).padStart(2, "0")}${(n & 255).toString(16).padStart(2, "0")}${a}`;
 };
 

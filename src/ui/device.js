@@ -2,52 +2,57 @@
 import { h, Box, Row, Column, Key, Dot, Spacer } from "./kit.js";
 import { drawPage } from "../led/page.js";
 import { abbr, shortName } from "../led/surfaces.js";
-import { t } from "../i18n.js";
-import {
-  visible, ordered, current, pickWindows, providerColor, theme, lang, getState,
-  setPage, toggleHidden, cycleWindow, dragPage, stepPage, setView,
-} from "../store.js";
-import { invalidate } from "../host.js";
 
-/** 初始面板宽度与内边距：屏宽 = 面板宽 - 2×外边距 - 2×机身内边距。 */
+import { current, cycleWindow, dragPage, getState, nowSeconds, ordered, pickWindows, providerColor, setPage, setView, theme, toggleHidden, visible } from "../store.js";
+import { invalidate } from "../host.js";
+import { OUTER, BODY, frame } from "./chrome.js";
+
+/** 初始面板宽：屏宽 = 面板宽 - 2×外边距 - 2×机身内边距。 */
 export const PANEL_WIDTH = 536;
-const OUTER = 10;
-const BODY = 12;
 const SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
 /** 窗口缩放时的屏宽范围（TokenBar Mini：最小 210，最大 1400）。 */
 const MIN_SCREEN = 190;
 const MAX_SCREEN = 1400;
 
-/** 拖拽 / 滚轮状态（模块级，跨 render 保持）。 */
-const gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1, pageWidth: 492 };
+/**
+ * Canvas 帧输入 → 翻页。三个互相独立的小状态机，各自一个对象：
+ *   drag  按下时的横坐标，松手按位移判方向
+ *   wheel 累计滚动量 + 锁定时间
+ *   tick  上次重绘的整秒（倒计时每秒走一格）
+ * 模块级，跨 render 保持。
+ */
+const drag = { startX: null, pageWidth: 492 };
+const wheel = { acc: 0, lockUntil: 0 };
+const tick = { lastSecond: -1 };
+
+const DRAG_LIMIT_MAX = 40; // DIP，上游 min(40, 15% 宽)
+const DRAG_LIMIT_RATIO = 0.15;
+const WHEEL_STEP = 40; // 累计阈值
+const WHEEL_LOCK_MS = 500;
 
 const onFrame = (frame) => {
-  const now = Math.round(frame.time / 1000);
   for (const e of frame.input.events) {
     if (e.type === "pointerdown") {
-      gesture.startX = e.x;
-    } else if ((e.type === "pointerup" || e.type === "pointercancel") && gesture.startX !== null) {
-      const dx = e.x - gesture.startX;
-      gesture.startX = null;
-      // 上游：limit = min(40, 15% 宽)，不循环（dragPage 是 clamp）
-      const limit = Math.min(40, gesture.pageWidth * 0.15);
-      if (dx < -limit) dragPage(1);
-      else if (dx > limit) dragPage(-1);
+      drag.startX = e.x;
+    } else if ((e.type === "pointerup" || e.type === "pointercancel") && drag.startX !== null) {
+      const dx = e.x - drag.startX;
+      drag.startX = null;
+      const limit = Math.min(DRAG_LIMIT_MAX, drag.pageWidth * DRAG_LIMIT_RATIO);
+      if (Math.abs(dx) > limit) dragPage(dx > 0 ? -1 : 1); // 向右拖 = 上一页
     } else if (e.type === "scroll") {
-      if (Math.abs(e.dx) < Math.abs(e.dy)) continue;
-      if (frame.time < gesture.wheelLock) continue;
-      gesture.wheel += e.dx;
-      // 上游：阈值 40，末页继续滚不会跳回首页（clamp 不循环），锁定 0.5s
-      if (Math.abs(gesture.wheel) > 40) {
-        dragPage(gesture.wheel > 0 ? 1 : -1);
-        gesture.wheel = 0;
-        gesture.wheelLock = frame.time + 500;
+      if (Math.abs(e.dx) < Math.abs(e.dy) || frame.time < wheel.lockUntil) continue;
+      wheel.acc += e.dx;
+      if (Math.abs(wheel.acc) > WHEEL_STEP) {
+        dragPage(wheel.acc > 0 ? 1 : -1);
+        wheel.acc = 0;
+        wheel.lockUntil = frame.time + WHEEL_LOCK_MS;
       }
     }
   }
   // 倒计时每秒重绘
-  if (now !== gesture.lastSecond) {
-    gesture.lastSecond = now;
+  const second = Math.round(frame.time / 1000);
+  if (second !== tick.lastSecond) {
+    tick.lastSecond = second;
     invalidate();
   }
 };
@@ -123,16 +128,15 @@ const keysRow = (all, shown, active) => {
  * @returns {{node: object, height: number}}
  */
 export const device = (viewport) => {
-  const language = lang();
   const all = ordered();
   const list = visible();
   const active = current();
-  const now = Math.round(Date.now() / 1000);
+  const now = nowSeconds();
   // 屏宽跟随面板内容区宽度：点距 = 屏宽 / 123，面板变宽点阵就变粗。
   // 高度方向不加行：31 行 × 123 列已经吃满 Canvas 的 path points 预算。
   const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
   const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
-  gesture.pageWidth = screenWidth;
+  drag.pageWidth = screenWidth;
   const page = drawPage({
     width: screenWidth,
     windows: pickWindows(active),
@@ -149,30 +153,8 @@ export const device = (viewport) => {
     keysRow(all, list, active),
   );
 
-  const frame = Box(
-    {
-      tw: "rounded-[22px]",
-      fillWidth: true,
-      // 纯黑机身 + 顶部 6% 白高光（到 35% 高度处渐隐）
-      // 机身完全不透明：顶部是黑 + 6% 白的高光，往下渐隐到纯黑。
-      // （用半透明白会让宿主的 material 底色透出来，在 35% 处出现一条硬边）
-      linearGradient: {
-        angle: 180,
-        stops: [
-          { color: "#0f0f10", at: 0 },
-          { color: "#000000", at: 0.35 },
-          { color: "#000000", at: 1 },
-        ],
-      },
-      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
-      // transparent 材质下宿主不给边框与阴影，机身自己投影才能浮在桌面上
-      shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" },
-    },
-    body,
-  );
-
   return {
-    node: Box({ padding: OUTER, fillWidth: true }, frame),
+    node: Box({ padding: OUTER, fillWidth: true }, frame(body)),
     height: Math.round(page.height) + 2 * BODY + 8 + 30 + 2 * OUTER,
   };
 };

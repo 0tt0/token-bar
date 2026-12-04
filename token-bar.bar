@@ -76,6 +76,12 @@ Custom relays: open Settings → SOURCES → ADD RELAY and pick sub2api, new-api
 The panel shows one source per page: swipe or scroll to change source, tap a source key to hide it, tap 5H / 7D / 5H 7D to change windows. Appearance, menu bar style, language and alerts live in Settings. The panel refreshes every 5 minutes.]]></docs>
 
   <script apis="app auth localStorage notification shell"><![CDATA[
+// node_modules/.pnpm/es-toolkit@1.53.2/node_modules/es-toolkit/dist/math/clamp.mjs
+function clamp(value, bound1, bound2) {
+  if (bound2 == null) return Math.min(value, bound1);
+  return Math.min(Math.max(value, bound1), bound2);
+}
+
 // src/host.js
 var m = () => typeof $metrix === "undefined" ? null : $metrix;
 var readFileText = async (path) => {
@@ -104,12 +110,8 @@ var secret = (name) => {
 };
 var setSecret = async (name, value) => {
   const host = m();
-  if (!host || typeof host.setSecret !== "function") throw new Error("\u5F53\u524D Metrix.Bar \u7248\u672C\u4E0D\u652F\u6301\u4FDD\u5B58\u5BC6\u94A5");
+  if (!host || typeof host.setSecret !== "function") throw new Error("This Metrix.Bar version cannot store secrets");
   await host.setSecret(name, value);
-};
-var deleteSecret = async (name) => {
-  const host = m();
-  if (host && typeof host.deleteSecret === "function") await host.deleteSecret(name);
 };
 var readCredential = async (service, account) => {
   const host = m();
@@ -129,7 +131,7 @@ var invalidate = () => {
 var requestNetwork = async (origin, allowHttp = false) => {
   const host = m();
   if (!host || !host.permissions || typeof host.permissions.request !== "function") {
-    throw new Error("\u5F53\u524D Metrix.Bar \u7248\u672C\u4E0D\u652F\u6301\u6309\u9700\u6388\u6743");
+    throw new Error("This Metrix.Bar version cannot grant network access on demand");
   }
   const result = await host.permissions.request({
     network: [{ origin, fromURL: true, ...allowHttp ? { allowHTTP: true } : {} }]
@@ -160,55 +162,36 @@ var openURL = (url) => {
 };
 
 // src/api/http.js
-var errorText = (error) => {
-  if (!error) return "\u672A\u77E5\u9519\u8BEF";
-  if (typeof error === "string") return error;
-  if (error instanceof Error) return error.message || String(error);
-  try {
-    return JSON.stringify(error);
-  } catch {
-    return String(error);
-  }
-};
-var fetchWithTimeout = async (url, init = {}, timeoutMs = 12e3) => {
+var TIMEOUT_MS = 12e3;
+var fetchText = async (url, init = {}, timeoutMs = TIMEOUT_MS) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(url, { ...init, signal: controller.signal });
-    const body = await response.arrayBuffer();
-    return new Response(body.byteLength ? body : null, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: response.headers
-    });
+    return { ok: response.ok, status: response.status, text: await response.text() };
   } finally {
     clearTimeout(timer);
   }
 };
-var requestJSON = async (url, init, rateLimitMessage) => {
-  const response = await fetchWithTimeout(url, init);
-  if (response.status === 429 && rateLimitMessage) throw new Error(rateLimitMessage);
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(`HTTP ${response.status}${body ? `\uFF1A${body.slice(0, 120)}` : ""}`);
-  }
-  return await response.json();
+var serverMessage = (json) => {
+  const err = json?.error;
+  return asText2(typeof err === "object" ? err?.message : err) ?? asText2(json?.message) ?? asText2(json?.detail);
 };
-var requestJSONLoose = async (url, init, timeoutMs) => {
-  const response = await fetchWithTimeout(url, init, timeoutMs);
-  const text = await response.text().catch(() => "");
-  let json = null;
+var requestJSON = async (url, init, { rateLimit, loose = false, timeoutMs = TIMEOUT_MS } = {}) => {
+  const { ok, status, text } = await fetchText(url, init, timeoutMs);
+  if (status === 429 && rateLimit) throw new Error(rateLimit);
+  let json;
   try {
-    const parsed = text ? JSON.parse(text) : null;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) json = parsed;
+    json = text ? JSON.parse(text) : null;
   } catch {
+    json = null;
   }
-  if (!response.ok) {
-    const err = json?.error;
-    const message = (typeof err === "object" ? asText(err?.message) : asText(err)) ?? asText(json?.message) ?? asText(json?.detail);
-    throw new Error(message ? `HTTP ${response.status}\uFF1A${message}` : `HTTP ${response.status}`);
+  const valid = json && typeof json === "object" && !Array.isArray(json);
+  if (!ok) {
+    const detail = valid ? serverMessage(json) : void 0;
+    throw new Error(detail ? `HTTP ${status}: ${detail}` : `HTTP ${status}${loose || !valid ? "" : `: ${text.slice(0, 120)}`}`);
   }
-  if (!json) throw new Error("\u63A5\u53E3\u672A\u8FD4\u56DE\u6709\u6548 JSON\uFF0C\u8BF7\u68C0\u67E5\u5730\u5740\u4E0E\u8DEF\u5F84");
+  if (!valid) throw new Error(loose ? "Response is not valid JSON \u2014 check the URL and path" : `HTTP ${status}: unexpected response`);
   return json;
 };
 var asNumber = (value) => {
@@ -216,7 +199,7 @@ var asNumber = (value) => {
   const n = typeof value === "string" ? Number(value) : value;
   return typeof n === "number" && Number.isFinite(n) ? n : void 0;
 };
-var asText = (value) => typeof value === "string" && value.trim() ? value.trim() : void 0;
+var asText2 = (value) => typeof value === "string" && value.trim() ? value.trim() : void 0;
 var asSeconds = (value) => {
   const n = asNumber(value);
   if (n !== void 0 && n > 0) return n < 1e10 ? n : Math.round(n / 1e3);
@@ -224,7 +207,13 @@ var asSeconds = (value) => {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? Math.round(parsed / 1e3) : void 0;
 };
-var clampPct = (value) => Math.round(Math.max(0, value) * 100) / 100;
+var asPercent = (value) => Math.round(Math.max(0, value) * 100) / 100;
+var errorText = (error) => {
+  if (!error) return "Unknown error";
+  if (typeof error === "string") return error;
+  if (error instanceof Error) return error.message || String(error);
+  return String(error);
+};
 
 // src/api/model.js
 var HOUR = 3600;
@@ -275,13 +264,7 @@ var failedProvider = ({ id, kind, name, url, hint }, error) => {
   });
 };
 
-// src/api/builtin.js
-var CLAUDE_CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
-var CODEX_CLIENT_ID = "app_EMoamEEZ73f0CkXaXp7hrann";
-var DEFAULT_CLAUDE_PATH = "~/.claude/.credentials.json";
-var DEFAULT_CODEX_PATH = "~/.codex/auth.json";
-var GEMINI_PATH = "~/.gemini/oauth_creds.json";
-var GROK_PATH = "~/.grok/auth.json";
+// src/api/builtin/meta.js
 var BUILTIN_IDS = ["claude", "codex", "gemini", "grok"];
 var NAMES = { claude: "Claude", codex: "Codex", gemini: "Gemini", grok: "Grok" };
 var USAGE_URLS = {
@@ -291,28 +274,26 @@ var USAGE_URLS = {
   grok: "https://grok.com"
 };
 var HINTS = {
-  claude: "\u8FD0\u884C claude \u767B\u5F55\uFF0C\u6216\u5728\u8BBE\u7F6E\u91CC\u7C98\u8D34\u51ED\u636E",
-  codex: "\u8FD0\u884C codex login",
-  gemini: "\u8FD0\u884C gemini \u5B8C\u6210 Google \u767B\u5F55",
-  grok: "\u8FD0\u884C grok \u767B\u5F55"
+  claude: "Run `claude` to sign in, or paste credentials in Settings",
+  codex: "Run `codex login`",
+  gemini: "Run `gemini` to sign in with Google",
+  grok: "Run `grok` to sign in"
 };
-var CLAUDE_PLANS = { pro: "Pro", max: "Max", team: "Team", enterprise: "Enterprise" };
-var CODEX_PLANS = {
-  free: "Free",
-  go: "Go",
-  plus: "Plus",
-  pro: "Pro",
-  prolite: "Pro Lite",
-  team: "Team",
-  enterprise: "Enterprise",
-  edu: "Edu"
+var PATHS = {
+  claude: "~/.claude/.credentials.json",
+  codex: "~/.codex/auth.json",
+  gemini: "~/.gemini/oauth_creds.json",
+  grok: "~/.grok/auth.json"
 };
+
+// src/api/builtin/claude.js
+var CLIENT_ID = "9d1c250a-e61b-44d9-88ed-5944d1962f5e";
+var PLANS = { pro: "Pro", max: "Max", team: "Team", enterprise: "Enterprise" };
+var claudeCache;
 var formatCents = (cents) => {
   const dollars = cents / 100;
   return `$${cents % 100 ? dollars.toFixed(2) : dollars.toFixed(0)}`;
 };
-var claudeCache;
-var codexCache;
 var parseClaude = (raw) => {
   const text = raw.trim();
   if (!text) return void 0;
@@ -320,14 +301,14 @@ var parseClaude = (raw) => {
   try {
     const root = JSON.parse(text);
     const inner = root.claudeAiOauth ?? root.claudeAiOAuth ?? root;
-    const access = asText(inner.accessToken) ?? asText(inner.access_token);
+    const access = asText2(inner.accessToken) ?? asText2(inner.access_token);
     if (!access) return void 0;
-    const subType = asText(inner.subscriptionType)?.toLowerCase();
+    const subType = asText2(inner.subscriptionType)?.toLowerCase();
     return {
       access,
-      refresh: asText(inner.refreshToken) ?? asText(inner.refresh_token),
+      refresh: asText2(inner.refreshToken) ?? asText2(inner.refresh_token),
       expiresAt: asSeconds(inner.expiresAt ?? inner.expires_at ?? inner.expiry_date),
-      plan: subType ? CLAUDE_PLANS[subType] : void 0
+      plan: subType ? PLANS[subType] : void 0
     };
   } catch {
     return void 0;
@@ -349,33 +330,33 @@ var readClaudeRaw = async (credPath) => {
     const item = await readCredential("Claude Code-credentials", account);
     if (item) return item;
   }
-  throw new Error("\u672A\u914D\u7F6E\u51ED\u636E");
+  throw new Error("No credentials configured");
 };
 var refreshClaude = async (cred) => {
-  if (!cred.refresh) throw new Error("\u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8BF7\u8FD0\u884C claude \u91CD\u65B0\u767B\u5F55");
+  if (!cred.refresh) throw new Error("Session expired \u2014 run `claude` to sign in again");
   const body = new URLSearchParams({
     grant_type: "refresh_token",
     refresh_token: cred.refresh,
-    client_id: CLAUDE_CLIENT_ID
+    client_id: CLIENT_ID
   });
   const data = await requestJSON("https://platform.claude.com/v1/oauth/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" },
     body
   });
-  const access = asText(data.access_token);
-  if (!access) throw new Error("\u51ED\u636E\u5237\u65B0\u5931\u8D25");
+  const access = asText2(data.access_token);
+  if (!access) throw new Error("Could not refresh credentials");
   return {
     access,
-    refresh: asText(data.refresh_token) ?? cred.refresh,
+    refresh: asText2(data.refresh_token) ?? cred.refresh,
     expiresAt: Math.round(Date.now() / 1e3) + (asNumber(data.expires_in) ?? 3600),
     plan: cred.plan
   };
 };
 var fetchClaude = async ({ claudeCredentials }) => {
-  const raw = await readClaudeRaw(claudeCredentials || DEFAULT_CLAUDE_PATH);
+  const raw = await readClaudeRaw(claudeCredentials || PATHS.claude);
   let cred = claudeCache?.source === raw ? claudeCache.value : parseClaude(raw);
-  if (!cred) throw new Error("\u51ED\u636E\u683C\u5F0F\u65E0\u6548");
+  if (!cred) throw new Error("Unrecognised credential format");
   if (cred.expiresAt && cred.expiresAt < Math.round(Date.now() / 1e3) + 60 && cred.refresh) {
     cred = await refreshClaude(cred);
     claudeCache = { source: raw, value: cred };
@@ -402,7 +383,7 @@ var fetchClaude = async ({ claudeCredentials }) => {
       if (required) windows.push(makeWindow({ id: key, usedPercent: 0, resetsAt: null, span, name }));
       return;
     }
-    windows.push(makeWindow({ id: key, usedPercent: clampPct(used), resetsAt: asSeconds(box.resets_at), span, name }));
+    windows.push(makeWindow({ id: key, usedPercent: asPercent(used), resetsAt: asSeconds(box.resets_at), span, name }));
   };
   add("five_hour", 5 * HOUR, void 0, true);
   add("seven_day", 7 * DAY, void 0, true);
@@ -420,24 +401,38 @@ var fetchClaude = async ({ claudeCredentials }) => {
       value: `${formatCents(extraUsed)} / ${formatCents(extraLimit)}`
     });
   }
-  if (!windows.length && !extras.length) throw new Error("Claude \u672A\u8FD4\u56DE\u914D\u989D");
+  if (!windows.length && !extras.length) throw new Error("Claude returned no quota data");
   return makeProvider({ id: "claude", kind: "builtin", name: NAMES.claude, url: USAGE_URLS.claude, plan: cred.plan, windows, extras });
 };
+
+// src/api/builtin/codex.js
+var CLIENT_ID2 = "app_EMoamEEZ73f0CkXaXp7hrann";
+var codexCache;
+var PLANS2 = {
+  free: "Free",
+  go: "Go",
+  plus: "Plus",
+  pro: "Pro",
+  prolite: "Pro Lite",
+  team: "Team",
+  enterprise: "Enterprise",
+  edu: "Edu"
+};
 var refreshCodex = async (cred) => {
-  if (!cred.refresh) throw new Error("Codex \u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8FD0\u884C codex login");
+  if (!cred.refresh) throw new Error("Codex \u767B\u5F55\u5DF2\u8FC7\u671F\uFF0CRun `codex login`");
   const data = await requestJSON("https://auth.openai.com/oauth/token", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
-      client_id: CODEX_CLIENT_ID,
+      client_id: CLIENT_ID2,
       grant_type: "refresh_token",
       refresh_token: cred.refresh,
       scope: "openid profile email"
     })
   });
-  const access = asText(data.access_token);
-  if (!access) throw new Error("Codex \u5237\u65B0\u5931\u8D25\uFF0C\u8FD0\u884C codex login");
-  return { access, refresh: asText(data.refresh_token) ?? cred.refresh };
+  const access = asText2(data.access_token);
+  if (!access) throw new Error("Codex \u5237\u65B0\u5931\u8D25\uFF0CRun `codex login`");
+  return { access, refresh: asText2(data.refresh_token) ?? cred.refresh };
 };
 var parseCodexRateLimit = (rate, prefix, name) => {
   if (!rate || typeof rate !== "object") return [];
@@ -451,7 +446,7 @@ var parseCodexRateLimit = (rate, prefix, name) => {
     out.push(
       makeWindow({
         id: `${prefix}:${seconds || slot}`,
-        usedPercent: clampPct(used),
+        usedPercent: asPercent(used),
         resetsAt: asSeconds(box.reset_at) ?? (resetAfter !== void 0 ? Math.round(Date.now() / 1e3) + resetAfter : void 0),
         span: seconds > 0 ? seconds : void 0,
         name
@@ -461,23 +456,23 @@ var parseCodexRateLimit = (rate, prefix, name) => {
   return out;
 };
 var formatCodexPlan = (raw) => {
-  const key = (asText(raw) ?? "").toLowerCase().replace(/^chatgpt_/, "");
+  const key = (asText2(raw) ?? "").toLowerCase().replace(/^chatgpt_/, "");
   if (!key) return void 0;
-  return CODEX_PLANS[key] ?? key.split("_").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+  return PLANS2[key] ?? key.split("_").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
 };
 var fetchCodex = async ({ codexAuth }) => {
-  const path = (codexAuth || DEFAULT_CODEX_PATH).trim() || DEFAULT_CODEX_PATH;
+  const path = (codexAuth || PATHS.codex).trim() || PATHS.codex;
   const file = await readJSONFile(path);
   const tokens = file.tokens ?? {};
-  const access = asText(tokens.access_token);
-  const account = asText(tokens.account_id);
-  if (!access) throw new Error("Codex \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0C\u8FD0\u884C codex login");
+  const access = asText2(tokens.access_token);
+  const account = asText2(tokens.account_id);
+  if (!access) throw new Error("Codex \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0CRun `codex login`");
   const source = JSON.stringify(tokens);
-  let cred = codexCache?.source === source ? codexCache.value : { access, refresh: asText(tokens.refresh_token) };
+  let cred = codexCache?.source === source ? codexCache.value : { access, refresh: asText2(tokens.refresh_token) };
   const load = async (token) => {
     const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
     if (account) headers["ChatGPT-Account-Id"] = account;
-    return requestJSON("https://chatgpt.com/backend-api/wham/usage", { headers }, "ChatGPT \u6B63\u5728\u9650\u6D41\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5");
+    return requestJSON("https://chatgpt.com/backend-api/wham/usage", { headers }, { rateLimit: "ChatGPT is rate limiting \u2014 try again shortly" });
   };
   let data;
   try {
@@ -485,7 +480,7 @@ var fetchCodex = async ({ codexAuth }) => {
   } catch (error) {
     const message = errorText(error);
     if (!/HTTP 401/.test(message)) {
-      if (/HTTP 403/.test(message)) throw new Error("Codex \u767B\u5F55\u5DF2\u8FC7\u671F\uFF0C\u8FD0\u884C codex login");
+      if (/HTTP 403/.test(message)) throw new Error("Codex \u767B\u5F55\u5DF2\u8FC7\u671F\uFF0CRun `codex login`");
       throw error;
     }
     cred = await refreshCodex(cred);
@@ -499,7 +494,7 @@ var fetchCodex = async ({ codexAuth }) => {
   if (Array.isArray(data.additional_rate_limits)) {
     for (const item of data.additional_rate_limits) {
       if (!item || typeof item !== "object") continue;
-      const limitName = asText(item.limit_name) ?? asText(item.metered_feature) ?? "Limit";
+      const limitName = asText2(item.limit_name) ?? asText2(item.metered_feature) ?? "Limit";
       windows.push(...parseCodexRateLimit(item.rate_limit, `extra-${limitName}`, limitName));
     }
   }
@@ -514,17 +509,19 @@ var fetchCodex = async ({ codexAuth }) => {
       }
     }
   }
-  if (!windows.length && !extras.length) throw new Error("Codex \u672A\u8FD4\u56DE\u914D\u989D");
+  if (!windows.length && !extras.length) throw new Error("Codex returned no quota data");
   return makeProvider({ id: "codex", kind: "builtin", name: NAMES.codex, url: USAGE_URLS.codex, plan: formatCodexPlan(data.plan_type), windows, extras });
 };
+
+// src/api/builtin/gemini.js
 var fetchGemini = async () => {
-  const file = await readJSONFile(GEMINI_PATH);
-  const access = asText(file.access_token);
-  if (!access) throw new Error("Gemini \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0C\u8FD0\u884C gemini");
+  const file = await readJSONFile(PATHS.gemini);
+  const access = asText2(file.access_token);
+  if (!access) throw new Error("Incomplete Gemini credentials \u2014 run `gemini`");
   const expiry = asSeconds(file.expiry_date);
-  if (expiry && expiry < Math.round(Date.now() / 1e3)) throw new Error("\u767B\u5F55\u5DF2\u8FC7\u671F");
+  if (expiry && expiry < Math.round(Date.now() / 1e3)) throw new Error("Session expired");
   const headers = { Authorization: `Bearer ${access}`, "Content-Type": "application/json", Accept: "application/json" };
-  let project = asText(file.project_id);
+  let project = asText2(file.project_id);
   let tier = "";
   try {
     const assist = await requestJSON("https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist", {
@@ -534,8 +531,8 @@ var fetchGemini = async () => {
     });
     const projectValue = assist.cloudaicompanionProject;
     if (typeof projectValue === "string") project = projectValue;
-    else if (projectValue && typeof projectValue === "object") project = asText(projectValue.id) ?? project;
-    tier = asText(assist.currentTier?.name) ?? asText(assist.currentTier?.id) ?? "";
+    else if (projectValue && typeof projectValue === "object") project = asText2(projectValue.id) ?? project;
+    tier = asText2(assist.currentTier?.name) ?? asText2(assist.currentTier?.id) ?? "";
   } catch {
   }
   const quota = await requestJSON("https://cloudcode-pa.googleapis.com/v1internal:retrieveUserQuota", {
@@ -548,7 +545,7 @@ var fetchGemini = async () => {
   const byFamily = new Map(FAMILIES.map(([key]) => [key, []]));
   for (const bucket of buckets) {
     const remaining = asNumber(bucket?.remainingFraction);
-    const model = asText(bucket?.modelId);
+    const model = asText2(bucket?.modelId);
     if (remaining === void 0 || !model) continue;
     const family = /pro/i.test(model) ? "pro" : /flash/i.test(model) ? "flash" : /lite/i.test(model) ? "lite" : null;
     if (!family) continue;
@@ -562,38 +559,40 @@ var fetchGemini = async () => {
     windows.push(
       makeWindow({
         id: `gemini-${family}`,
-        usedPercent: clampPct((1 - tightest.remaining) * 100),
+        usedPercent: asPercent((1 - tightest.remaining) * 100),
         resetsAt: asSeconds(tightest.bucket.resetTime),
-        span: DAY,
+        // 不传 span：标签要显示 family（PRO / FL / LT），而上游的 Gemini 窗口本来也没有固定周期口径
         name: label
       })
     );
   }
-  if (!windows.length) throw new Error("Gemini \u672A\u8FD4\u56DE\u914D\u989D");
+  if (!windows.length) throw new Error("Gemini returned no quota data");
   return makeProvider({ id: "gemini", kind: "builtin", name: NAMES.gemini, url: USAGE_URLS.gemini, plan: tier || void 0, windows });
 };
+
+// src/api/builtin/grok.js
 var fetchGrok = async () => {
-  const file = await readJSONFile(GROK_PATH);
+  const file = await readJSONFile(PATHS.grok);
   let entry;
   for (const [scope, value] of Object.entries(file)) {
     if (!value || typeof value !== "object") continue;
-    if (!asText(value.key)) continue;
+    if (!asText2(value.key)) continue;
     if (scope.startsWith("https://auth.x.ai") || scope.includes("/sign-in")) entry = value;
   }
-  const access = asText(entry?.key);
-  if (!access) throw new Error("Grok \u51ED\u636E\u4E0D\u5B8C\u6574\uFF0C\u8FD0\u884C grok \u767B\u5F55");
+  const access = asText2(entry?.key);
+  if (!access) throw new Error("Incomplete Grok credentials \u2014 run `grok` to sign in");
   const expiry = asSeconds(entry?.expires_at);
-  if (expiry && expiry < Math.round(Date.now() / 1e3)) throw new Error("\u767B\u5F55\u5DF2\u8FC7\u671F");
+  if (expiry && expiry < Math.round(Date.now() / 1e3)) throw new Error("Session expired");
   const data = await requestJSON("https://cli-chat-proxy.grok.com/v1/billing?format=credits", {
     headers: { Authorization: `Bearer ${access}`, "X-XAI-Token-Auth": "xai-grok-cli", Accept: "application/json" }
   });
   const config = data.config ?? {};
   const used = asNumber(config.creditUsagePercent);
-  if (used === void 0) throw new Error("Grok \u672A\u8FD4\u56DE\u914D\u989D");
+  if (used === void 0) throw new Error("Grok returned no quota data");
   const period = config.currentPeriod ?? {};
   const start = asSeconds(period.start);
   const end = asSeconds(period.end) ?? asSeconds(config.billingPeriodEnd);
-  const rawPlan = asText(config.subscriptionTier) ?? asText(data.subscriptionTier);
+  const rawPlan = asText2(config.subscriptionTier) ?? asText2(data.subscriptionTier);
   const plan = rawPlan ? rawPlan.replace(/^grok[_-]?/i, "").split(/[_-]+/).filter(Boolean).map((p) => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(" ") || "Grok" : void 0;
   const span = start && end && end > start ? end - start : void 0;
   return makeProvider({
@@ -602,9 +601,11 @@ var fetchGrok = async () => {
     name: NAMES.grok,
     url: USAGE_URLS.grok,
     plan,
-    windows: [makeWindow({ id: "period", usedPercent: clampPct(used), resetsAt: end, span, name: "Cycle" })]
+    windows: [makeWindow({ id: "period", usedPercent: asPercent(used), resetsAt: end, span, name: "Cycle" })]
   });
 };
+
+// src/api/builtin/index.js
 var FETCHERS = { claude: fetchClaude, codex: fetchCodex, gemini: fetchGemini, grok: fetchGrok };
 var loadBuiltin = async (id, options = {}) => {
   try {
@@ -617,31 +618,22 @@ var loadAllBuiltins = (options = {}) => Promise.all(BUILTIN_IDS.map((id) => load
 
 // src/persist.js
 var memory = /* @__PURE__ */ new Map();
-var store = () => {
+var store = (() => {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;
   } catch {
     return null;
   }
-};
+})();
 var readText = (key, fallback2 = "") => {
-  const s = store();
-  if (!s) return memory.get(key) ?? fallback2;
-  try {
-    const value = s.getItem(key);
-    return value === null ? fallback2 : value;
-  } catch {
-    return fallback2;
-  }
+  if (!store) return memory.get(key) ?? fallback2;
+  const value = store.getItem(key);
+  return value === null ? fallback2 : value;
 };
 var writeText = (key, value) => {
-  const s = store();
-  if (!s) {
-    memory.set(key, value);
-    return;
-  }
   try {
-    s.setItem(key, value);
+    if (store) store.setItem(key, value);
+    else memory.set(key, value);
   } catch {
     memory.set(key, value);
   }
@@ -657,11 +649,10 @@ var readJSON = (key, fallback2) => {
 };
 var writeJSON = (key, value) => writeText(key, JSON.stringify(value));
 
-// src/api/relay.js
+// src/api/relay/config.js
 var RELAYS_STORAGE_KEY = "token-bar:relays:v1";
 var RELAY_TOKENS_SECRET = "relayTokens";
 var MAX_SECRET_BYTES = 2560;
-var NEWAPI_QUOTA_PER_USD = 5e5;
 var RELAY_TYPES = ["sub2api", "newapi", "openrouter", "generic"];
 var RELAY_META = {
   sub2api: { label: "sub2api", defaultPath: "/v1/usage" },
@@ -693,10 +684,6 @@ var formatAmount = (value, unit = "USD") => {
   if (symbol) return `${symbol}${text}`;
   const u = String(unit ?? "").trim().toUpperCase() || "USD";
   return `${text} ${u}`;
-};
-var formatDateShort = (ts) => {
-  const d = new Date(ts * 1e3);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 var parseWindowSpan = (raw) => {
   const s = String(raw ?? "").trim().toLowerCase();
@@ -809,10 +796,14 @@ var writeRelayTokens = async (tokens) => {
   }
   await setSecret(RELAY_TOKENS_SECRET, encoded);
 };
-var pctOf = (used, limit) => limit === void 0 || limit <= 0 ? void 0 : clampPct((used ?? 0) / limit * 100);
+
+// src/api/relay/parse.js
+var NEWAPI_QUOTA_PER_USD = 5e5;
+var formatDateShort = (ts) => new Date(ts * 1e3).toISOString().slice(0, 10);
+var pctOf = (used, limit) => limit === void 0 || limit <= 0 ? void 0 : asPercent((used ?? 0) / limit * 100);
 var relayError = (json, fallback2) => {
   const err = json.error;
-  const message = (typeof err === "object" ? asText(err?.message) : asText(err)) ?? asText(json.message);
+  const message = (typeof err === "object" ? asText2(err?.message) : asText2(err)) ?? asText2(json.message);
   return message || fallback2;
 };
 var buildRelay = (relay, { plan, windows = [], extras = [] }) => {
@@ -830,11 +821,11 @@ var buildRelay = (relay, { plan, windows = [], extras = [] }) => {
   });
 };
 var parseSub2Api = (relay, json) => {
-  if (json.error || json.isValid === false) throw new Error(relayError(json, "API Key \u65E0\u6548\u6216\u67E5\u8BE2\u5931\u8D25"));
-  const unit = asText(json.unit) ?? "USD";
+  if (json.error || json.isValid === false) throw new Error(relayError(json, "API key rejected or query failed"));
+  const unit = asText2(json.unit) ?? "USD";
   const windows = [];
   const extras = [];
-  let plan = asText(json.planName);
+  let plan = asText2(json.planName);
   if (json.subscription && typeof json.subscription === "object") {
     const sub = json.subscription;
     const weeklyStart = asSeconds(sub.weekly_window_start);
@@ -859,7 +850,7 @@ var parseSub2Api = (relay, json) => {
   }
   if (json.quota && typeof json.quota === "object") {
     const q = json.quota;
-    const qUnit = asText(q.unit) ?? unit;
+    const qUnit = asText2(q.unit) ?? unit;
     const limit = asNumber(q.limit);
     const used = asNumber(q.used);
     const remaining2 = asNumber(q.remaining);
@@ -876,7 +867,7 @@ var parseSub2Api = (relay, json) => {
   if (Array.isArray(json.rate_limits) && json.rate_limits.length > 0) {
     for (const item of json.rate_limits) {
       if (!item || typeof item !== "object") continue;
-      const winName = asText(item.window) ?? "Limit";
+      const winName = asText2(item.window) ?? "Limit";
       const span = parseWindowSpan(winName);
       const limit = asNumber(item.limit);
       const used = asNumber(item.used);
@@ -891,23 +882,23 @@ var parseSub2Api = (relay, json) => {
     return buildRelay(relay, { plan: plan ?? "Rate limit", windows, extras });
   }
   const remaining = asNumber(json.remaining ?? json.balance);
-  if (remaining === void 0) throw new Error("sub2api \u672A\u8FD4\u56DE\u4F59\u989D\u6570\u636E");
-  if (plan === "\u94B1\u5305\u4F59\u989D") plan = void 0;
+  if (remaining === void 0) throw new Error("sub2api returned no balance data");
+  if (plan === "Wallet") plan = void 0;
   extras.push({ id: "balance", label: "Balance", value: remaining < 0 ? "\u221E" : formatAmount(remaining, unit), summary: true });
   return buildRelay(relay, { plan, windows, extras });
 };
-var isNewApiSubscriptionShape = (json) => json.hard_limit_usd !== void 0 || json.soft_limit_usd !== void 0 || json.system_hard_limit_usd !== void 0;
+var isNewApiSubscriptionShape2 = (json) => json.hard_limit_usd !== void 0 || json.soft_limit_usd !== void 0 || json.system_hard_limit_usd !== void 0;
 var scaleTokenUsageAmount = (value, useQuotaUnits) => value === void 0 ? void 0 : useQuotaUnits ? value / NEWAPI_QUOTA_PER_USD : value;
 var parseNewApiSubscription = (relay, json, usedUsd) => {
   const err = relayError(json, "");
   if (err) throw new Error(err);
   const total = asNumber(json.hard_limit_usd) ?? asNumber(json.soft_limit_usd) ?? asNumber(json.system_hard_limit_usd);
-  if (total === void 0) throw new Error("\u672A\u8FD4\u56DE\u8BA2\u9605\u989D\u5EA6");
+  if (total === void 0) throw new Error("No subscription quota returned");
   const windows = [];
   const extras = [];
   if (usedUsd !== void 0 && total > 0) {
     const remaining = Math.max(0, total - usedUsd);
-    windows.push(makeWindow({ id: "subscription", usedPercent: clampPct(usedUsd / total * 100), name: "Subscription" }));
+    windows.push(makeWindow({ id: "subscription", usedPercent: asPercent(usedUsd / total * 100), name: "Subscription" }));
     extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining, "USD"), summary: true });
   } else {
     extras.push({ id: "total", label: "Total", value: formatAmount(total, "USD"), summary: true });
@@ -917,9 +908,9 @@ var parseNewApiSubscription = (relay, json, usedUsd) => {
   return buildRelay(relay, { plan: "Subscription", windows, extras });
 };
 var parseNewApiBody = (relay, json, subscriptionUsedUsd) => {
-  if (isNewApiSubscriptionShape(json)) return parseNewApiSubscription(relay, json, subscriptionUsedUsd);
+  if (isNewApiSubscriptionShape2(json)) return parseNewApiSubscription(relay, json, subscriptionUsedUsd);
   const ok = json.success === true || json.code === true;
-  if (!ok) throw new Error(asText(json.message) ?? "\u67E5\u8BE2\u5931\u8D25");
+  if (!ok) throw new Error(asText2(json.message) ?? "Query failed");
   const data = json.data ?? {};
   const windows = [];
   const extras = [];
@@ -933,7 +924,7 @@ var parseNewApiBody = (relay, json, subscriptionUsedUsd) => {
     const used = scaleTokenUsageAmount(rawUsed, useQuotaUnits);
     const available = scaleTokenUsageAmount(rawAvailable, useQuotaUnits);
     const unlimited = Boolean(data.unlimited_quota);
-    const tokenName = asText(data.name);
+    const tokenName = asText2(data.name);
     if (unlimited) {
       extras.push({ id: "remaining", label: "Remaining", value: "\u221E", summary: true });
       if (used !== void 0) extras.push({ id: "used", label: "Used", value: formatAmount(used, "USD") });
@@ -954,9 +945,9 @@ var parseNewApiBody = (relay, json, subscriptionUsedUsd) => {
   }
   const quota = asNumber(data.quota);
   const usedQuota = asNumber(data.used_quota);
-  if (quota === void 0 && usedQuota === void 0) throw new Error("\u672A\u8FD4\u56DE\u8D26\u6237\u989D\u5EA6\u4FE1\u606F");
-  if (!(data.status === void 0 || data.status === null || data.status === 1)) throw new Error("\u8D26\u6237\u5DF2\u88AB\u7981\u7528");
-  const group = asText(data.group);
+  if (quota === void 0 && usedQuota === void 0) throw new Error("No account quota returned");
+  if (!(data.status === void 0 || data.status === null || data.status === 1)) throw new Error("Account is disabled");
+  const group = asText2(data.group);
   const plan = group && group.toLowerCase() !== "default" ? group : void 0;
   if (quota !== void 0) extras.push({ id: "balance", label: "Balance", value: formatAmount(quota / NEWAPI_QUOTA_PER_USD, "USD"), summary: true });
   if (usedQuota !== void 0) extras.push({ id: "used", label: "Used", value: formatAmount(usedQuota / NEWAPI_QUOTA_PER_USD, "USD"), summary: quota === void 0 });
@@ -995,7 +986,7 @@ var parseOpenRouter = (relay, json, creditsJson) => {
       } else remaining = totalCredits;
     }
   }
-  const resetSpan = parseWindowSpan(asText(data.limit_reset) ?? "");
+  const resetSpan = parseWindowSpan(asText2(data.limit_reset) ?? "");
   const isFree = Boolean(data.is_free_tier);
   const windowUsed = limit !== void 0 && remaining !== void 0 ? Math.max(0, limit - remaining) : used;
   const pct = pctOf(windowUsed, limit);
@@ -1018,9 +1009,9 @@ var parseOpenRouter = (relay, json, creditsJson) => {
 };
 var parseGeneric = (relay, json) => {
   const isValid = json.is_active ?? json.isValid ?? true;
-  if (isValid === false) throw new Error(asText(json.message) ?? "API Key \u65E0\u6548");
+  if (isValid === false) throw new Error(asText2(json.message) ?? "API Key \u65E0\u6548");
   const quota = json.quota && typeof json.quota === "object" ? json.quota : {};
-  const unit = asText(json.unit) ?? asText(quota.unit) ?? "USD";
+  const unit = asText2(json.unit) ?? asText2(quota.unit) ?? "USD";
   const remaining = asNumber(json.remaining ?? quota.remaining ?? json.balance);
   const used = asNumber(quota.used ?? json.used);
   const limit = asNumber(quota.limit ?? json.limit);
@@ -1034,12 +1025,14 @@ var parseGeneric = (relay, json) => {
   }
   if (remaining !== void 0) extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining, unit), summary: true });
   else if (used !== void 0 && !windows.length) extras.push({ id: "used", label: "Used", value: formatAmount(used, unit), summary: true });
-  const note = asText(json.extra);
+  const note = asText2(json.extra);
   if (note) extras.push({ id: "note", label: "Note", value: note });
-  if (!windows.length && !extras.length) throw new Error("\u672A\u89E3\u6790\u5230\u4F59\u989D\u6216\u989D\u5EA6\u5B57\u6BB5");
-  return buildRelay(relay, { plan: asText(json.planName), windows, extras });
+  if (!windows.length && !extras.length) throw new Error("No balance or quota fields found");
+  return buildRelay(relay, { plan: asText2(json.planName), windows, extras });
 };
-var queryJson = (baseUrl, path, headers, timeoutMs) => requestJSONLoose(`${baseUrl}${path.startsWith("/") ? path : `/${path}`}`, { method: "GET", headers }, timeoutMs);
+
+// src/api/relay/fetch.js
+var queryJson = (baseUrl, path, headers, timeoutMs) => requestJSON(`${baseUrl}${path.startsWith("/") ? path : `/${path}`}`, { method: "GET", headers }, { loose: true, timeoutMs });
 var fetchNewApiSubscriptionUsage = async (baseUrl, headers) => {
   try {
     const json = await queryJson(baseUrl, "/dashboard/billing/usage", headers, 1e4);
@@ -1051,9 +1044,9 @@ var fetchNewApiSubscriptionUsage = async (baseUrl, headers) => {
 };
 var fetchRelay = async (relay, token) => {
   const cleanToken = token.trim();
-  if (!cleanToken) throw new Error("\u672A\u914D\u7F6E API Key");
+  if (!cleanToken) throw new Error("No API key configured");
   const parsed = normalizeRelayUrl(relay.baseUrl, relay.type);
-  if (!parsed) throw new Error("\u4E2D\u8F6C\u7AD9\u5730\u5740\u65E0\u6548");
+  if (!parsed) throw new Error("Invalid relay URL");
   const path = normalizeRelayPath(relay.path, relay.type);
   const headers = { Authorization: `Bearer ${cleanToken}`, Accept: "application/json" };
   if (relay.type === "newapi") {
@@ -1116,14 +1109,12 @@ var detectRelaySiteName = async (baseUrl, type) => {
   candidates.push(`${parsed.baseUrl}/`);
   for (const url of candidates) {
     try {
-      const response = await fetchWithTimeout(url, { method: "GET" }, 5e3);
-      if (!response.ok) continue;
-      const text = await response.text();
-      if (!text.trim()) continue;
+      const { ok, text } = await fetchText(url, { method: "GET" }, 5e3);
+      if (!ok || !text.trim()) continue;
       if (url.endsWith("/api/status")) {
         try {
           const json = JSON.parse(text);
-          const name = asText(json.data?.system_name) ?? asText(json.system_name);
+          const name = asText2(json.data?.system_name) ?? asText2(json.system_name);
           if (name) return name.slice(0, 40);
         } catch {
         }
@@ -1136,6 +1127,45 @@ var detectRelaySiteName = async (baseUrl, type) => {
   }
   return null;
 };
+
+// src/led/theme.js
+var RED = "#ff383d";
+var DEFAULT_COLORS = {
+  claude: "#9e5cff",
+  codex: "#33d9f2",
+  text: "#ffffff",
+  timer: "#ffffff"
+};
+var EXTRA_COLORS = ["#ff9e33", "#59d973", "#ffd940", "#6699ff", "#ff73a6", "#a6e6f2"];
+var LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
+var UI = { accent: "#ffb31a", ok: "#38ff6b", warn: "#ffc71a", error: RED, muted: "#ffffff66" };
+var SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
+var MASK = (1n << 64n) - 1n;
+var SIGN = 1n << 63n;
+var SPAN = 1n << 64n;
+var hash = (s) => {
+  let h2 = 5381n;
+  for (const c of String(s)) {
+    h2 = h2 * 33n + BigInt(c.codePointAt(0)) & MASK;
+    if (h2 >= SIGN) h2 -= SPAN;
+  }
+  return h2 < 0n ? -h2 : h2;
+};
+var baseColor = (id, colors = {}) => DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[Number(hash(id) % BigInt(EXTRA_COLORS.length))];
+var fillColor = (base, pct, { levelColors = false, warnRed = true } = {}) => {
+  if (levelColors) return pct < 60 ? LEVEL_COLORS.low : pct < 85 ? LEVEL_COLORS.mid : LEVEL_COLORS.high;
+  if (warnRed && pct >= 85) return RED;
+  return base;
+};
+var dotSize = (dot, round = true) => dot * (round ? 0.84 : 0.78);
+var ALPHA = {
+  device: { field: 0.62, off: 0.1, dim: 0.72 },
+  timer: { field: 0.35, off: 0.06, dim: 0.72 },
+  line: { field: 0.75, off: 0.13, dim: 0.72 },
+  slim: { field: 0.65, off: 0.1, dim: 0.72 },
+  mini: { field: 0.78, off: 0.15, dim: 0.72 }
+};
+var clampPercent = (value) => clamp(value ?? 0, 0, 100);
 
 // src/led/glyphs.js
 var GLYPHS = {
@@ -1199,7 +1229,7 @@ var usedNow = (w, now) => {
   return w.resetsAt != null && w.resetsAt <= now ? 0 : w.usedPercent ?? 0;
 };
 var percentText = (pct) => `${Math.min(Math.round(pct), 999)}%`;
-var fillFraction = (pct) => Math.min(Math.max(pct, 0), 100) / 100;
+var fillFraction = (pct) => clampPercent(pct) / 100;
 var timeLeft = (w, now, long = true) => {
   if (!w || w.resetsAt == null) return "--:--";
   if (w.resetsAt <= now) return "OK";
@@ -1302,11 +1332,8 @@ var en = {
   "error.fetch": "Failed to refresh",
   "error.stale": "Stale"
 };
-var DICTS = { en };
-var resolveLang = () => "en";
-var t = (key, lang2 = "en", ...args) => {
-  const dict = DICTS[lang2] ?? en;
-  let text = dict[key] ?? en[key] ?? key;
+var t = (key, ...args) => {
+  let text = en[key] ?? key;
   args.forEach((value, i) => {
     text = text.replace(`{${i}}`, String(value));
   });
@@ -1318,7 +1345,7 @@ var KEY = "token-bar:alerts:v1";
 var SAME_CYCLE = 300;
 var RESET_FRESH = 6 * 3600;
 var KEEP = 40 * 86400;
-var runAlerts = (providers, settings, lang2, now, notifyFn = notify) => {
+var runAlerts = (providers, settings, now, notifyFn = notify) => {
   const store2 = readJSON(KEY, {});
   const next = {};
   const sameCycle = (a, b) => typeof a === "number" && Math.abs(a - b) <= SAME_CYCLE;
@@ -1340,7 +1367,7 @@ var runAlerts = (providers, settings, lang2, now, notifyFn = notify) => {
         if (!settings[threshold === 80 ? "t80" : "t95"]) continue;
         notifyFn(
           `${p.name} ${w.label}: ${Math.round(pct)}%`,
-          t(threshold === 80 ? "alerts.body80" : "alerts.body95", lang2),
+          t(threshold === 80 ? "alerts.body80" : "alerts.body95"),
           `token-bar:${alertKey}`
         );
       }
@@ -1348,7 +1375,7 @@ var runAlerts = (providers, settings, lang2, now, notifyFn = notify) => {
       if (armed && armed <= now && armed > now - RESET_FRESH && store2[`${key}#reset`] !== armed) {
         next[`${key}#reset`] = armed;
         if (settings.reset && (prev?.lastPct ?? 0) >= 50) {
-          notifyFn(t("alerts.resetTitle", lang2, p.name, w.label), t("alerts.resetBody", lang2), `token-bar:${key}:reset`);
+          notifyFn(t("alerts.resetTitle", p.name, w.label), t("alerts.resetBody"), `token-bar:${key}:reset`);
         }
       }
       next[key] = { cycle, lastPct: pct };
@@ -1359,43 +1386,6 @@ var runAlerts = (providers, settings, lang2, now, notifyFn = notify) => {
     if (typeof value === "number" && value > 0 && value < now - KEEP) delete next[key];
   }
   writeJSON(KEY, next);
-};
-
-// src/led/theme.js
-var RED = "#ff383d";
-var DEFAULT_COLORS = {
-  claude: "#9e5cff",
-  codex: "#33d9f2",
-  text: "#ffffff",
-  timer: "#ffffff"
-};
-var EXTRA_COLORS = ["#ff9e33", "#59d973", "#ffd940", "#6699ff", "#ff73a6", "#a6e6f2"];
-var LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
-var SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
-var MASK = (1n << 64n) - 1n;
-var SIGN = 1n << 63n;
-var SPAN = 1n << 64n;
-var hash = (s) => {
-  let h2 = 5381n;
-  for (const c of String(s)) {
-    h2 = h2 * 33n + BigInt(c.codePointAt(0)) & MASK;
-    if (h2 >= SIGN) h2 -= SPAN;
-  }
-  return h2 < 0n ? -h2 : h2;
-};
-var baseColor = (id, colors = {}) => DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[Number(hash(id) % BigInt(EXTRA_COLORS.length))];
-var fillColor = (base, pct, { levelColors = false, warnRed = true } = {}) => {
-  if (levelColors) return pct < 60 ? LEVEL_COLORS.low : pct < 85 ? LEVEL_COLORS.mid : LEVEL_COLORS.high;
-  if (warnRed && pct >= 85) return RED;
-  return base;
-};
-var dotSize = (dot, round = true) => dot * (round ? 0.84 : 0.78);
-var ALPHA = {
-  device: { field: 0.62, off: 0.1, dim: 0.72 },
-  timer: { field: 0.35, off: 0.06, dim: 0.72 },
-  line: { field: 0.75, off: 0.13, dim: 0.72 },
-  slim: { field: 0.65, off: 0.1, dim: 0.72 },
-  mini: { field: 0.78, off: 0.15, dim: 0.72 }
 };
 
 // src/store.js
@@ -1423,9 +1413,6 @@ var mergeLook = (stored) => ({
 var state = {
   inputs: {},
   providers: [],
-  status: "idle",
-  // idle | loading | ready | error
-  error: null,
   lastFetch: 0,
   inflight: null,
   page: 0,
@@ -1437,6 +1424,7 @@ var state = {
   settingsTab: "general",
   // general | sources | alerts | about
   relayDraft: null,
+  /** null | { kind: "error" | "ok", text } —— 种类显式，别再靠字符串内容猜 */
   relayMessage: null
 };
 var getState = () => state;
@@ -1447,7 +1435,6 @@ var isStale = () => state.lastFetch > 0 && Date.now() - state.lastFetch > STALE_
 var refresh = (env) => {
   if (state.inflight) return state.inflight;
   if (env?.inputs) state.inputs = env.inputs;
-  if (!state.providers.length) state.status = "loading";
   state.inflight = (async () => {
     try {
       const relays = loadRelayConfigs();
@@ -1460,13 +1447,8 @@ var refresh = (env) => {
         Promise.all(relays.map((relay) => loadRelay(relay, tokens[relay.id] ?? "")))
       ]);
       state.providers = [...builtins, ...relayResults];
-      state.status = "ready";
-      state.error = null;
-      const now = Math.round(Date.now() / 1e3);
-      runAlerts(state.providers, state.look.alerts, lang(), now);
-    } catch (error) {
-      state.status = "error";
-      state.error = errorText(error);
+      runAlerts(state.providers, state.look.alerts, nowSeconds());
+    } catch {
     } finally {
       state.lastFetch = Date.now();
       state.inflight = null;
@@ -1486,24 +1468,20 @@ var visible = () => {
   const shown = all.filter((p) => !state.hidden.has(p.id));
   return shown.length ? shown : all;
 };
+var nowSeconds = () => Math.round(Date.now() / 1e3);
+var activeProviders = () => visible().filter((p) => p.status === "ok");
 var current = () => {
   const list = visible();
-  if (!list.length) return null;
-  state.page = Math.min(Math.max(state.page, 0), list.length - 1);
-  return list[state.page];
+  return list.length ? list[clamp(state.page, 0, list.length - 1)] : null;
 };
-var setPage = (index) => {
-  const list = visible();
-  if (!list.length) return;
-  state.page = Math.min(Math.max(index, 0), list.length - 1);
+var goPage = (target, { wrap = false } = {}) => {
+  const count = visible().length;
+  if (count < 2) return;
+  state.page = wrap ? (target % count + count) % count : clamp(target, 0, count - 1);
   invalidate();
 };
-var dragPage = (delta) => {
-  const list = visible();
-  if (list.length < 2) return;
-  state.page = Math.min(Math.max(state.page + delta, 0), list.length - 1);
-  invalidate();
-};
+var setPage = (index) => goPage(index);
+var dragPage = (delta) => goPage(state.page + delta);
 var toggleHidden = (id) => {
   const all = ordered();
   const known = new Set(all.map((p) => p.id));
@@ -1512,7 +1490,7 @@ var toggleHidden = (id) => {
   else if (all.length - state.hidden.size > 1) state.hidden.add(id);
   else return;
   writeJSON(KEYS.hidden, [...state.hidden]);
-  state.page = Math.min(state.page, Math.max(0, visible().length - 1));
+  state.page = clamp(state.page, 0, Math.max(0, visible().length - 1));
   invalidate();
 };
 var showAllSources = () => {
@@ -1554,34 +1532,33 @@ var providerColor = (provider) => {
   if (DEFAULT_COLORS[provider.id]) return state.look.colors[provider.id] ?? DEFAULT_COLORS[provider.id];
   return provider.color ?? baseColor(provider.id);
 };
-var lang = () => resolveLang();
+var EMPTY_DRAFT = { id: null, type: "sub2api", name: "", baseUrl: "", path: "", userId: "" };
+var closeRelayForm = () => {
+  state.relayDraft = null;
+  state.relayMessage = null;
+};
 var setView = (view, tab) => {
   state.view = view;
   if (tab) state.settingsTab = tab;
-  if (view !== "settings") {
-    state.relayDraft = null;
-    state.relayMessage = null;
-  }
+  if (view !== "settings") closeRelayForm();
   invalidate();
 };
 var setSettingsTab = (tab) => {
   state.settingsTab = tab;
-  state.relayDraft = null;
-  state.relayMessage = null;
+  closeRelayForm();
   invalidate();
 };
 var startRelayDraft = (relay) => {
-  state.relayDraft = relay ? { ...relay } : { id: null, type: "sub2api", name: "", baseUrl: "", path: "", userId: "" };
+  state.relayDraft = relay ? { ...relay } : { ...EMPTY_DRAFT };
   state.relayMessage = null;
   invalidate();
 };
-var setRelayMessage = (message) => {
-  state.relayMessage = message;
+var setRelayMessage = (kind, text) => {
+  state.relayMessage = text ? { kind, text } : null;
   invalidate();
 };
 var clearRelayDraft = () => {
-  state.relayDraft = null;
-  state.relayMessage = null;
+  closeRelayForm();
   invalidate();
 };
 
@@ -1605,7 +1582,7 @@ var Grid = class {
   }
   /** 用量底色从左边缘填到 round(frac × cols) 列，整行高。 */
   fill(frac) {
-    const n = Math.round(Math.min(Math.max(frac, 0), 1) * this.cols);
+    const n = Math.round(clamp(frac, 0, 1) * this.cols);
     for (let x = 0; x < n; x++) for (let y = 0; y < this.rows; y++) this.set(x, y, FIELD);
     return this;
   }
@@ -1638,10 +1615,9 @@ var Grid = class {
 // src/led/paint.js
 var MAX_COMMANDS = 8192;
 var MAX_POINTS = 65536;
-var clamp01 = (v) => Math.min(Math.max(v, 0), 1);
 var rgba = (hex, alpha) => {
   const n = parseInt(hex.slice(1), 16);
-  const a = Math.round(clamp01(alpha) * 255).toString(16).padStart(2, "0");
+  const a = Math.round(clamp(alpha, 0, 1) * 255).toString(16).padStart(2, "0");
   return `#${(n >> 16 & 255).toString(16).padStart(2, "0")}${(n >> 8 & 255).toString(16).padStart(2, "0")}${(n & 255).toString(16).padStart(2, "0")}${a}`;
 };
 var paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, glow = 1, round = true, glowShape = "rect" }) => {
@@ -1735,7 +1711,7 @@ var drawPage = (options) => {
   const count = Math.max(1, wins.length);
   const baseRows = pageRows(count);
   const dot = Math.max(1, Math.min(width / COLS.total, height ? height / baseRows : Infinity));
-  const wantRows = height ? Math.min(Math.max(baseRows, Math.floor(height / dot)), baseRows * 2) : baseRows;
+  const wantRows = height ? clamp(Math.floor(height / dot), baseRows, baseRows * 2) : baseRows;
   const glow = options.theme?.glow ?? 1;
   let rows = wantRows;
   let commands = compose({ ...options, windows: wins, dot, rows, glow });
@@ -1879,7 +1855,15 @@ var Key = ({ text, color = "#ffffff", on = true, onClick, disabled = false, key 
   },
   Led({ text, color, on })
 );
-var Dot = ({ color = "#ffffff", size = 6, onClick, key }) => h("Box", { ...key ? { key } : {}, width: size, height: size, radius: size / 2, background: color, shrink: 0, onClick });
+var Dot = ({ color = "#ffffff", size = 6, onClick, key }) => h("Box", {
+  ...key ? { key } : {},
+  width: size,
+  height: size,
+  radius: size / 2,
+  background: color,
+  shrink: 0,
+  ...onClick ? { onClick } : {}
+});
 var Hairline = () => h("Box", { height: 1, fillWidth: true, background: "#ffffff1f" });
 
 // src/led/surfaces.js
@@ -1967,40 +1951,64 @@ var ringSvg = (lit, { color = "currentColor", off = 0.3, total = 12 } = {}) => {
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 18" width="16" height="18">${body}</svg>`;
 };
-var litCount = (pct, total) => Math.min(total, Math.max(0, Math.round(Math.min(Math.max(pct ?? 0, 0), 100) / 100 * total)));
+var litCount = (pct, total) => clamp(Math.round(clampPercent(pct ?? 0) / 100 * total), 0, total);
+
+// src/ui/chrome.js
+var OUTER = 10;
+var BODY = 12;
+var RADIUS = 22;
+var frame = (...children) => Box(
+  {
+    tw: `rounded-[${RADIUS}px]`,
+    fillWidth: true,
+    linearGradient: {
+      angle: 180,
+      stops: [
+        { color: "#0f0f10", at: 0 },
+        { color: "#000000", at: 0.35 },
+        { color: "#000000", at: 1 }
+      ]
+    },
+    borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
+    shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" }
+  },
+  ...children
+);
 
 // src/ui/device.js
 var PANEL_WIDTH = 536;
-var OUTER = 10;
-var BODY = 12;
 var SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
 var MIN_SCREEN = 190;
 var MAX_SCREEN = 1400;
-var gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1, pageWidth: 492 };
-var onFrame = (frame) => {
-  const now = Math.round(frame.time / 1e3);
-  for (const e of frame.input.events) {
+var drag = { startX: null, pageWidth: 492 };
+var wheel = { acc: 0, lockUntil: 0 };
+var tick = { lastSecond: -1 };
+var DRAG_LIMIT_MAX = 40;
+var DRAG_LIMIT_RATIO = 0.15;
+var WHEEL_STEP = 40;
+var WHEEL_LOCK_MS = 500;
+var onFrame = (frame2) => {
+  for (const e of frame2.input.events) {
     if (e.type === "pointerdown") {
-      gesture.startX = e.x;
-    } else if ((e.type === "pointerup" || e.type === "pointercancel") && gesture.startX !== null) {
-      const dx = e.x - gesture.startX;
-      gesture.startX = null;
-      const limit = Math.min(40, gesture.pageWidth * 0.15);
-      if (dx < -limit) dragPage(1);
-      else if (dx > limit) dragPage(-1);
+      drag.startX = e.x;
+    } else if ((e.type === "pointerup" || e.type === "pointercancel") && drag.startX !== null) {
+      const dx = e.x - drag.startX;
+      drag.startX = null;
+      const limit = Math.min(DRAG_LIMIT_MAX, drag.pageWidth * DRAG_LIMIT_RATIO);
+      if (Math.abs(dx) > limit) dragPage(dx > 0 ? -1 : 1);
     } else if (e.type === "scroll") {
-      if (Math.abs(e.dx) < Math.abs(e.dy)) continue;
-      if (frame.time < gesture.wheelLock) continue;
-      gesture.wheel += e.dx;
-      if (Math.abs(gesture.wheel) > 40) {
-        dragPage(gesture.wheel > 0 ? 1 : -1);
-        gesture.wheel = 0;
-        gesture.wheelLock = frame.time + 500;
+      if (Math.abs(e.dx) < Math.abs(e.dy) || frame2.time < wheel.lockUntil) continue;
+      wheel.acc += e.dx;
+      if (Math.abs(wheel.acc) > WHEEL_STEP) {
+        dragPage(wheel.acc > 0 ? 1 : -1);
+        wheel.acc = 0;
+        wheel.lockUntil = frame2.time + WHEEL_LOCK_MS;
       }
     }
   }
-  if (now !== gesture.lastSecond) {
-    gesture.lastSecond = now;
+  const second = Math.round(frame2.time / 1e3);
+  if (second !== tick.lastSecond) {
+    tick.lastSecond = second;
     invalidate();
   }
 };
@@ -2053,14 +2061,13 @@ var keysRow = (all, shown, active) => {
   );
 };
 var device = (viewport) => {
-  const language = lang();
   const all = ordered();
   const list = visible();
   const active = current();
-  const now = Math.round(Date.now() / 1e3);
+  const now = nowSeconds();
   const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
   const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
-  gesture.pageWidth = screenWidth;
+  drag.pageWidth = screenWidth;
   const page = drawPage({
     width: screenWidth,
     windows: pickWindows(active),
@@ -2075,29 +2082,8 @@ var device = (viewport) => {
     Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
     keysRow(all, list, active)
   );
-  const frame = Box(
-    {
-      tw: "rounded-[22px]",
-      fillWidth: true,
-      // 纯黑机身 + 顶部 6% 白高光（到 35% 高度处渐隐）
-      // 机身完全不透明：顶部是黑 + 6% 白的高光，往下渐隐到纯黑。
-      // （用半透明白会让宿主的 material 底色透出来，在 35% 处出现一条硬边）
-      linearGradient: {
-        angle: 180,
-        stops: [
-          { color: "#0f0f10", at: 0 },
-          { color: "#000000", at: 0.35 },
-          { color: "#000000", at: 1 }
-        ]
-      },
-      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
-      // transparent 材质下宿主不给边框与阴影，机身自己投影才能浮在桌面上
-      shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" }
-    },
-    body
-  );
   return {
-    node: Box({ padding: OUTER, fillWidth: true }, frame),
+    node: Box({ padding: OUTER, fillWidth: true }, frame(body)),
     height: Math.round(page.height) + 2 * BODY + 8 + 30 + 2 * OUTER
   };
 };
@@ -2106,12 +2092,9 @@ var devicePanel = (viewport) => {
   return h("Column", { preferredWidth: PANEL_WIDTH, preferredHeight: height, fillWidth: true }, node);
 };
 
-// src/ui/settings.js
-var OUTER2 = 10;
-var BODY2 = 12;
-var TABS = ["general", "sources", "alerts", "about"];
+// src/ui/controls.js
 var Label = (text) => Text({ text: String(text).toUpperCase(), fontSize: 11, fontWeight: 600, letterSpacing: 0.6, tw: "text-[#ffffffb3]", shrink: 0 });
-var Switch = ({ on, onClick, disabled = false, accent = "#38ff6b" }) => Box(
+var Switch = ({ on, onClick, disabled = false, accent = UI.ok }) => Box(
   {
     width: 40,
     height: 20,
@@ -2120,8 +2103,8 @@ var Switch = ({ on, onClick, disabled = false, accent = "#38ff6b" }) => Box(
     background: on ? `${accent}33` : "#ffffff14",
     borderWidth: 1,
     borderColor: on ? `${accent}99` : "#ffffff33",
-    onClick,
-    disabled
+    ...onClick ? { onClick } : {},
+    ...disabled ? { disabled: true } : {}
   },
   Box({ absolute: true, left: on ? 24 : 4, top: 3, width: 12, height: 12, radius: 6, background: on ? accent : "#ffffff80" })
 );
@@ -2153,23 +2136,72 @@ var Brightness = ({ value, onPick }) => Row(
 var Choice = ({ options, value, onPick }) => Row(
   { tw: "gap-[6px] items-center" },
   options.map(
-    (o) => Key({ text: o.label, color: o.value === value ? "#ffb31a" : "#ffffff", on: o.value === value, onClick: () => onPick(o.value) })
+    (o) => Key({ text: o.label, color: o.value === value ? UI.accent : "#ffffff", on: o.value === value, onClick: () => onPick(o.value) })
   )
 );
 var Field = (label, ...children) => Row({ tw: "items-center justify-between gap-[12px] min-w-0", fillWidth: true }, Label(label), ...children);
 var SectionTitle = (text) => Row({ tw: "items-center gap-[8px] pt-[4px]", fillWidth: true }, Led({ text, dot: 1.5, color: "#ffffffb3" }), Hairline());
-var generalPage = (language) => {
+
+// src/relay-actions.js
+var saveRelay = async (draft) => {
+  const parsed = normalizeRelayUrl(draft.baseUrl, draft.type);
+  if (!parsed) return { ok: false, error: "Enter a valid http(s) relay URL" };
+  const tokens = readRelayTokens();
+  const token = String(draft.token ?? "").trim() || tokens[draft.id] || "";
+  if (!token) return { ok: false, error: "API key is required" };
+  if (!STATIC_ORIGINS.has(parsed.origin)) {
+    const granted = await requestNetwork(parsed.origin, parsed.isHttp).catch(() => false);
+    if (!granted) return { ok: false, error: `Network access to ${parsed.origin} was denied` };
+  }
+  const id = draft.id ?? newRelayId();
+  const name = String(draft.name ?? "").trim() || await detectRelaySiteName(parsed.baseUrl, draft.type) || "";
+  const config = {
+    id,
+    type: draft.type,
+    name,
+    baseUrl: parsed.baseUrl,
+    path: normalizeRelayPath(draft.path ?? "", draft.type),
+    userId: String(draft.userId ?? "").trim()
+  };
+  try {
+    await writeRelayTokens({ ...tokens, [id]: token });
+  } catch (error) {
+    return { ok: false, error: error?.message ?? String(error) };
+  }
+  saveRelayConfigs([...loadRelayConfigs().filter((r) => r.id !== id), config]);
+  return { ok: true };
+};
+var removeRelay = async (id) => {
+  const relays = loadRelayConfigs();
+  const target = relays.find((r) => r.id === id);
+  const rest = relays.filter((r) => r.id !== id);
+  saveRelayConfigs(rest);
+  const tokens = readRelayTokens();
+  delete tokens[id];
+  await writeRelayTokens(tokens).catch(() => {
+  });
+  if (target) {
+    const origin = normalizeRelayUrl(target.baseUrl, target.type)?.origin;
+    const shared = rest.some((r) => normalizeRelayUrl(r.baseUrl, r.type)?.origin === origin);
+    if (origin && !STATIC_ORIGINS.has(origin) && !shared) await revokeNetwork(origin);
+  }
+  return { ok: true };
+};
+
+// src/ui/settings.js
+var TABS = ["general", "sources", "alerts", "about"];
+var generalPage = () => {
   const { look } = getState();
   return Column(
     { tw: "gap-[10px]", fillWidth: true },
     SectionTitle("colors"),
-    Field(t("look.claude", language), Swatches({ value: look.colors.claude, onPick: (c) => setLookColor("claude", c) })),
-    Field(t("look.codex", language), Swatches({ value: look.colors.codex, onPick: (c) => setLookColor("codex", c) })),
-    Field(t("look.text", language), Swatches({ value: look.colors.text, onPick: (c) => setLookColor("text", c) })),
-    Field(t("look.timer", language), Swatches({ value: look.colors.timer, onPick: (c) => setLookColor("timer", c) })),
+    Field(t("look.claude"), Swatches({ value: look.colors.claude, onPick: (c) => setLookColor("claude", c) })),
+    Field(t("look.codex"), Swatches({ value: look.colors.codex, onPick: (c) => setLookColor("codex", c) })),
+    Field(t("look.text"), Swatches({ value: look.colors.text, onPick: (c) => setLookColor("text", c) })),
+    Field(t("look.timer"), Swatches({ value: look.colors.timer, onPick: (c) => setLookColor("timer", c) })),
     SectionTitle("display"),
     Field(
-      t("look.dots", language),
+      t("look.dots"),
       Choice({
         options: [
           { value: true, label: "ROUND" },
@@ -2179,14 +2211,14 @@ var generalPage = (language) => {
         onPick: (v) => setLook({ round: v })
       })
     ),
-    Field(t("look.brightness", language), Brightness({ value: look.glow, onPick: (v) => setLook({ glow: v }) })),
-    Field(t("look.levelColors", language), Switch({ on: look.levelColors, onClick: () => setLook({ levelColors: !look.levelColors }) })),
+    Field(t("look.brightness"), Brightness({ value: look.glow, onPick: (v) => setLook({ glow: v }) })),
+    Field(t("look.levelColors"), Switch({ on: look.levelColors, onClick: () => setLook({ levelColors: !look.levelColors }) })),
     Field(
-      t("look.warnRed", language),
-      Switch({ on: look.warnRed, accent: "#ff383d", disabled: look.levelColors, onClick: () => setLook({ warnRed: !look.warnRed }) })
+      t("look.warnRed"),
+      Switch({ on: look.warnRed, accent: UI.error, disabled: look.levelColors, onClick: () => setLook({ warnRed: !look.warnRed }) })
     ),
     Field(
-      t("look.tray", language),
+      t("look.tray"),
       Choice({
         options: [
           { value: "bar", label: "BARS" },
@@ -2200,8 +2232,8 @@ var generalPage = (language) => {
     Row({ tw: "justify-end pt-[4px]" }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" }))
   );
 };
-var sourceRow = (provider, language, now) => {
-  const tone = { ok: "#38ff6b", missing: "#ffffff66", error: "#ff383d", loading: "#ffb31a" }[provider.status] ?? "#ffffff66";
+var sourceRow = (provider, now) => {
+  const tone = { ok: UI.ok, missing: UI.muted, error: UI.error, loading: UI.accent }[provider.status] ?? UI.muted;
   const detail = provider.balance ? provider.balance.text : provider.windows.slice(0, 2).map((w) => `${w.label} ${percentText(usedNow(w, now))} \xB7 ${timeLeft(w, now, false)}`).join("   ");
   return Column(
     { tw: "gap-[3px] py-[6px]", fillWidth: true },
@@ -2211,13 +2243,13 @@ var sourceRow = (provider, language, now) => {
       Text({ text: provider.name, fontSize: 13, fontWeight: 600, tw: "text-white" }),
       provider.plan ? Text({ text: provider.plan, fontSize: 11, tw: "text-[#ffffff80]" }) : null,
       Spacer({ grow: 1 }),
-      provider.url ? h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => openURL(provider.url) }, Text({ text: t("source.open", language), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" })) : null
+      provider.url ? h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => openURL(provider.url) }, Text({ text: t("source.open"), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" })) : null
     ),
     detail ? Text({ text: detail, fontSize: 11, tw: "text-[#ffffffb3] font-mono" }) : null,
     provider.error ? Text({ text: provider.error, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : provider.hint && provider.status !== "ok" ? Text({ text: provider.hint, fontSize: 11, tw: "text-[#ffffff80]", wrap: true }) : null
   );
 };
-var relayRow = (relay, language, onEdit) => Row(
+var relayRow = (relay, onEdit) => Row(
   { tw: "items-center gap-[8px] py-[6px]", fillWidth: true },
   Box({ width: 8, height: 8, radius: 4, background: "#ffffff66", shrink: 0 }),
   Column(
@@ -2225,9 +2257,9 @@ var relayRow = (relay, language, onEdit) => Row(
     Text({ text: relayDisplayName(relay), fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
     Text({ text: `${RELAY_META[relay.type].label} \xB7 ${relay.baseUrl}${relay.path}`, fontSize: 11, tw: "text-[#ffffff80] truncate" })
   ),
-  h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => onEdit(relay) }, Text({ text: t("relay.edit", language), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" }))
+  h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => onEdit(relay) }, Text({ text: t("relay.edit"), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" }))
 );
-var relayForm = (language) => {
+var relayForm = () => {
   const { relayDraft: draft, relayMessage } = getState();
   const update = (patch) => {
     getState().relayDraft = { ...getState().relayDraft, ...patch };
@@ -2246,7 +2278,7 @@ var relayForm = (language) => {
     { tw: "gap-[10px]", fillWidth: true },
     SectionTitle(isEditing ? "edit relay" : "add relay"),
     Field(
-      t("relay.type", language),
+      t("relay.type"),
       h("Segmented", {
         key: "relay-type",
         items: RELAY_TYPES.map((type) => ({ label: RELAY_META[type].label, value: type })),
@@ -2254,169 +2286,116 @@ var relayForm = (language) => {
         onChange: (value) => RELAY_TYPES.includes(value) && update({ type: value })
       })
     ),
-    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.url", language)), input("baseUrl", { placeholder: t("relay.urlPlaceholder", language) })),
-    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.key", language)), input("token", { placeholder: t("relay.keyPlaceholder", language), password: true })),
-    isNewApi ? Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.userId", language)), input("userId", { placeholder: t("relay.userIdPlaceholder", language) })) : null,
-    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.name", language)), input("name", { placeholder: t("relay.namePlaceholder", language) })),
-    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.path", language)), input("path", { placeholder: RELAY_META[draft.type].defaultPath })),
-    relayMessage ? Text({ text: relayMessage, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : null,
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.url")), input("baseUrl", { placeholder: t("relay.urlPlaceholder") })),
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.key")), input("token", { placeholder: t("relay.keyPlaceholder"), password: true })),
+    isNewApi ? Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.userId")), input("userId", { placeholder: t("relay.userIdPlaceholder") })) : null,
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.name")), input("name", { placeholder: t("relay.namePlaceholder") })),
+    Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.path")), input("path", { placeholder: RELAY_META[draft.type].defaultPath })),
+    relayMessage ? Text({
+      text: relayMessage.text,
+      fontSize: 11,
+      tw: relayMessage.kind === "error" ? "text-[#ff8a8a]" : "text-[#59d973]",
+      wrap: true
+    }) : null,
     Row(
       { tw: "items-center gap-[8px] pt-[4px]", fillWidth: true },
-      isEditing ? h("Button", { key: "relay-delete", onClick: () => void removeRelay(draft.id, language) }, Text({ text: t("relay.delete", language), fontSize: 12, textColor: "danger" })) : null,
+      isEditing ? h("Button", { key: "relay-delete", onClick: () => void deleteRelay(draft.id) }, Text({ text: t("relay.delete"), fontSize: 12, textColor: "danger" })) : null,
       Spacer({ grow: 1 }),
-      h("Button", { key: "relay-cancel", onClick: clearRelayDraft }, Text({ text: t("relay.cancel", language), fontSize: 12 })),
-      h("PrimaryButton", { key: "relay-save", onClick: () => void saveRelay(draft, language) }, Text({ text: t("relay.save", language), fontSize: 12, fontWeight: 600 }))
+      h("Button", { key: "relay-cancel", onClick: clearRelayDraft }, Text({ text: t("relay.cancel"), fontSize: 12 })),
+      h("PrimaryButton", { key: "relay-save", onClick: () => void submitRelay(draft) }, Text({ text: t("relay.save"), fontSize: 12, fontWeight: 600 }))
     )
   );
 };
-var sourcesPage = (language) => {
+var sourcesPage = () => {
   const { relayDraft, providers } = getState();
-  if (relayDraft) return relayForm(language);
-  const now = Math.round(Date.now() / 1e3);
+  if (relayDraft) return relayForm();
+  const now = nowSeconds();
   const relays = loadRelayConfigs();
   const builtins = BUILTIN_IDS.map((id) => providers.find((p) => p.id === id)).filter(Boolean);
   const hidden = hiddenIds();
   return Column(
     { tw: "gap-[2px]", fillWidth: true },
     SectionTitle("builtins"),
-    builtins.map((p) => sourceRow(p, language, now)),
+    builtins.map((p) => sourceRow(p, now)),
     // 隐藏的源在面板按键区是熄灭的；这里给一个显式入口把它们全部放出来
     hidden.length ? Row(
       { tw: "items-center justify-between pt-[4px]", fillWidth: true },
-      Text({ text: t("sources.hidden", language, hidden.length), fontSize: 11, tw: "text-[#ffffff80]" }),
+      Text({ text: t("sources.hidden", hidden.length), fontSize: 11, tw: "text-[#ffffff80]" }),
       Key({ text: "SHOW ALL", onClick: showAllSources, key: "key-show-all" })
     ) : null,
     SectionTitle("relays"),
-    relays.length ? relays.map((relay) => relayRow(relay, language, startRelayDraft)) : Text({ text: t("relay.empty", language), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
+    relays.length ? relays.map((relay) => relayRow(relay, startRelayDraft)) : Text({ text: t("relay.empty"), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
     Row({ tw: "justify-end pt-[6px]" }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" }))
   );
 };
-var alertsPage = (language) => {
+var alertsPage = () => {
   const { look } = getState();
   const toggle = (key) => setLook({ alerts: { ...look.alerts, [key]: !look.alerts[key] } });
   return Column(
     { tw: "gap-[10px]", fillWidth: true },
     SectionTitle("notifications"),
-    Field(t("alerts.t80", language), Switch({ on: look.alerts.t80, onClick: () => toggle("t80") })),
-    Field(t("alerts.t95", language), Switch({ on: look.alerts.t95, accent: "#ff383d", onClick: () => toggle("t95") })),
-    Field(t("alerts.reset", language), Switch({ on: look.alerts.reset, accent: "#33d9f2", onClick: () => toggle("reset") })),
-    Text({ text: t("alerts.body80", language), fontSize: 11, tw: "text-[#ffffff80]" })
+    Field(t("alerts.t80"), Switch({ on: look.alerts.t80, onClick: () => toggle("t80") })),
+    Field(t("alerts.t95"), Switch({ on: look.alerts.t95, accent: UI.error, onClick: () => toggle("t95") })),
+    Field(t("alerts.reset"), Switch({ on: look.alerts.reset, accent: "#33d9f2", onClick: () => toggle("reset") })),
+    Text({ text: t("alerts.body80"), fontSize: 11, tw: "text-[#ffffff80]" })
   );
 };
-var aboutPage = (language) => Column(
+var aboutPage = () => Column(
   { tw: "gap-[8px]", fillWidth: true },
   SectionTitle("token bar"),
   Row({ tw: "items-center gap-[8px]" }, Led({ text: "TOKENBAR", dot: 2, color: "#9e5cff" }), Text({ text: "0.1.0", fontSize: 12, tw: "text-[#ffffffb3] font-mono" })),
-  Text({ text: t("about.design", language), fontSize: 11, tw: "text-[#ffffff80]", wrap: true }),
-  Text({ text: t("about.data", language), fontSize: 11, tw: "text-[#ffffff80]", wrap: true }),
+  Text({ text: t("about.design"), fontSize: 11, tw: "text-[#ffffff80]", wrap: true }),
+  Text({ text: t("about.data"), fontSize: 11, tw: "text-[#ffffff80]", wrap: true }),
   Text({ text: "Apache-2.0", fontSize: 11, tw: "text-[#ffffff80]" })
 );
-var saveRelay = async (draft, language) => {
-  const parsed = normalizeRelayUrl(draft.baseUrl, draft.type);
-  if (!parsed) return setRelayMessage(t("relay.needUrl", language));
-  const tokens = readRelayTokens();
-  const token = String(draft.token ?? "").trim() || (tokens[draft.id] ?? "");
-  if (!token) return setRelayMessage(t("relay.needKey", language));
-  if (!STATIC_ORIGINS.has(parsed.origin)) {
-    try {
-      const granted = await requestNetwork(parsed.origin, parsed.isHttp);
-      if (!granted) return setRelayMessage(t("relay.permissionDenied", language));
-    } catch (error) {
-      return setRelayMessage(`${t("relay.permission", language, parsed.origin)}\uFF1A${error?.message ?? error}`);
-    }
-  }
-  const relays = loadRelayConfigs();
-  const id = draft.id ?? newRelayId();
-  let name = String(draft.name ?? "").trim();
-  if (!name) name = await detectRelaySiteName(parsed.baseUrl, draft.type) ?? "";
-  const next = relays.filter((r) => r.id !== id);
-  next.push({
-    id,
-    type: draft.type,
-    name,
-    baseUrl: parsed.baseUrl,
-    path: normalizeRelayPath(draft.path ?? "", draft.type),
-    userId: String(draft.userId ?? "").trim()
-  });
-  saveRelayConfigs(next);
-  try {
-    await writeRelayTokens({ ...tokens, [id]: token });
-  } catch (error) {
-    return setRelayMessage(String(error?.message ?? error));
-  }
-  clearRelayDraft();
+var runRelayAction = async (action, onDone) => {
+  const result = await action();
+  if (!result.ok) return setRelayMessage("error", result.error);
+  onDone();
   await refresh();
 };
-var removeRelay = async (id, language) => {
-  const relays = loadRelayConfigs();
-  const target = relays.find((r) => r.id === id);
-  const rest = relays.filter((r) => r.id !== id);
-  saveRelayConfigs(rest);
-  const tokens = readRelayTokens();
-  delete tokens[id];
-  try {
-    await writeRelayTokens(tokens);
-  } catch {
-  }
-  if (target) {
-    const parsed = normalizeRelayUrl(target.baseUrl, target.type);
-    if (parsed && !STATIC_ORIGINS.has(parsed.origin) && !rest.some((r) => normalizeRelayUrl(r.baseUrl, r.type)?.origin === parsed.origin)) {
-      await revokeNetwork(parsed.origin);
-    }
-  }
+var submitRelay = (draft) => runRelayAction(() => saveRelay(draft), () => {
   clearRelayDraft();
-  setRelayMessage(t("relay.deleted", language));
-  await refresh();
-};
+  setRelayMessage(null, null);
+});
+var deleteRelay = (id) => runRelayAction(() => removeRelay(id), () => {
+  clearRelayDraft();
+  setRelayMessage("ok", t("relay.deleted"));
+});
 var settingsPanel = () => {
-  const language = lang();
   const { settingsTab } = getState();
   const page = {
-    general: () => generalPage(language),
-    sources: () => sourcesPage(language),
-    alerts: () => alertsPage(language),
-    about: () => aboutPage(language)
-  }[settingsTab]?.() ?? generalPage(language);
-  const frame = Box(
-    {
-      tw: "rounded-[22px]",
-      fillWidth: true,
-      // 机身完全不透明：顶部是黑 + 6% 白的高光，往下渐隐到纯黑。
-      // （用半透明白会让宿主的 material 底色透出来，在 35% 处出现一条硬边）
-      linearGradient: {
-        angle: 180,
-        stops: [
-          { color: "#0f0f10", at: 0 },
-          { color: "#000000", at: 0.35 },
-          { color: "#000000", at: 1 }
-        ]
-      },
-      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 }
-    },
-    Column(
-      { padding: BODY2, gap: 10, fillWidth: true, minHeight: 0 },
-      Row(
-        { tw: "items-center gap-[8px]", fillWidth: true },
-        Led({ text: "SETTINGS", dot: 2, color: "#ffffff" }),
-        Spacer({ grow: 1 }),
-        Key({ text: "BACK", onClick: () => setView("device"), key: "key-back" })
-      ),
-      Row(
-        { tw: "gap-[6px] items-center", fillWidth: true },
-        TABS.map(
-          (tab) => Key({
-            text: tab.toUpperCase(),
-            color: tab === settingsTab ? "#ffb31a" : "#ffffff",
-            on: tab === settingsTab,
-            onClick: () => setSettingsTab(tab),
-            key: `key-tab-${tab}`
-          })
-        )
-      ),
-      h("Scroll", { tw: "grow min-h-0 w-full" }, Box({ padding: 2, fillWidth: true }, page))
-    )
+    general: () => generalPage(),
+    sources: () => sourcesPage(),
+    alerts: () => alertsPage(),
+    about: () => aboutPage()
+  }[settingsTab]?.() ?? generalPage();
+  const body = Column(
+    { padding: BODY, gap: 10, fillWidth: true, minHeight: 0 },
+    Row(
+      { tw: "items-center gap-[8px]", fillWidth: true },
+      Led({ text: "SETTINGS", dot: 2, color: "#ffffff" }),
+      Spacer({ grow: 1 }),
+      Key({ text: "BACK", onClick: () => setView("device"), key: "key-back" })
+    ),
+    Row(
+      { tw: "gap-[6px] items-center", fillWidth: true },
+      TABS.map(
+        (tab) => Key({
+          text: tab.toUpperCase(),
+          color: tab === settingsTab ? UI.accent : "#ffffff",
+          on: tab === settingsTab,
+          onClick: () => setSettingsTab(tab),
+          key: `key-tab-${tab}`
+        })
+      )
+    ),
+    h("Scroll", { tw: "grow min-h-0 w-full" }, Box({ padding: 2, fillWidth: true }, page))
   );
-  return Column({ preferredWidth: PANEL_WIDTH, preferredHeight: 560, fillWidth: true }, Box({ padding: OUTER2, fillWidth: true }, frame));
+  return Column(
+    { preferredWidth: PANEL_WIDTH, preferredHeight: 560, fillWidth: true },
+    Box({ padding: OUTER, fillWidth: true }, frame(body))
+  );
 };
 
 // src/ui/tray.js
@@ -2463,10 +2442,9 @@ var contentRow = (items, withRing) => {
 };
 var tray = () => {
   const state2 = getState();
-  const language = lang();
-  const now = Math.round(Date.now() / 1e3);
+  const now = nowSeconds();
   const items = visible().filter((p) => p.status === "ok" && !p.balance).map((provider) => ({ provider, pct: topPercent(provider, now, state2.windowMode) }));
-  const title = items.map((i) => `${abbr(i.provider.name)} ${percentLabel(i.pct)}`).join(" \xB7 ") || t("app.name", language);
+  const title = items.map((i) => `${abbr(i.provider.name)} ${percentLabel(i.pct)}`).join(" \xB7 ") || t("app.name");
   const out = { title };
   if (state2.look.tray === "ring") {
     const top = items.reduce((best, i) => i.pct !== null && (best === null || i.pct > best.pct) ? i : best, null);
@@ -2483,7 +2461,7 @@ var tray = () => {
     const content = contentRow(items, state2.look.tray === "both");
     if (content) out.content = content;
   }
-  out.menu = [{ id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() }];
+  out.menu = [{ id: "refresh", label: t("device.refresh"), onClick: () => void refresh() }];
   out.hideDefaultRefresh = true;
   return out;
 };
@@ -2568,7 +2546,7 @@ var line = (provider, win, now, dot, width, look, withName = true) => {
     Text({ text: time, fontSize: 11, fontWeight: 600, tw: "font-mono text-[#ffffffcc]", singleLine: true, shrink: 0 })
   );
 };
-var expanded = (list, now, look, language) => {
+var expanded = (list, now, look) => {
   const shown = list.slice(0, 3);
   const windowsPer = look.windowMode === "both" ? 2 : 1;
   const dot = shown.length > 1 && windowsPer > 1 ? 1.6 : 1.9;
@@ -2601,16 +2579,15 @@ var expanded = (list, now, look, language) => {
 };
 var notch = () => {
   const state2 = getState();
-  const now = Math.round(Date.now() / 1e3);
-  const language = lang();
-  const list = visible().filter((p) => p.status === "ok");
+  const now = nowSeconds();
+  const list = activeProviders();
   const look = { ...theme(), windowMode: state2.windowMode, round: state2.look.round };
   const urgent = list.find((p) => (topPercent(p, now, state2.windowMode) ?? 0) >= 85);
   const activity = urgent ? { id: `urgent-${urgent.id}-${Math.floor(now / 300)}`, expiresAt: (now + 60) * 1e3 } : void 0;
   return {
     compact: compact(list, now, state2.windowMode, look),
     minimal: minimal(list, now, state2.windowMode, look),
-    expanded: expanded(list, now, look, language),
+    expanded: expanded(list, now, look),
     ...activity ? { activity } : {}
   };
 };
@@ -2678,7 +2655,7 @@ var grid2x2 = (items, cellWidth, cellHeight, look, now, columns = 2) => {
   return rows;
 };
 var relativeTime = (now) => {
-  const diff = Math.max(0, Math.round(Date.now() / 1e3) - now);
+  const diff = Math.max(0, nowSeconds() - now);
   if (diff < 60) return "now";
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
@@ -2691,8 +2668,8 @@ var empty = (width, height) => ({
 });
 var widget = (families) => {
   const state2 = getState();
-  const now = Math.round(Date.now() / 1e3);
-  const list = visible().filter((p) => p.status === "ok");
+  const now = nowSeconds();
+  const list = activeProviders();
   const look = { ...theme(), windowMode: state2.windowMode };
   const items = entries(list, state2.windowMode);
   const want = families?.length ? families : ["small", "medium", "large"];

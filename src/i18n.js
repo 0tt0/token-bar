@@ -76,15 +76,13 @@ const en = {
   "error.stale": "Stale",
 };
 
-const DICTS = { en };
+
 
 /** 宿主语言 → 我们的两种语言。 */
-/** 只支持英文：点阵字模只有大写 A–Z / 数字，UI 文案也没有多语言需求。 */
-export const resolveLang = () => "en";
 
-export const t = (key, lang = "en", ...args) => {
-  const dict = DICTS[lang] ?? en;
-  let text = dict[key] ?? en[key] ?? key;
+
+export const t = (key, ...args) => {
+  let text = en[key] ?? key;
   args.forEach((value, i) => {
     text = text.replace(`{${i}}`, String(value));
   });

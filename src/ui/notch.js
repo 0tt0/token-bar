@@ -4,9 +4,9 @@ import { lineGrid, ringSvg, litCount, abbr } from "../led/surfaces.js";
 import { gridSvg } from "../led/svg.js";
 import { fillColor, ALPHA } from "../led/theme.js";
 import { usedNow, percentText, countdown } from "../led/time.js";
-import { t } from "../i18n.js";
+
 import { topPercent } from "./tray.js";
-import { visible, getState, lang, providerColor, theme, cycleWindow, setView, pickWindows } from "../store.js";
+import { activeProviders, cycleWindow, getState, nowSeconds, pickWindows, providerColor, setView, theme } from "../store.js";
 
 /**
  * 徽章：缩写色块（黑字）+ 百分比。compact 两翼每侧只放一个。
@@ -104,7 +104,7 @@ const line = (provider, win, now, dot, width, look, withName = true) => {
   );
 };
 
-const expanded = (list, now, look, language) => {
+const expanded = (list, now, look) => {
   const shown = list.slice(0, 3);
   const windowsPer = look.windowMode === "both" ? 2 : 1;
   const dot = shown.length > 1 && windowsPer > 1 ? 1.6 : 1.9;
@@ -139,9 +139,8 @@ const expanded = (list, now, look, language) => {
 
 export const notch = () => {
   const state = getState();
-  const now = Math.round(Date.now() / 1000);
-  const language = lang();
-  const list = visible().filter((p) => p.status === "ok");
+  const now = nowSeconds();
+  const list = activeProviders();
   const look = { ...theme(), windowMode: state.windowMode, round: state.look.round };
 
   // 临近耗尽或已达阈值时短暂把看板带到刘海前
@@ -153,7 +152,7 @@ export const notch = () => {
   return {
     compact: compact(list, now, state.windowMode, look),
     minimal: minimal(list, now, state.windowMode, look),
-    expanded: expanded(list, now, look, language),
+    expanded: expanded(list, now, look),
     ...(activity ? { activity } : {}),
   };
 };

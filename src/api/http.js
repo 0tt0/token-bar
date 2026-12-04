@@ -1,64 +1,51 @@
-// 取数基础设施：带超时的 fetch（正文读取也计入超时）与错误归一。
-// 宿主 fetch 预算：每 Worker 4 并发、60s/请求；响应在被消费前一直占槽位，所以必须读完 body。
+// 取数基础设施：带超时的 fetch、JSON 归一、数值/时间解析。
+// 宿主限制：每 Worker 4 并发、60s/请求，响应在被读完前一直占槽位，所以必须读完 body。
+import { clamp } from "es-toolkit/math";
 
-export const errorText = (error) => {
-  if (!error) return "未知错误";
-  if (typeof error === "string") return error;
-  if (error instanceof Error) return error.message || String(error);
-  try {
-    return JSON.stringify(error);
-  } catch {
-    return String(error);
-  }
-};
+const TIMEOUT_MS = 12_000;
 
-export const fetchWithTimeout = async (url, init = {}, timeoutMs = 12_000) => {
+/**
+ * 带超时的 fetch。先把 body 读成 ArrayBuffer 再重建 Response，
+ * 保证槽位立即释放（宿主的 4 并发是按请求占的，不是按 body）。
+ */
+export const fetchText = async (url, init = {}, timeoutMs = TIMEOUT_MS) => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(url, { ...init, signal: controller.signal });
-    const body = await response.arrayBuffer();
-    return new Response(body.byteLength ? body : null, {
-      status: response.status,
-      statusText: response.statusText,
-      headers: response.headers,
-    });
+    return { ok: response.ok, status: response.status, text: await response.text() };
   } finally {
     clearTimeout(timer);
   }
 };
 
-/** 取 JSON；429 给出限流提示，非 2xx 带上服务端消息。 */
-export const requestJSON = async (url, init, rateLimitMessage) => {
-  const response = await fetchWithTimeout(url, init);
-  if (response.status === 429 && rateLimitMessage) throw new Error(rateLimitMessage);
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(`HTTP ${response.status}${body ? `：${body.slice(0, 120)}` : ""}`);
-  }
-  return await response.json();
+/** 服务端错误消息：error / error.message / message / detail 取第一个非空。 */
+const serverMessage = (json) => {
+  const err = json?.error;
+  return asText(typeof err === "object" ? err?.message : err) ?? asText(json?.message) ?? asText(json?.detail);
 };
 
-/** 取 JSON，但对非 JSON 错误页给出明确提示（中转站常见 502 HTML）。 */
-export const requestJSONLoose = async (url, init, timeoutMs) => {
-  const response = await fetchWithTimeout(url, init, timeoutMs);
-  const text = await response.text().catch(() => "");
-  let json = null;
+/**
+ * 取 JSON。`loose` 用于中转站：502 常回 HTML，需要把非 JSON 也说清楚。
+ * @returns {Promise<object>}
+ */
+export const requestJSON = async (url, init, { rateLimit, loose = false, timeoutMs = TIMEOUT_MS } = {}) => {
+  const { ok, status, text } = await fetchText(url, init, timeoutMs);
+  if (status === 429 && rateLimit) throw new Error(rateLimit);
+
+  let json;
   try {
-    const parsed = text ? JSON.parse(text) : null;
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) json = parsed;
+    json = text ? JSON.parse(text) : null;
   } catch {
-    // 非 JSON 响应留给下面的错误分支
+    json = null;
   }
-  if (!response.ok) {
-    const err = json?.error;
-    const message =
-      (typeof err === "object" ? asText(err?.message) : asText(err)) ??
-      asText(json?.message) ??
-      asText(json?.detail);
-    throw new Error(message ? `HTTP ${response.status}：${message}` : `HTTP ${response.status}`);
+  const valid = json && typeof json === "object" && !Array.isArray(json);
+
+  if (!ok) {
+    const detail = valid ? serverMessage(json) : undefined;
+    throw new Error(detail ? `HTTP ${status}: ${detail}` : `HTTP ${status}${loose || !valid ? "" : `: ${text.slice(0, 120)}`}`);
   }
-  if (!json) throw new Error("接口未返回有效 JSON，请检查地址与路径");
+  if (!valid) throw new Error(loose ? "Response is not valid JSON — check the URL and path" : `HTTP ${status}: unexpected response`);
   return json;
 };
 
@@ -70,7 +57,7 @@ export const asNumber = (value) => {
 
 export const asText = (value) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
-/** 各种时间表示 → Unix 秒。 */
+/** 各种时间表示 → Unix 秒（秒 / 毫秒 / ISO 字符串）。 */
 export const asSeconds = (value) => {
   const n = asNumber(value);
   if (n !== undefined && n > 0) return n < 10_000_000_000 ? n : Math.round(n / 1000);
@@ -79,9 +66,14 @@ export const asSeconds = (value) => {
   return Number.isFinite(parsed) ? Math.round(parsed / 1000) : undefined;
 };
 
-/** 用量百分比：只保留下界。TokenBar 的 usedPercent 允许 >100（超用），显示 min(round,999)%。 */
-export const clampPct = (value) => Math.round(Math.max(0, value) * 100) / 100;
+/** 用量百分比：只保留下界。TokenBar 允许 >100（超用），显示 min(round, 999)%。 */
+export const asPercent = (value) => Math.round(Math.max(0, value) * 100) / 100;
 
-/** 凭据缺失的判定：文件不存在 / 未登录 / 未配置。 */
-export const isMissing = (message) =>
-  /ENOENT|空文件|not found|no such file|does not exist|cannot find the (file|path)|尚未登录|未配置凭据/i.test(message);
+export const clampPercent = (value) => clamp(value, 0, 100);
+
+export const errorText = (error) => {
+  if (!error) return "Unknown error";
+  if (typeof error === "string") return error;
+  if (error instanceof Error) return error.message || String(error);
+  return String(error);
+};

@@ -1,189 +1,16 @@
-// 自定义 AI 中转站：sub2api / new-api / one-api / OpenRouter / 通用。
-// 端点与解析取自 aiusage.bar（Apache-2.0），输出改成本仓的窗口模型：
-//   有百分比窗口 → windows；只有余额 → balance（点阵屏走「BAL」布局）。
-import { requestJSONLoose, fetchWithTimeout, asNumber, asText, asSeconds, clampPct, errorText } from "./http.js";
-import { makeProvider, makeWindow, failedProvider, HOUR, DAY } from "./model.js";
-import { secret, setSecret, deleteSecret } from "../host.js";
-import { readJSON, writeJSON } from "../persist.js";
+// 各中转站响应 → 本仓窗口模型。字段口径取自 aiusage.bar（Apache-2.0）。
+import { asNumber, asText, asSeconds, asPercent } from "../http.js";
+import { makeProvider, makeWindow, DAY } from "../model.js";
+import { formatAmount, parseWindowSpan, relayDisplayName, relayId } from "./config.js";
 
-export const RELAYS_STORAGE_KEY = "token-bar:relays:v1";
-export const RELAY_TOKENS_SECRET = "relayTokens";
-const MAX_SECRET_BYTES = 2560;
+/** new-api / one-api 的内部配额单位：500,000 = $1。 */
 const NEWAPI_QUOTA_PER_USD = 500_000;
 
-export const RELAY_TYPES = ["sub2api", "newapi", "openrouter", "generic"];
-
-export const RELAY_META = {
-  sub2api: { label: "sub2api", defaultPath: "/v1/usage" },
-  newapi: { label: "new-api / one-api", defaultPath: "/api/user/self" },
-  openrouter: { label: "OpenRouter", defaultPath: "/api/v1/key", defaultBaseUrl: "https://openrouter.ai" },
-  generic: { label: "Generic", defaultPath: "/v1/usage" },
-};
-
-/** 静态授权里已经有的 origin：这些中转站不需要动态申请。 */
-export const STATIC_ORIGINS = new Set([
-  "https://api.anthropic.com",
-  "https://platform.claude.com",
-  "https://chatgpt.com",
-  "https://auth.openai.com",
-  "https://cloudcode-pa.googleapis.com",
-  "https://cli-chat-proxy.grok.com",
-  "https://openrouter.ai",
-]);
-
-/** 金额：点阵字模只有 $ 和 ∞，其它货币用单位字母。 */
-export const currencySymbol = (unit) => {
-  switch (String(unit ?? "").trim().toUpperCase()) {
-    case "USD":
-    case "$":
-      return "$";
-    default:
-      return null;
-  }
-};
-
-export const formatAmount = (value, unit = "USD") => {
-  const text = value.toFixed(2);
-  const symbol = currencySymbol(unit);
-  if (symbol) return `${symbol}${text}`;
-  const u = String(unit ?? "").trim().toUpperCase() || "USD";
-  return `${text} ${u}`;
-};
-
-const formatDateShort = (ts) => {
-  const d = new Date(ts * 1000);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-
-/** "daily" / "5h" / "30d" 之类 → 秒。 */
-export const parseWindowSpan = (raw) => {
-  const s = String(raw ?? "").trim().toLowerCase();
-  if (!s) return undefined;
-  if (s === "daily" || s === "day") return DAY;
-  if (s === "weekly" || s === "week") return 7 * DAY;
-  if (s === "monthly" || s === "month") return 30 * DAY;
-  const match = /^(\d+(?:\.\d+)?)\s*(m|min|h|hr|d|w)$/.exec(s);
-  if (!match) return undefined;
-  const amount = Number(match[1]);
-  if (!Number.isFinite(amount) || amount <= 0) return undefined;
-  switch (match[2]) {
-    case "m":
-    case "min":
-      return Math.round(amount * 60);
-    case "h":
-    case "hr":
-      return Math.round(amount * HOUR);
-    case "d":
-      return Math.round(amount * DAY);
-    case "w":
-      return Math.round(amount * 7 * DAY);
-    default:
-      return undefined;
-  }
-};
-
-/** 归一化中转站地址：只保留 origin + 路径（去掉尾斜杠与查询串）。 */
-export const normalizeRelayUrl = (raw, type) => {
-  const trimmed = String(raw ?? "").trim();
-  const candidate = !trimmed && type === "openrouter" ? RELAY_META.openrouter.defaultBaseUrl : trimmed;
-  if (!candidate) return null;
-  let parsed;
-  try {
-    parsed = new URL(candidate);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-  if (!parsed.hostname || parsed.username || parsed.password) return null;
-  const pathname = parsed.pathname.replace(/\/+$/, "");
-  return {
-    baseUrl: `${parsed.origin}${pathname}`,
-    origin: parsed.origin,
-    hostname: parsed.hostname,
-    isHttp: parsed.protocol === "http:",
-  };
-};
-
-export const normalizeRelayPath = (raw, type) => {
-  const value = String(raw ?? "").trim() || RELAY_META[type].defaultPath;
-  return value.startsWith("/") ? value : `/${value}`;
-};
-
-export const relayId = (id) => `relay:${id}`;
-
-export const relayDisplayName = (relay) => {
-  if (relay.name.trim()) return relay.name.trim();
-  if (relay.type === "openrouter") return "OpenRouter";
-  try {
-    return new URL(relay.baseUrl).hostname;
-  } catch {
-    return relay.baseUrl || RELAY_META[relay.type].label;
-  }
-};
-
-export const newRelayId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
-
-// ---------- 配置与密钥 ----------
-
-export const loadRelayConfigs = () => {
-  const raw = readJSON(RELAYS_STORAGE_KEY, []);
-  if (!Array.isArray(raw)) return [];
-  const out = [];
-  for (const item of raw) {
-    if (!item || typeof item !== "object") continue;
-    const { type, id } = item;
-    if (!RELAY_TYPES.includes(type)) continue;
-    const parsed = normalizeRelayUrl(item.baseUrl ?? "", type);
-    if (!id || !parsed) continue;
-    out.push({
-      id,
-      type,
-      name: asText(item.name) ?? "",
-      baseUrl: parsed.baseUrl,
-      path: normalizeRelayPath(item.path ?? "", type),
-      userId: asText(item.userId) ?? "",
-    });
-  }
-  return out;
-};
-
-export const saveRelayConfigs = (relays) => writeJSON(RELAYS_STORAGE_KEY, relays);
-
-/** 所有中转站的 API Key 存在同一个 secret 里（JSON），上限 2560 字节。 */
-export const readRelayTokens = () => {
-  const raw = secret(RELAY_TOKENS_SECRET);
-  if (!raw.trim()) return {};
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
-    const map = {};
-    for (const [k, v] of Object.entries(parsed)) if (typeof v === "string" && v.trim()) map[k] = v.trim();
-    return map;
-  } catch {
-    return {};
-  }
-};
-
-export const writeRelayTokens = async (tokens) => {
-  const clean = {};
-  for (const [k, v] of Object.entries(tokens)) {
-    const trimmed = String(v ?? "").trim();
-    if (trimmed) clean[k] = trimmed;
-  }
-  if (!Object.keys(clean).length) {
-    await deleteSecret(RELAY_TOKENS_SECRET);
-    return;
-  }
-  const encoded = JSON.stringify(clean);
-  if (new TextEncoder().encode(encoded).byteLength > MAX_SECRET_BYTES) {
-    throw new Error(`中转站密钥总大小超出系统钥匙串上限（${MAX_SECRET_BYTES} 字节）`);
-  }
-  await setSecret(RELAY_TOKENS_SECRET, encoded);
-};
+const formatDateShort = (ts) => new Date(ts * 1000).toISOString().slice(0, 10);
 
 // ---------- 解析 ----------
 
-const pctOf = (used, limit) => (limit === undefined || limit <= 0 ? undefined : clampPct(((used ?? 0) / limit) * 100));
+const pctOf = (used, limit) => (limit === undefined || limit <= 0 ? undefined : asPercent(((used ?? 0) / limit) * 100));
 
 const relayError = (json, fallback) => {
   const err = json.error;
@@ -208,7 +35,7 @@ const buildRelay = (relay, { plan, windows = [], extras = [] }) => {
 };
 
 export const parseSub2Api = (relay, json) => {
-  if (json.error || json.isValid === false) throw new Error(relayError(json, "API Key 无效或查询失败"));
+  if (json.error || json.isValid === false) throw new Error(relayError(json, "API key rejected or query failed"));
   const unit = asText(json.unit) ?? "USD";
   const windows = [];
   const extras = [];
@@ -279,8 +106,8 @@ export const parseSub2Api = (relay, json) => {
 
   // 4. 钱包余额
   const remaining = asNumber(json.remaining ?? json.balance);
-  if (remaining === undefined) throw new Error("sub2api 未返回余额数据");
-  if (plan === "钱包余额") plan = undefined;
+  if (remaining === undefined) throw new Error("sub2api returned no balance data");
+  if (plan === "Wallet") plan = undefined;
   extras.push({ id: "balance", label: "Balance", value: remaining < 0 ? "∞" : formatAmount(remaining, unit), summary: true });
   return buildRelay(relay, { plan, windows, extras });
 };
@@ -296,12 +123,12 @@ const parseNewApiSubscription = (relay, json, usedUsd) => {
   const err = relayError(json, "");
   if (err) throw new Error(err);
   const total = asNumber(json.hard_limit_usd) ?? asNumber(json.soft_limit_usd) ?? asNumber(json.system_hard_limit_usd);
-  if (total === undefined) throw new Error("未返回订阅额度");
+  if (total === undefined) throw new Error("No subscription quota returned");
   const windows = [];
   const extras = [];
   if (usedUsd !== undefined && total > 0) {
     const remaining = Math.max(0, total - usedUsd);
-    windows.push(makeWindow({ id: "subscription", usedPercent: clampPct((usedUsd / total) * 100), name: "Subscription" }));
+    windows.push(makeWindow({ id: "subscription", usedPercent: asPercent((usedUsd / total) * 100), name: "Subscription" }));
     extras.push({ id: "remaining", label: "Remaining", value: formatAmount(remaining, "USD"), summary: true });
   } else {
     extras.push({ id: "total", label: "Total", value: formatAmount(total, "USD"), summary: true });
@@ -314,7 +141,7 @@ const parseNewApiSubscription = (relay, json, usedUsd) => {
 export const parseNewApiBody = (relay, json, subscriptionUsedUsd) => {
   if (isNewApiSubscriptionShape(json)) return parseNewApiSubscription(relay, json, subscriptionUsedUsd);
   const ok = json.success === true || json.code === true;
-  if (!ok) throw new Error(asText(json.message) ?? "查询失败");
+  if (!ok) throw new Error(asText(json.message) ?? "Query failed");
   const data = json.data ?? {};
   const windows = [];
   const extras = [];
@@ -355,8 +182,8 @@ export const parseNewApiBody = (relay, json, subscriptionUsedUsd) => {
   // /api/user/self 形状（账户余额）
   const quota = asNumber(data.quota);
   const usedQuota = asNumber(data.used_quota);
-  if (quota === undefined && usedQuota === undefined) throw new Error("未返回账户额度信息");
-  if (!(data.status === undefined || data.status === null || data.status === 1)) throw new Error("账户已被禁用");
+  if (quota === undefined && usedQuota === undefined) throw new Error("No account quota returned");
+  if (!(data.status === undefined || data.status === null || data.status === 1)) throw new Error("Account is disabled");
   const group = asText(data.group);
   const plan = group && group.toLowerCase() !== "default" ? group : undefined;
   if (quota !== undefined) extras.push({ id: "balance", label: "Balance", value: formatAmount(quota / NEWAPI_QUOTA_PER_USD, "USD"), summary: true });
@@ -444,120 +271,6 @@ export const parseGeneric = (relay, json) => {
   else if (used !== undefined && !windows.length) extras.push({ id: "used", label: "Used", value: formatAmount(used, unit), summary: true });
   const note = asText(json.extra);
   if (note) extras.push({ id: "note", label: "Note", value: note });
-  if (!windows.length && !extras.length) throw new Error("未解析到余额或额度字段");
+  if (!windows.length && !extras.length) throw new Error("No balance or quota fields found");
   return buildRelay(relay, { plan: asText(json.planName), windows, extras });
 };
-
-// ---------- 取数 ----------
-
-const queryJson = (baseUrl, path, headers, timeoutMs) =>
-  requestJSONLoose(`${baseUrl}${path.startsWith("/") ? path : `/${path}`}`, { method: "GET", headers }, timeoutMs);
-
-const fetchNewApiSubscriptionUsage = async (baseUrl, headers) => {
-  try {
-    const json = await queryJson(baseUrl, "/dashboard/billing/usage", headers, 10_000);
-    const total = asNumber(json.total_usage);
-    return total !== undefined ? total / 100 : undefined;
-  } catch {
-    return undefined;
-  }
-};
-
-const fetchRelay = async (relay, token) => {
-  const cleanToken = token.trim();
-  if (!cleanToken) throw new Error("未配置 API Key");
-  const parsed = normalizeRelayUrl(relay.baseUrl, relay.type);
-  if (!parsed) throw new Error("中转站地址无效");
-  const path = normalizeRelayPath(relay.path, relay.type);
-  const headers = { Authorization: `Bearer ${cleanToken}`, Accept: "application/json" };
-  if (relay.type === "newapi") {
-    headers["Content-Type"] = "application/json";
-    if (relay.userId.trim()) headers["New-Api-User"] = relay.userId.trim();
-  }
-  const subHeaders = { ...headers };
-  delete subHeaders["New-Api-User"];
-
-  try {
-    const json = await queryJson(parsed.baseUrl, path, headers);
-    switch (relay.type) {
-      case "sub2api":
-        return parseSub2Api(relay, json);
-      case "newapi": {
-        if (isNewApiSubscriptionShape(json)) {
-          const usedUsd = await fetchNewApiSubscriptionUsage(parsed.baseUrl, subHeaders);
-          return parseNewApiBody(relay, json, usedUsd);
-        }
-        return parseNewApiBody(relay, json);
-      }
-      case "openrouter": {
-        const data = json.data ?? {};
-        let creditsJson;
-        if (data.total_credits === undefined && data.total_usage === undefined && data.limit == null && data.limit_remaining == null) {
-          try {
-            creditsJson = await queryJson(parsed.baseUrl, "/api/v1/credits", headers, 8_000);
-          } catch {
-            // 普通 OpenRouter key 没有 /credits 权限
-          }
-        }
-        return parseOpenRouter(relay, json, creditsJson);
-      }
-      default:
-        return parseGeneric(relay, json);
-    }
-  } catch (firstError) {
-    if (relay.type === "newapi" && path !== "/dashboard/billing/subscription") {
-      try {
-        const subJson = await queryJson(parsed.baseUrl, "/dashboard/billing/subscription", subHeaders);
-        const usedUsd = await fetchNewApiSubscriptionUsage(parsed.baseUrl, subHeaders);
-        return parseNewApiBody(relay, subJson, usedUsd);
-      } catch {
-        // 保留用户配置路径的错误，语义更贴近他们的设置
-      }
-    }
-    throw firstError;
-  }
-};
-
-/** 取一个中转站；失败时返回带 status 的占位 provider，不抛。 */
-export const loadRelay = async (relay, token) => {
-  try {
-    return await fetchRelay(relay, token);
-  } catch (error) {
-    return failedProvider({ id: relayId(relay.id), kind: "relay", name: relayDisplayName(relay), url: relay.baseUrl }, error);
-  }
-};
-
-/** 添加中转站时探测站点名（best-effort）。 */
-export const detectRelaySiteName = async (baseUrl, type) => {
-  if (type === "openrouter") return "OpenRouter";
-  const parsed = normalizeRelayUrl(baseUrl, type);
-  if (!parsed) return null;
-  const candidates = [];
-  if (type === "newapi") candidates.push(`${parsed.baseUrl}/api/status`);
-  candidates.push(`${parsed.baseUrl}/`);
-  for (const url of candidates) {
-    try {
-      const response = await fetchWithTimeout(url, { method: "GET" }, 5_000);
-      if (!response.ok) continue;
-      const text = await response.text();
-      if (!text.trim()) continue;
-      if (url.endsWith("/api/status")) {
-        try {
-          const json = JSON.parse(text);
-          const name = asText(json.data?.system_name) ?? asText(json.system_name);
-          if (name) return name.slice(0, 40);
-        } catch {
-          // 落到 HTML 标题
-        }
-      }
-      const title = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(text)?.[1];
-      const cleaned = title?.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 40);
-      if (cleaned) return cleaned;
-    } catch {
-      // 探测失败不影响添加
-    }
-  }
-  return null;
-};
-
-export { errorText };

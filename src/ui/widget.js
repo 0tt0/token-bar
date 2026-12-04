@@ -6,7 +6,7 @@ import { keyGrid } from "../led/page.js";
 import { textWidth } from "../led/glyphs.js";
 import { fillColor, ALPHA } from "../led/theme.js";
 import { platform } from "../host.js";
-import { visible, getState, providerColor, theme, pickWindows } from "../store.js";
+import { activeProviders, getState, nowSeconds, providerColor, theme } from "../store.js";
 
 const SIZES = {
   darwin: { small: [158, 158], medium: [338, 158], large: [338, 354] },
@@ -91,7 +91,7 @@ const grid2x2 = (items, cellWidth, cellHeight, look, now, columns = 2) => {
 
 /** 相对时间（上游 large header 的 Text(updatedAt, style: .relative)）。 */
 const relativeTime = (now) => {
-  const diff = Math.max(0, Math.round(Date.now() / 1000) - now);
+  const diff = Math.max(0, nowSeconds() - now);
   if (diff < 60) return "now";
   if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
@@ -109,8 +109,8 @@ const empty = (width, height) => ({
  */
 export const widget = (families) => {
   const state = getState();
-  const now = Math.round(Date.now() / 1000);
-  const list = visible().filter((p) => p.status === "ok");
+  const now = nowSeconds();
+  const list = activeProviders();
   const look = { ...theme(), windowMode: state.windowMode };
   const items = entries(list, state.windowMode);
   const want = families?.length ? families : ["small", "medium", "large"];

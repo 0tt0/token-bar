@@ -34,7 +34,7 @@ export const secret = (name) => {
 
 export const setSecret = async (name, value) => {
   const host = m();
-  if (!host || typeof host.setSecret !== "function") throw new Error("当前 Metrix.Bar 版本不支持保存密钥");
+  if (!host || typeof host.setSecret !== "function") throw new Error("This Metrix.Bar version cannot store secrets");
   await host.setSecret(name, value);
 };
 
@@ -76,7 +76,7 @@ export const invalidate = () => {
 export const requestNetwork = async (origin, allowHttp = false) => {
   const host = m();
   if (!host || !host.permissions || typeof host.permissions.request !== "function") {
-    throw new Error("当前 Metrix.Bar 版本不支持按需授权");
+    throw new Error("This Metrix.Bar version cannot grant network access on demand");
   }
   const result = await host.permissions.request({
     network: [{ origin, fromURL: true, ...(allowHttp ? { allowHTTP: true } : {}) }],
@@ -96,8 +96,6 @@ export const revokeNetwork = async (origin) => {
 
 export const platform = () => m()?.platform ?? "darwin";
 export const userName = () => m()?.userName ?? "";
-export const timeZone = () => m()?.timeZone ?? "UTC";
-export const appLocale = () => m()?.app?.locale ?? "en";
 
 /** 系统通知（80% / 95% / reset）。 */
 export const notify = (title, body, tag) => {
@@ -114,32 +112,9 @@ export const openURL = (url) => {
   if (host && typeof host.openURL === "function") host.openURL(url);
 };
 
-/** 打开面板（菜单栏右键「设备」用；点图标由宿主自己开）。 */
-export const openPanel = async () => {
-  const host = m();
-  if (!host || !host.panel || typeof host.panel.open !== "function") return false;
-  try {
-    await host.panel.open();
-    return true;
-  } catch {
-    return false;
-  }
-};
-
 export const togglePanel = () => {
   const host = m();
   if (host && typeof host.togglePanel === "function") host.togglePanel();
-};
-
-export const openSettings = async (section) => {
-  const host = m();
-  if (!host || !host.settings || typeof host.settings.open !== "function") return false;
-  try {
-    await host.settings.open(section ? { section } : undefined);
-    return true;
-  } catch {
-    return false;
-  }
 };
 
 export const schedule = (ms) => {

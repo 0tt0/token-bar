@@ -44,7 +44,15 @@ export const Key = ({ text, color = "#ffffff", on = true, onClick, disabled = fa
 
 /** 指示点（分页 / 状态）。 */
 export const Dot = ({ color = "#ffffff", size = 6, onClick, key }) =>
-  h("Box", { ...(key ? { key } : {}), width: size, height: size, radius: size / 2, background: color, shrink: 0, onClick });
+  h("Box", {
+    ...(key ? { key } : {}),
+    width: size,
+    height: size,
+    radius: size / 2,
+    background: color,
+    shrink: 0,
+    ...(onClick ? { onClick } : {}),
+  });
 
 /** 细分割线。 */
 export const Hairline = () => h("Box", { height: 1, fillWidth: true, background: "#ffffff1f" });

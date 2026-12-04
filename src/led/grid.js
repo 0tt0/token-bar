@@ -1,4 +1,5 @@
 // 点阵网格：每个格子一个四值状态。纯数据，无宿主依赖。
+import { clamp } from "es-toolkit/math";
 //   0 熄灭背景点 · 1 填充点（用量底色）· 2 文字点 · 3 次要文字点（倒计时等）
 import { glyph, textWidth, GLYPH_HEIGHT } from "./glyphs.js";
 
@@ -25,7 +26,7 @@ export class Grid {
 
   /** 用量底色从左边缘填到 round(frac × cols) 列，整行高。 */
   fill(frac) {
-    const n = Math.round(Math.min(Math.max(frac, 0), 1) * this.cols);
+    const n = Math.round(clamp(frac, 0, 1) * this.cols);
     for (let x = 0; x < n; x++) for (let y = 0; y < this.rows; y++) this.set(x, y, FIELD);
     return this;
   }

@@ -3,7 +3,7 @@
 import { barSvg, ringSvg, litCount, abbr } from "../led/surfaces.js";
 import { usedNow } from "../led/time.js";
 import { t } from "../i18n.js";
-import { visible, getState, lang, refresh } from "../store.js";
+import { getState, nowSeconds, refresh, visible } from "../store.js";
 
 const ICON_BYTES = 2048;
 const MAX_WIDTH = 240;
@@ -58,14 +58,13 @@ const contentRow = (items, withRing) => {
 
 export const tray = () => {
   const state = getState();
-  const language = lang();
-  const now = Math.round(Date.now() / 1000);
+  const now = nowSeconds();
   const items = visible()
     .filter((p) => p.status === "ok" && !p.balance)
     .map((provider) => ({ provider, pct: topPercent(provider, now, state.windowMode) }));
 
   const title =
-    items.map((i) => `${abbr(i.provider.name)} ${percentLabel(i.pct)}`).join(" · ") || t("app.name", language);
+    items.map((i) => `${abbr(i.provider.name)} ${percentLabel(i.pct)}`).join(" · ") || t("app.name");
 
   const out = { title };
 
@@ -94,7 +93,7 @@ export const tray = () => {
   // 窗口切换与菜单栏样式上游放在设备键与设置里，右键不放。
   // 右键菜单只留刷新：Device / Settings 从菜单栏打开面板在宿主里不生效（已实测），
   // 而设置入口在面板的 SET 键上已经够用。
-  out.menu = [{ id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() }];
+  out.menu = [{ id: "refresh", label: t("device.refresh"), onClick: () => void refresh() }];
   out.hideDefaultRefresh = true;
 
   return out;

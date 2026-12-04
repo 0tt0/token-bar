@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { spanLabel, makeWindow, sortWindows, makeProvider, failedProvider, HOUR, DAY } from "../src/api/model.js";
-import { parseWindowSpan, normalizeRelayUrl, normalizeRelayPath, formatAmount, parseSub2Api, parseNewApiBody, parseOpenRouter, parseGeneric, relayDisplayName } from "../src/api/relay.js";
+import { parseWindowSpan, normalizeRelayUrl, normalizeRelayPath, formatAmount, parseSub2Api, parseNewApiBody, parseOpenRouter, parseGeneric, relayDisplayName } from "../src/api/relay/index.js";
 import { runAlerts, clearAlertState } from "../src/alerts.js";
 
 const NOW = 1_796_364_000;
@@ -162,7 +162,7 @@ test("parseSub2Api：Key 配额模式", () => {
 
 test("parseSub2Api：无效 Key 抛错", () => {
   assert.throws(() => parseSub2Api(relay(), { error: { message: "invalid key" } }), /invalid key/);
-  assert.throws(() => parseSub2Api(relay(), { isValid: false }), /API Key 无效/);
+  assert.throws(() => parseSub2Api(relay(), { isValid: false }), /API key rejected/);
 });
 
 test("parseNewApiBody：/api/user/self 余额（内部配额单位 500000 = $1）", () => {
@@ -189,7 +189,7 @@ test("parseNewApiBody：订阅形状 + 已用金额", () => {
 });
 
 test("parseNewApiBody：账户被禁用", () => {
-  assert.throws(() => parseNewApiBody(relay("newapi"), { success: true, data: { quota: 1, status: 2 } }), /账户已被禁用/);
+  assert.throws(() => parseNewApiBody(relay("newapi"), { success: true, data: { quota: 1, status: 2 } }), /disabled/);
 });
 
 test("parseOpenRouter：/api/v1/key 周期额度", () => {
@@ -219,7 +219,7 @@ test("parseGeneric：remaining / quota / balance", () => {
   const wallet = parseGeneric(relay("generic"), { balance: 8.5 });
   assert.equal(wallet.windows.length, 0);
   assert.equal(wallet.balance.text, "$8.50");
-  assert.throws(() => parseGeneric(relay("generic"), {}), /未解析到余额或额度字段/);
+  assert.throws(() => parseGeneric(relay("generic"), {}), /No balance or quota/);
 });
 
 // ---------- 告警 ----------
@@ -230,7 +230,7 @@ const sent = [];
 /** 每个用例开头先清空告警记录，避免跨用例污染；用例内部的多次 run() 要保留状态。 */
 const run = (providers, settings, now = NOW) => {
   sent.length = 0;
-  runAlerts(providers, settings, "en", now, (title, body, tag) => sent.push({ title, body, tag }));
+  runAlerts(providers, settings, now, (title, body, tag) => sent.push({ title, body, tag }));
   return sent;
 };
 
