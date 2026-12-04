@@ -19,7 +19,7 @@ const MIN_SCREEN = 190;
 const MAX_SCREEN = 1400;
 
 /** 拖拽 / 滚轮状态（模块级，跨 render 保持）。 */
-const gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1 };
+const gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1, pageWidth: 492 };
 
 const onFrame = (frame) => {
   const now = Math.round(frame.time / 1000);
@@ -29,16 +29,19 @@ const onFrame = (frame) => {
     } else if ((e.type === "pointerup" || e.type === "pointercancel") && gesture.startX !== null) {
       const dx = e.x - gesture.startX;
       gesture.startX = null;
-      if (dx < -40) dragPage(1);
-      else if (dx > 40) dragPage(-1);
+      // 上游：limit = min(40, 15% 宽)，不循环（dragPage 是 clamp）
+      const limit = Math.min(40, gesture.pageWidth * 0.15);
+      if (dx < -limit) dragPage(1);
+      else if (dx > limit) dragPage(-1);
     } else if (e.type === "scroll") {
       if (Math.abs(e.dx) < Math.abs(e.dy)) continue;
       if (frame.time < gesture.wheelLock) continue;
       gesture.wheel += e.dx;
-      if (Math.abs(gesture.wheel) > 60) {
-        stepPage(gesture.wheel > 0 ? 1 : -1);
+      // 上游：阈值 40，末页继续滚不会跳回首页（clamp 不循环），锁定 0.5s
+      if (Math.abs(gesture.wheel) > 40) {
+        dragPage(gesture.wheel > 0 ? 1 : -1);
         gesture.wheel = 0;
-        gesture.wheelLock = frame.time + 450;
+        gesture.wheelLock = frame.time + 500;
       }
     }
   }
@@ -129,10 +132,11 @@ export const device = (viewport) => {
   // 高度方向不加行：31 行 × 123 列已经吃满 Canvas 的 path points 预算。
   const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
   const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
+  gesture.pageWidth = screenWidth;
   const page = drawPage({
     width: screenWidth,
     windows: pickWindows(active),
-    name: active?.name ?? "",
+    name: (active?.name ?? "").slice(0, 8),
     color: active ? providerColor(active) : "#ffffff",
     balance: active?.balance ?? null,
     now,

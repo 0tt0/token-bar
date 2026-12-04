@@ -21,15 +21,27 @@ export const LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
 export const SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
 
 /** djb2，跨进程稳定。 */
+const MASK = (1n << 64n) - 1n;
+const SIGN = 1n << 63n;
+const SPAN = 1n << 64n;
+
+/**
+ * djb2，与 TokenBar 的 `unicodeScalars.reduce(5381) { ($0 &* 33) &+ Int($1.value) }` 逐位一致。
+ * 关键是 **Int64 溢出回绕**：早期用 32 位截断，gemini / grok 等 id 会落到不同的扩展色上。
+ * 返回绝对值（BigInt）。
+ */
 export const hash = (s) => {
-  let h = 5381;
-  for (const c of String(s)) h = (h * 33 + c.codePointAt(0)) | 0;
-  return Math.abs(h);
+  let h = 5381n;
+  for (const c of String(s)) {
+    h = (h * 33n + BigInt(c.codePointAt(0))) & MASK;
+    if (h >= SIGN) h -= SPAN; // 回到有符号 Int64
+  }
+  return h < 0n ? -h : h;
 };
 
 /** AI 身份色：内置优先用主题色，其余用扩展色板。 */
 export const baseColor = (id, colors = {}) =>
-  DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[hash(id) % EXTRA_COLORS.length];
+  DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[Number(hash(id) % BigInt(EXTRA_COLORS.length))];
 
 /**
  * 填充色。levelColors 开启时按用量分档并禁用 warnRed（与 TokenBar 一致）。

@@ -132,14 +132,19 @@ const fetchClaude = async ({ claudeCredentials }) => {
   }
 
   const windows = [];
-  const add = (key, span, name) => {
+  const add = (key, span, name, required = false) => {
     const box = data[key];
     const used = asNumber(box?.utilization);
-    if (!box || used === undefined) return;
+    if (!box || used === undefined) {
+      // 上游对 5h / 7d 补 0% 占位（「para 5h e 7d nunca trocarem de lugar」），
+      // 否则 five_hour 刚重置消失时 short 模式会错显示成 7D
+      if (required) windows.push(makeWindow({ id: key, usedPercent: 0, resetsAt: null, span, name }));
+      return;
+    }
     windows.push(makeWindow({ id: key, usedPercent: clampPct(used), resetsAt: asSeconds(box.resets_at), span, name }));
   };
-  add("five_hour", 5 * HOUR);
-  add("seven_day", 7 * DAY);
+  add("five_hour", 5 * HOUR, undefined, true);
+  add("seven_day", 7 * DAY, undefined, true);
   add("seven_day_opus", 7 * DAY, "Opus");
   add("seven_day_sonnet", 7 * DAY, "Sonnet");
   add("seven_day_oauth_apps", 7 * DAY, "OAuth apps");
@@ -290,22 +295,34 @@ const fetchGemini = async () => {
     body: JSON.stringify(project ? { project } : {}),
   });
   const buckets = Array.isArray(quota.buckets) ? quota.buckets : [];
-  const windows = [];
+  // 与 TokenBar 一致：按 family 聚合（pro / flash / lite），每族取最紧的那个桶，
+  // 顺序与标签固定为 PRO / FL / LT；不属于这三个 family 的模型直接丢弃。
+  const FAMILIES = [["pro", "PRO"], ["flash", "FL"], ["lite", "LT"]];
+  const byFamily = new Map(FAMILIES.map(([key]) => [key, []]));
   for (const bucket of buckets) {
     const remaining = asNumber(bucket?.remainingFraction);
     const model = asText(bucket?.modelId);
     if (remaining === undefined || !model) continue;
+    const family = /pro/i.test(model) ? "pro" : /flash/i.test(model) ? "flash" : /lite/i.test(model) ? "lite" : null;
+    if (!family) continue;
+    byFamily.get(family).push({ bucket, remaining });
+  }
+  const windows = [];
+  for (const [family, label] of FAMILIES) {
+    const list = byFamily.get(family);
+    if (!list.length) continue;
+    const tightest = list.reduce((a, b) => (b.remaining < a.remaining ? b : a));
     windows.push(
       makeWindow({
-        id: model,
-        usedPercent: clampPct((1 - remaining) * 100),
-        resetsAt: asSeconds(bucket.resetTime),
-        name: model.replace(/^gemini-/i, ""),
+        id: `gemini-${family}`,
+        usedPercent: clampPct((1 - tightest.remaining) * 100),
+        resetsAt: asSeconds(tightest.bucket.resetTime),
+        span: DAY,
+        name: label,
       }),
     );
   }
   if (!windows.length) throw new Error("Gemini 未返回配额");
-  windows.sort((a, b) => b.usedPercent - a.usedPercent);
   return makeProvider({ id: "gemini", kind: "builtin", name: NAMES.gemini, url: USAGE_URLS.gemini, plan: tier || undefined, windows });
 };
 

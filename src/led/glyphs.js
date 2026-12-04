@@ -55,7 +55,11 @@ export const GLYPHS = {
 export const GLYPH_HEIGHT = 7;
 
 const fallback = GLYPHS[" "];
-export const glyph = (c) => GLYPHS[String(c).toUpperCase()] ?? fallback;
+
+/** 折叠变音符号（上游 DotMatrix.swift:57-62 用 diacriticInsensitive：Ç→C、Ã→A）。 */
+const fold = (c) => String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+export const glyph = (c) => GLYPHS[fold(c).toUpperCase()] ?? fallback;
 
 /** 文本宽度（点列数）：Σ字宽 + 字间 1 点，再乘放大倍数 k。 */
 export const textWidth = (text, k = 1) =>

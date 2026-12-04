@@ -130,5 +130,6 @@ export const ringSvg = (lit, { color = "currentColor", off = 0.3, total = 12 } =
 };
 
 /** 点亮点数：round(pct/100 × total)，至少 1（tokenbar 的 VS Code 状态栏口径）。 */
-export const litCount = (pct, total, min = 0) =>
-  Math.min(total, Math.max(min, Math.round((Math.min(Math.max(pct, 0), 100) / 100) * total)));
+/** 点亮点数：clamp 0–100 → ×total → round。上游没有「至少亮 1 点」的下限。 */
+export const litCount = (pct, total) =>
+  Math.min(total, Math.max(0, Math.round((Math.min(Math.max(pct ?? 0, 0), 100) / 100) * total)));

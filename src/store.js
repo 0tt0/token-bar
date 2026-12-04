@@ -44,7 +44,7 @@ const state = {
   inflight: null,
   page: 0,
   hidden: new Set(readJSON(KEYS.hidden, [])),
-  windowMode: readText(KEYS.window, "both"),
+  windowMode: readText(KEYS.window, "short"),
   look: mergeLook(readJSON(KEYS.look, null)),
   view: "device", // device | settings
   settingsTab: "general", // general | sources | alerts | about
@@ -144,11 +144,16 @@ export const dragPage = (delta) => {
 /** 点击 AI 键：亮 → 隐藏（可见数 > 1 才允许），灭 → 显示。 */
 export const toggleHidden = (id) => {
   const all = ordered();
+  // 先清洗已消失的源（上游 setter 用 all.filter { !newValue.contains }），
+  // 否则陈旧 id 会让「还剩几个可见」被低估，提前禁止隐藏
+  const known = new Set(all.map((p) => p.id));
+  for (const hid of [...state.hidden]) if (!known.has(hid)) state.hidden.delete(hid);
   if (state.hidden.has(id)) state.hidden.delete(id);
   else if (all.length - state.hidden.size > 1) state.hidden.add(id);
   else return;
   writeJSON(KEYS.hidden, [...state.hidden]);
-  state.page = 0;
+  // 上游不重置 index，靠 index % count 取模；我方保持当前页在可见列表里的相对位置
+  state.page = Math.min(state.page, Math.max(0, visible().length - 1));
   invalidate();
 };
 

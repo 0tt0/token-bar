@@ -10,11 +10,11 @@ export const DAY = 86400;
  */
 export const spanLabel = (seconds) => {
   if (!seconds || seconds <= 0) return null;
-  const minutes = seconds / 60;
-  if (minutes < 60) return `${Math.round(minutes)}M`;
-  if (minutes < 1440) return `${Math.round(minutes / 60)}H`;
-  if (minutes <= 43200) return `${Math.round(minutes / 1440)}D`;
-  return `${Math.round(minutes / 43200)}M`;
+  // 与 TokenBar 的 label(minutes) 一致：整除才升级单位，100m / 36h / 31d 都保留原单位（不四舍五入）
+  const minutes = Math.round(seconds / 60);
+  if (minutes % 1440 === 0) return `${minutes / 1440}D`;
+  if (minutes % 60 === 0) return `${minutes / 60}H`;
+  return `${minutes}M`;
 };
 
 /**

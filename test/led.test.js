@@ -106,11 +106,13 @@ test("fitTime：52 列放不下长格式就降级", () => {
   assert.equal(fitTime(w2, NOW, 52, BIG), "6D8H");
 });
 
-test("countdown：行外等宽倒计时", () => {
+test("countdown：行外等宽倒计时（只有未来才倒计时，其余 --:--）", () => {
   assert.equal(countdown({ resetsAt: NOW + 3 * 3600 + 53 * 60 + 56 }, NOW), "3:53:56");
   assert.equal(countdown({ resetsAt: NOW + 4 * 86400 + 12 * 3600 }, NOW), "4D 12H");
-  assert.equal(countdown({ resetsAt: NOW - 1 }, NOW), "OK");
-  assert.equal(countdown(null, NOW), "");
+  // 上游 NotchCountdown：已重置与无 resetsAt 都是 "--:--"（点阵屏那边才是 "OK"）
+  assert.equal(countdown({ resetsAt: NOW - 1 }, NOW), "--:--");
+  assert.equal(countdown({ resetsAt: null }, NOW), "--:--");
+  assert.equal(countdown(null, NOW), "--:--");
 });
 
 test("配色：身份色、85% 变红、按用量着色", () => {
@@ -261,13 +263,17 @@ test("菜单栏：LED 条与 12 点环 SVG 不超 2048 字节", () => {
   }
 });
 
-test("点亮点数：四舍五入并夹在 0..total", () => {
+test("点亮点数：四舍五入并夹在 0..total（上游没有「至少亮 1 点」的下限）", () => {
   assert.equal(litCount(0, 10), 0);
   assert.equal(litCount(42, 10), 4);
   assert.equal(litCount(100, 10), 10);
   assert.equal(litCount(140, 10), 10);
   assert.equal(litCount(-5, 10), 0);
-  assert.equal(litCount(3, 10, 1), 1);
+  // 0 < pct < 5% 时上游是 0 点（round(0.04) = 0），我方之前多亮了 1 点
+  assert.equal(litCount(3, 10), 0);
+  assert.equal(litCount(3, 12), 0);
+  assert.equal(litCount(6, 12), 1);
+  assert.equal(litCount(null, 10), 0);
 });
 
 test("缩写与短名", () => {

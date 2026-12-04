@@ -8,12 +8,16 @@ import { runAlerts, clearAlertState } from "../src/alerts.js";
 
 const NOW = 1_796_364_000;
 
-test("spanLabel：5h / 7d / 1d / 30d / 1M", () => {
+test("spanLabel：整除才升级单位（与 TokenBar 的 label(minutes) 一致）", () => {
   assert.equal(spanLabel(5 * HOUR), "5H");
   assert.equal(spanLabel(7 * DAY), "7D");
   assert.equal(spanLabel(DAY), "1D");
   assert.equal(spanLabel(30 * DAY), "30D");
-  assert.equal(spanLabel(60 * DAY), "2M");
+  // 不整除就保留原单位，不四舍五入、不产出「月」
+  assert.equal(spanLabel(60 * DAY), "60D");
+  assert.equal(spanLabel(100 * 60), "100M");
+  assert.equal(spanLabel(36 * HOUR), "36H");
+  assert.equal(spanLabel(31 * DAY), "31D");
   assert.equal(spanLabel(30 * 60), "30M");
   assert.equal(spanLabel(0), null);
   assert.equal(spanLabel(undefined), null);
@@ -276,4 +280,69 @@ test("告警：非 ok 状态的源跳过", () => {
   clearAlertState();
   const p = { id: "claude", name: "Claude", status: "error", windows: [{ id: "five_hour", label: "5H", usedPercent: 99, resetsAt: NOW + 60 }] };
   assert.equal(run([p], { t80: true, t95: true, reset: true }).length, 0);
+});
+
+test("告警：源短暂失败后恢复不重复通知（记录只增不删）", () => {
+  clearAlertState();
+  const wins = [{ id: "five_hour", label: "5H", usedPercent: 82, resetsAt: NOW + 3600 }];
+  assert.equal(run([provider(wins)], { t80: true, t95: true, reset: true }).length, 1);
+  // 限流 / 网络抖动：这一轮源不是 ok
+  const failing = { id: "claude", name: "Claude", status: "error", windows: wins };
+  assert.equal(run([failing], { t80: true, t95: true, reset: true }).length, 0);
+  // 恢复后同一周期不该再发（上游 alertsSent 从不清理）
+  assert.equal(run([provider(wins)], { t80: true, t95: true, reset: true }).length, 0);
+});
+
+test("告警：resetsAt 抖动 300s 内视为同一周期", () => {
+  clearAlertState();
+  const base = [{ id: "five_hour", label: "5H", usedPercent: 82, resetsAt: NOW + 3600 }];
+  assert.equal(run([provider(base)], { t80: true, t95: true, reset: true }).length, 1);
+  // 接口只给 reset_after_seconds 时每轮 resetsAt 都不同；上游 desktop 用 SAME_CYCLE = 300 兜住
+  const jitter = [{ id: "five_hour", label: "5H", usedPercent: 82, resetsAt: NOW + 3600 + 120 }];
+  assert.equal(run([provider(jitter)], { t80: true, t95: true, reset: true }).length, 0);
+  // 超过容差才算新周期
+  const next = [{ id: "five_hour", label: "5H", usedPercent: 82, resetsAt: NOW + 3600 + 600 }];
+  assert.equal(run([provider(next)], { t80: true, t95: true, reset: true }).length, 1);
+});
+
+test("告警：检查全部窗口（不止前 2 个）", () => {
+  clearAlertState();
+  const wins = [
+    { id: "five_hour", label: "5H", usedPercent: 10, resetsAt: NOW + 3600 },
+    { id: "seven_day", label: "7D", usedPercent: 20, resetsAt: NOW + 7200 },
+    { id: "seven_day_opus", label: "OPUS", usedPercent: 96, resetsAt: NOW + 7200 },
+  ];
+  const out = run([provider(wins)], { t80: true, t95: true, reset: true });
+  assert.equal(out.length, 2); // opus 的 80 与 95（上游同时发两条）
+  assert.ok(out.some((n) => n.title.includes("OPUS")));
+});
+
+test("告警：关掉开关也记账，重新打开不补发", () => {
+  clearAlertState();
+  const wins = [{ id: "five_hour", label: "5H", usedPercent: 96, resetsAt: NOW + 3600 }];
+  assert.equal(run([provider(wins)], { t80: false, t95: false, reset: false }).length, 0);
+  // 上游 webhook 变体：无论开关都标记已发，所以重新打开不会补发一条
+  assert.equal(run([provider(wins)], { t80: true, t95: true, reset: true }).length, 0);
+});
+
+test("告警：源先翻到新周期，重置通知仍然发出（armed 记录）", () => {
+  clearAlertState();
+  const old = [{ id: "five_hour", label: "5H", usedPercent: 70, resetsAt: NOW + 60 }];
+  run([provider(old)], { t80: false, t95: false, reset: true });
+  // 源已经翻到新周期：resetsAt 变了，旧实现要求「本轮仍是旧周期」就永远漏报
+  const fresh = [{ id: "five_hour", label: "5H", usedPercent: 3, resetsAt: NOW + 60 + 5 * 3600 }];
+  const out = run([provider(fresh)], { t80: false, t95: false, reset: true }, NOW + 120);
+  assert.equal(out.length, 1);
+  assert.match(out[0].title, /freed/);
+  // 不重复
+  assert.equal(run([provider(fresh)], { t80: false, t95: false, reset: true }, NOW + 180).length, 0);
+});
+
+test("告警：armed 超过 6 小时视为陈旧，不再通知", () => {
+  clearAlertState();
+  const old = [{ id: "five_hour", label: "5H", usedPercent: 70, resetsAt: NOW + 60 }];
+  run([provider(old)], { t80: false, t95: false, reset: true });
+  const fresh = [{ id: "five_hour", label: "5H", usedPercent: 3, resetsAt: NOW + 86400 }];
+  const out = run([provider(fresh)], { t80: false, t95: false, reset: true }, NOW + 60 + 7 * 3600);
+  assert.equal(out.length, 0);
 });

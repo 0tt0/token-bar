@@ -46,38 +46,56 @@ const slim = (entry, width, height, look, now) => {
   return image(gridSvg(grid, { dot, color, textColor: look.text, ...ALPHA.slim, round: look.round }), cols * dot, 9 * dot);
 };
 
-/** 条目：每个窗口一条；标题规则跟 TokenBar 的 WidgetItems.make。 */
+/**
+ * 条目：标题规则照上游 WidgetItems.make（LEDPanel.swift:107-127）：
+ *   多源 + both      → `CL 5H`（缩写 + 窗口标签）
+ *   多源 + 非 both   → `CLAUDE`（只有源名）
+ *   单源 + both      → `CL 5H`
+ *   单源 + 非 both   → `5H`（只有窗口标签）
+ * both 模式取**全部**窗口（上游 `ws.map { $0 }`），不是前 2 个。
+ */
 const entries = (list, windowMode) => {
   const out = [];
+  const multi = list.length > 1;
   for (const provider of list) {
-    const wins = pickWindows(provider).filter(Boolean);
+    const all = provider.balance ? [] : (provider.windows ?? []);
+    const wins =
+      windowMode === "both"
+        ? all
+        : [windowMode === "long" ? all[1] ?? all[0] : all[0]].filter(Boolean);
     if (!wins.length) {
-      out.push({ provider, win: null, title: shortName(provider.name) });
+      out.push({ provider, win: null, title: multi ? shortName(provider.name) : shortName(provider.name) });
       continue;
     }
     for (const win of wins) {
-      const withName = list.length > 1 || windowMode === "both";
-      out.push({
-        provider,
-        win,
-        title: withName ? `${abbr(provider.name)} ${win.label.toUpperCase()}` : win.label.toUpperCase(),
-      });
+      const label = win.label.toUpperCase();
+      const title = multi && windowMode !== "both" ? shortName(provider.name) : `${abbr(provider.name)} ${label}`;
+      out.push({ provider, win, title });
     }
   }
   return out;
 };
 
-const grid2x2 = (items, cellWidth, cellHeight, look, now) => {
+const grid2x2 = (items, cellWidth, cellHeight, look, now, columns = 2) => {
   const cells = items.slice(0, 4).map((entry) => panel(entry, cellWidth, cellHeight, look, now));
   const rows = [];
-  for (let i = 0; i < cells.length; i += 2) {
+  for (let i = 0; i < cells.length; i += columns) {
     rows.push({
       type: "Row",
       props: { gap: 5, alignItems: "center" },
-      children: cells.slice(i, i + 2),
+      children: cells.slice(i, i + columns),
     });
   }
   return rows;
+};
+
+/** 相对时间（上游 large header 的 Text(updatedAt, style: .relative)）。 */
+const relativeTime = (now) => {
+  const diff = Math.max(0, Math.round(Date.now() / 1000) - now);
+  if (diff < 60) return "now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
 };
 
 const empty = (width, height) => ({
@@ -124,7 +142,15 @@ export const widget = (families) => {
     out.medium = {
       type: "Column",
       props: { padding: 8, gap: 5, alignItems: "center", width: mw, height: mh },
-      children: grid2x2(items, Math.floor((mw - 21) / 2), Math.floor((mh - 21) / 2), look, now),
+      // 上游：medium 单条时 1 列整宽（cols 80），多条才 2×2（cols 44）
+      children: grid2x2(
+        items,
+        items.length === 1 ? mw - 16 : Math.floor((mw - 21) / 2),
+        Math.floor((mh - 21) / 2),
+        look,
+        now,
+        items.length === 1 ? 1 : 2,
+      ),
     };
   }
   if (want.includes("large")) {
@@ -138,10 +164,18 @@ export const widget = (families) => {
           children: [
             image(keySvg(keyGrid("TOKENBAR"), { dot: 2.2, color: "#ffffffcc" }), textWidth("TOKENBAR") * 2.2, 7 * 2.2),
             { type: "Spacer", props: {} },
-            { type: "Text", props: { text: `${items.length}`, fontSize: 11, fontWeight: 600, color: "#ffffff73" } },
+            { type: "Text", props: { text: relativeTime(now), fontSize: 11, fontWeight: 600, color: "#ffffff73" } },
           ],
         },
-        ...grid2x2(items, Math.floor((lw - 21) / 2), Math.floor((lh - 60) / 2), look, now),
+        // 上游：large ≤2 条时 1 列整宽，>2 条才 2 列
+        ...grid2x2(
+          items,
+          items.length > 2 ? Math.floor((lw - 21) / 2) : lw - 16,
+          Math.floor((lh - 60) / 2),
+          look,
+          now,
+          items.length > 2 ? 2 : 1,
+        ),
       ],
     };
   }

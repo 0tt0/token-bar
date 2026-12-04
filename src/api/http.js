@@ -79,7 +79,8 @@ export const asSeconds = (value) => {
   return Number.isFinite(parsed) ? Math.round(parsed / 1000) : undefined;
 };
 
-export const clampPct = (value) => Math.round(Math.max(0, Math.min(100, value)) * 100) / 100;
+/** 用量百分比：只保留下界。TokenBar 的 usedPercent 允许 >100（超用），显示 min(round,999)%。 */
+export const clampPct = (value) => Math.round(Math.max(0, value) * 100) / 100;
 
 /** 凭据缺失的判定：文件不存在 / 未登录 / 未配置。 */
 export const isMissing = (message) =>

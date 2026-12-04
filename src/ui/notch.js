@@ -8,18 +8,26 @@ import { t } from "../i18n.js";
 import { topPercent } from "./tray.js";
 import { visible, getState, lang, providerColor, theme, cycleWindow, setView, pickWindows } from "../store.js";
 
-/** 徽章：缩写色块（黑字）+ 百分比。compact 两翼每侧只放一个。 */
-const tag = (provider, pct) =>
-  Row(
+/**
+ * 徽章：缩写色块（黑字）+ 百分比。compact 两翼每侧只放一个。
+ * 颜色走 fillColor（上游 theme.fill），所以 ≥85% 会变红、levelColors 也生效；
+ * 无窗口时百分比显示 "--"（上游 IslandTag L374），不是 0%。
+ */
+const tag = (provider, pct, look, marker) => {
+  const color = pct === null ? providerColor(provider) : fillColor(providerColor(provider), pct, look);
+  return Row(
     { tw: "items-center gap-[4px]" },
     Box(
       { radius: 3, paddingX: 3, paddingY: 1, background: providerColor(provider) },
       Text({ text: abbr(provider.name), fontSize: 10, fontWeight: 800, tw: "text-black font-mono" }),
     ),
-    Text({ text: percentText(pct), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: providerColor(provider) }),
+    Text({ text: pct === null ? "--" : percentText(pct), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: color }),
+    // long 模式下上游在 % 后加一个小号 "7D" 标记，标明这是长窗口
+    marker ? Text({ text: marker, fontSize: 9, fontWeight: 700, tw: "font-mono text-[#ffffff8c]" }) : null,
   );
+};
 
-const compact = (list, now, windowMode) => {
+const compact = (list, now, windowMode, look) => {
   const first = list[0];
   if (!first) {
     return {
@@ -27,38 +35,55 @@ const compact = (list, now, windowMode) => {
       trailing: null,
     };
   }
-  const pct = topPercent(first, now, windowMode) ?? 0;
+  // compactWindow：both → 短窗，long → 长窗（上游 LiveUsageAttributes.swift:54 / NotchIsland.swift:281）
+  const compactWindow = windowMode === "long" ? "long" : "short";
+  const marker = windowMode === "long" ? "7D" : null;
+  const pct = topPercent(first, now, compactWindow);
   const second = list[1];
   let trailing;
-  if (second) trailing = tag(second, topPercent(second, now, windowMode) ?? 0);
-  else if (windowMode === "both" && first.windows[1]) {
+  if (second) {
+    trailing = tag(second, topPercent(second, now, compactWindow), look, marker);
+  } else if (windowMode === "both" && first.windows?.[1]) {
+    const p2 = usedNow(first.windows[1], now);
     trailing = Row(
       { tw: "items-center gap-[3px]" },
-      Text({ text: first.windows[1].label.toUpperCase(), fontSize: 9, tw: "text-[#ffffff8c]" }),
-      Text({ text: percentText(usedNow(first.windows[1], now)), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: providerColor(first) }),
+      Text({ text: "7D", fontSize: 9, tw: "text-[#ffffff8c]" }),
+      Text({ text: percentText(p2), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: fillColor(providerColor(first), p2, look) }),
     );
   } else {
-    trailing = Text({ text: countdown(first.windows[0], now) || "—", fontSize: 12, fontWeight: 600, tw: "font-mono", textColor: "#ffffff" });
+    // 倒计时必须取 compactWindow 对应的那个窗口（long 模式是长窗），不能固定取 windows[0]
+    const wins = first.windows ?? [];
+    const win = compactWindow === "long" ? wins[1] ?? wins[0] : wins[0];
+    trailing = Text({ text: countdown(win, now), fontSize: 12, fontWeight: 600, tw: "font-mono", textColor: "#ffffff" });
   }
-  return { leading: tag(first, pct), trailing };
+  return { leading: tag(first, pct, look, marker), trailing };
 };
 
-const minimal = (list, now, windowMode) => {
+const minimal = (list, now, windowMode, look) => {
   const top = list.reduce((best, p) => {
     const pct = topPercent(p, now, windowMode);
     return pct !== null && (best === null || pct > best.pct) ? { p, pct } : best;
   }, null);
-  if (!top) return Led({ text: "TB", dot: 1.4, color: "#ffffffcc" });
-  return h("Icon", { svg: ringSvg(litCount(top.pct, 12, 1), { color: providerColor(top.p) }), fontSize: 16 });
+  if (!top) return Led({ text: "-", dot: 1.4, color: "#ffffffcc" });
+  // 上游：12 点环 + 环内缩写（CL / CX），颜色走 theme.fill，0% 时不亮任何点
+  const color = fillColor(providerColor(top.p), top.pct, look);
+  return Row(
+    { tw: "items-center gap-[2px]" },
+    h("Icon", { svg: ringSvg(litCount(top.pct, 12), { color }), fontSize: 16 }),
+    Text({ text: abbr(top.p.name), fontSize: 9, fontWeight: 800, tw: "font-mono", textColor: color }),
+  );
 };
 
-/** 一行点阵带 + 行外等宽倒计时。 */
-const line = (provider, win, now, dot, width, look) => {
+/**
+ * 一行点阵带 + 行外等宽倒计时。
+ * both 模式的第二行（7D）上游不画源名称（NotchIsland.swift:479 传 left: nil）。
+ */
+const line = (provider, win, now, dot, width, look, withName = true) => {
   const cols = Math.max(24, Math.floor(width / dot));
   const { grid, pct } = lineGrid({
     cols,
     rows: 9,
-    name: provider.name,
+    name: withName ? provider.name : "",
     win,
     now,
     showWindow: look.windowMode === "both",
@@ -95,7 +120,7 @@ const expanded = (list, now, look, language) => {
     }
     return Column(
       { tw: "gap-[3px]", fillWidth: true },
-      (wins.length ? wins : [null]).map((win) => line(provider, win, now, dot, width, look)),
+      (wins.length ? wins : [null]).map((win, i) => line(provider, win, now, dot, width, look, i === 0)),
     );
   });
 
@@ -126,8 +151,8 @@ export const notch = () => {
     : undefined;
 
   return {
-    compact: compact(list, now, state.windowMode),
-    minimal: minimal(list, now, state.windowMode),
+    compact: compact(list, now, state.windowMode, look),
+    minimal: minimal(list, now, state.windowMode, look),
     expanded: expanded(list, now, look, language),
     ...(activity ? { activity } : {}),
   };

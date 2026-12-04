@@ -78,6 +78,58 @@
 Metrix.Bar 不在前台，面板会立刻关闭（`GET /ui` 一直 `closed`）。渲染正确性改用 `/v0/check`
 的 `screenshot.target: "panel"` 验证——它不涉及窗口状态，能稳定出图。
 
+## 5c. 与上游的逻辑差异（逐项核对后的处置）
+
+按上游源码逐项核对了数据模型、告警、各 surface 取值与配色，处置如下。
+
+**已对齐上游**
+
+| 项 | 上游 | 处置 |
+| --- | --- | --- |
+| 百分比上限 | `usedPercent` 可 >100，点阵显示 `min(round,999)%` | `clampPct` 只保留下界，超用会显示 `143%` |
+| 窗口模式默认值 | `short` | 默认 `short`（原来是我方 `both`） |
+| 窗口标签 | `label(minutes)`：整除才升级单位 | `100m` / `36h` / `31d` 保留原单位，不再四舍五入成 `2H` / `2D` / `1M` |
+| Gemini 窗口 | 按 family 聚合（pro / flash / lite），每族取最紧，标签固定 `PRO` / `FL` / `LT` | 改为 family 聚合（原来每模型一个窗口、按用量降序） |
+| Claude 缺 `five_hour` | 补 0% 占位（注释：「para 5h e 7d nunca trocarem de lugar」） | 补占位，避免 short 模式错显示成 7D |
+| 刘海倒计时 | 只有 `resetsAt` 在未来才倒计时，其余 `--:--` | 无 `resetsAt` 与已重置都显示 `--:--`（点阵屏仍是 `OK`） |
+| 刘海 compact | trailing 倒计时取 `compactWindow`（long → 长窗）；无数据显示 `--`；long 模式带 `7D` 标记；颜色走 `theme.fill` | 全部对齐（原来固定取 `windows[0]`，long 模式下显示的是 5H 的倒计时） |
+| 刘海 minimal | 12 点环 + 环内缩写 | 加环内缩写，颜色走 `fillColor` |
+| 刘海 expanded | both 模式第二行不画源名称 | 第二行不画名称 |
+| 点亮点数 | `Int((clamp(p,0,100)/100*total).rounded())`，无下限 | 去掉「至少亮 1 点」（0 < pct < 5% 时原来多亮 1 点） |
+| 小组件标题 | 多源 + 非 both → `CLAUDE`；both → `CL 5H` | 标题规则照 `WidgetItems.make` 重写；both 取**全部**窗口 |
+| 小组件列数 | medium 单条 1 列、large ≤2 条 1 列 | 按条目数决定列数 |
+| 小组件 large header | 相对更新时间 | 改为相对时间（原来是条目数） |
+| 小组件细行 | 用 `item.title`，右侧只有 `%` | 用 `entry.title`，不重复窗口标签 |
+| 滚轮翻页 | clamp 不循环，阈值 40，锁 0.5s | 不循环（原来会跳回首页），阈值 40，锁 500ms |
+| 拖拽阈值 | `min(40, 15% 宽)` | 改为 `min(40, 15% 屏宽)` |
+| 设备屏名称 | `shortName` 取前 8 字符 | 截断 8 字符 |
+| 变音字符 | `diacriticInsensitive`（Ç→C、Ã→A） | NFD 折叠 |
+| 隐藏逻辑 | setter 清洗已消失的源；不重置 index | 切换前清洗陈旧 id；page 保留相对位置 |
+| 告警记录 | `alertsSent` 只增不删 | 不因源失败丢记录（原来会重复通知）；40 天淘汰 |
+| 告警周期 | desktop `SAME_CYCLE = 300` | 加 300s 容差（`reset_after_seconds` 每轮不同会导致每次刷新都重发） |
+| 重置通知 | `armed[key] = resetsAt`，到期即发（与当前 `resetsAt` 无关），6h 新鲜度 | 改为 armed 方案（原来要求本轮仍是旧周期，源一翻周期就永久漏报） |
+| 告警范围 | 全部窗口 | 全部窗口（原来只查前 2 个） |
+| 告警开关 | webhook 变体无论开关都记账 | 关掉也记账，重新打开不补发 |
+
+**我方扩展（保留）**
+
+- 窗口键在当前源 ≤1 个窗口时置灰并显示该窗口标签（上游恒为模式文案）
+- 菜单栏 ≥85% 的 8 帧呼吸动画（上游无动画）
+- 余额型 BAL 布局、Claude 的 opus / sonnet / oauth_apps 附加窗口、Grok 与中转站
+- 小组件面板的标题绘制守卫、双窗口带标签避让（上游无条件绘制，可能重叠）
+
+**受宿主限制、无法对齐**
+
+- 菜单栏 240px 宽度上限（上游不限），超出部分静默丢弃
+- 菜单栏被模板化成单色（上游彩色）
+- 刘海 / 菜单栏没有自驱刷新：宿主 `scheduled` 频率未知，面板关闭时刘海倒计时会冻结（上游用 `Text(timerInterval:)` 每秒自走）
+- 拖拽不跟手（松手才判定）；上游用 `predictedEndTranslation`，快速轻扫也能翻页
+
+**需要真机确认**
+
+- 宿主 Canvas `scroll.dx` 的符号约定：我方 `dx > 0 → 下一页`，上游 `dx > 0 → 上一页`。若宿主与 AppKit 同号，滚轮方向需要反过来。
+- 宿主 `scroll` 事件是否带 phase / momentum（影响惯性滚动会不会多翻一页）。
+
 ## 6. 数据与设置
 
 | 源码能力 | 落差 | 替代 |

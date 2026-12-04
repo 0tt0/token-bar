@@ -1,9 +1,10 @@
 // 菜单栏：LED 条 + 百分比（默认）或 12 点环。
 // 宿主把 tray.content / iconAnimation 的内联 SVG 模板化成单色，所以这里只表达形状，文字用系统字体。
 import { barSvg, ringSvg, litCount, abbr } from "../led/surfaces.js";
+import { openPanel } from "../host.js";
 import { usedNow } from "../led/time.js";
 import { t } from "../i18n.js";
-import { visible, getState, lang, cycleWindow, setView, refresh, setLook } from "../store.js";
+import { visible, getState, lang, setView, refresh } from "../store.js";
 
 const ICON_BYTES = 2048;
 const MAX_WIDTH = 240;
@@ -27,7 +28,7 @@ const percentLabel = (pct) => (pct === null ? "—" : `${Math.round(pct)}%`);
 const cell = (provider, pct) => {
   const color = provider.color ?? "#ffffff";
   return [
-    { type: "Icon", props: { svg: barSvg(litCount(pct ?? 0, 10, pct ? 1 : 0), { color }), fontSize: 14 } },
+    { type: "Icon", props: { svg: barSvg(litCount(pct ?? 0, 10), { color }), fontSize: 14 } },
     { type: "Text", props: { text: percentLabel(pct), fontSize: TEXT_SIZE, fontWeight: 600 } },
   ];
 };
@@ -38,7 +39,7 @@ const contentRow = (items, withRing) => {
   let width = 4;
   if (withRing) {
     const top = items.reduce((best, i) => (i.pct !== null && (best === null || i.pct > best.pct) ? i : best), null);
-    children.push({ type: "Icon", props: { svg: ringSvg(litCount(top?.pct ?? 0, 12, top?.pct ? 1 : 0), { color: top?.provider.color ?? "#ffffff" }), fontSize: 16 } });
+    children.push({ type: "Icon", props: { svg: ringSvg(litCount(top?.pct ?? 0, 12), { color: top?.provider.color ?? "#ffffff" }), fontSize: 16 } });
     width += 16 + 8;
   }
   for (const item of items) {
@@ -72,7 +73,7 @@ export const tray = () => {
   if (state.look.tray === "ring") {
     // 12 点环：静态首帧；≥85% 时播 8 帧呼吸动画（iconAnimation 优先于 content）
     const top = items.reduce((best, i) => (i.pct !== null && (best === null || i.pct > best.pct) ? i : best), null);
-    const lit = litCount(top?.pct ?? 0, 12, top?.pct ? 1 : 0);
+    const lit = litCount(top?.pct ?? 0, 12);
     const color = top?.provider.color ?? "#ffffff";
     const breathing = (top?.pct ?? 0) >= 85;
     const frames = breathing
@@ -88,20 +89,22 @@ export const tray = () => {
     if (content) out.content = content;
   }
 
+  // 与上游菜单栏操作行对齐（Aparelho / Ajustes / 刷新）。
+  // 上游的 Mini 浮窗、入门指南、更新、退出在宿主里没有等价能力：
+  // 用户明确不要独立窗口；$metrix.quit() 会退出整个 Metrix.Bar，破坏性太大。
+  // 窗口切换与菜单栏样式上游放在设备键与设置里，右键不放。
   out.menu = [
-    { id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() },
-    { id: "window", label: t("look.window", language), onClick: cycleWindow },
-    { separator: true, id: "sep" },
+    { id: "device", label: t("menu.device", language), onClick: () => void openPanel() },
     {
-      id: "tray-style",
-      label: t("look.tray", language),
-      items: [
-        { id: "bar", label: t("look.trayBar", language), checked: state.look.tray === "bar", onClick: () => setLook({ tray: "bar" }) },
-        { id: "ring", label: t("look.trayRing", language), checked: state.look.tray === "ring", onClick: () => setLook({ tray: "ring" }) },
-        { id: "both", label: t("look.trayBoth", language), checked: state.look.tray === "both", onClick: () => setLook({ tray: "both" }) },
-      ],
+      id: "settings",
+      label: t("device.settings", language),
+      onClick: () => {
+        setView("settings");
+        void openPanel();
+      },
     },
-    { id: "settings", label: t("device.settings", language), onClick: () => setView("settings") },
+    { separator: true, id: "sep" },
+    { id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() },
   ];
 
   return out;

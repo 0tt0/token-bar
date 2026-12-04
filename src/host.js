@@ -114,6 +114,18 @@ export const openURL = (url) => {
   if (host && typeof host.openURL === "function") host.openURL(url);
 };
 
+/** 打开面板（菜单栏右键「设备」用；点图标由宿主自己开）。 */
+export const openPanel = async () => {
+  const host = m();
+  if (!host || !host.panel || typeof host.panel.open !== "function") return false;
+  try {
+    await host.panel.open();
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const togglePanel = () => {
   const host = m();
   if (host && typeof host.togglePanel === "function") host.togglePanel();

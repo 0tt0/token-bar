@@ -39,8 +39,9 @@ export const fitTime = (w, now, cols, k = 2) => {
 
 /** 面板 / 行外的等宽倒计时：<1 天 "3:53:56"，≥1 天 "4D 12H"。 */
 export const countdown = (w, now) => {
-  if (!w || w.resetsAt == null) return "";
-  if (w.resetsAt <= now) return "OK";
+  // 与 TokenBar 的 NotchCountdown 一致：只有 resetsAt 在未来才倒计时，
+  // 无 resetsAt 或已重置都显示 "--:--"（点阵屏那边才是 "OK"）
+  if (!w || w.resetsAt == null || w.resetsAt <= now) return "--:--";
   const s = Math.max(0, Math.floor(w.resetsAt - now));
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);

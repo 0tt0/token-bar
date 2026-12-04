@@ -169,6 +169,16 @@ var openURL = (url) => {
   const host = m();
   if (host && typeof host.openURL === "function") host.openURL(url);
 };
+var openPanel = async () => {
+  const host = m();
+  if (!host || !host.panel || typeof host.panel.open !== "function") return false;
+  try {
+    await host.panel.open();
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 // src/api/http.js
 var errorText = (error) => {
@@ -235,18 +245,17 @@ var asSeconds = (value) => {
   const parsed = Date.parse(value);
   return Number.isFinite(parsed) ? Math.round(parsed / 1e3) : void 0;
 };
-var clampPct = (value) => Math.round(Math.max(0, Math.min(100, value)) * 100) / 100;
+var clampPct = (value) => Math.round(Math.max(0, value) * 100) / 100;
 
 // src/api/model.js
 var HOUR = 3600;
 var DAY = 86400;
 var spanLabel = (seconds) => {
   if (!seconds || seconds <= 0) return null;
-  const minutes = seconds / 60;
-  if (minutes < 60) return `${Math.round(minutes)}M`;
-  if (minutes < 1440) return `${Math.round(minutes / 60)}H`;
-  if (minutes <= 43200) return `${Math.round(minutes / 1440)}D`;
-  return `${Math.round(minutes / 43200)}M`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes % 1440 === 0) return `${minutes / 1440}D`;
+  if (minutes % 60 === 0) return `${minutes / 60}H`;
+  return `${minutes}M`;
 };
 var makeWindow = ({ id, usedPercent, resetsAt, span, name }) => ({
   id,
@@ -407,14 +416,17 @@ var fetchClaude = async ({ claudeCredentials }) => {
     data = await load(cred.access);
   }
   const windows = [];
-  const add = (key, span, name) => {
+  const add = (key, span, name, required = false) => {
     const box = data[key];
     const used = asNumber(box?.utilization);
-    if (!box || used === void 0) return;
+    if (!box || used === void 0) {
+      if (required) windows.push(makeWindow({ id: key, usedPercent: 0, resetsAt: null, span, name }));
+      return;
+    }
     windows.push(makeWindow({ id: key, usedPercent: clampPct(used), resetsAt: asSeconds(box.resets_at), span, name }));
   };
-  add("five_hour", 5 * HOUR);
-  add("seven_day", 7 * DAY);
+  add("five_hour", 5 * HOUR, void 0, true);
+  add("seven_day", 7 * DAY, void 0, true);
   add("seven_day_opus", 7 * DAY, "Opus");
   add("seven_day_sonnet", 7 * DAY, "Sonnet");
   add("seven_day_oauth_apps", 7 * DAY, "OAuth apps");
@@ -553,22 +565,32 @@ var fetchGemini = async () => {
     body: JSON.stringify(project ? { project } : {})
   });
   const buckets = Array.isArray(quota.buckets) ? quota.buckets : [];
-  const windows = [];
+  const FAMILIES = [["pro", "PRO"], ["flash", "FL"], ["lite", "LT"]];
+  const byFamily = new Map(FAMILIES.map(([key]) => [key, []]));
   for (const bucket of buckets) {
     const remaining = asNumber(bucket?.remainingFraction);
     const model = asText(bucket?.modelId);
     if (remaining === void 0 || !model) continue;
+    const family = /pro/i.test(model) ? "pro" : /flash/i.test(model) ? "flash" : /lite/i.test(model) ? "lite" : null;
+    if (!family) continue;
+    byFamily.get(family).push({ bucket, remaining });
+  }
+  const windows = [];
+  for (const [family, label] of FAMILIES) {
+    const list = byFamily.get(family);
+    if (!list.length) continue;
+    const tightest = list.reduce((a, b) => b.remaining < a.remaining ? b : a);
     windows.push(
       makeWindow({
-        id: model,
-        usedPercent: clampPct((1 - remaining) * 100),
-        resetsAt: asSeconds(bucket.resetTime),
-        name: model.replace(/^gemini-/i, "")
+        id: `gemini-${family}`,
+        usedPercent: clampPct((1 - tightest.remaining) * 100),
+        resetsAt: asSeconds(tightest.bucket.resetTime),
+        span: DAY,
+        name: label
       })
     );
   }
   if (!windows.length) throw new Error("Gemini \u672A\u8FD4\u56DE\u914D\u989D");
-  windows.sort((a, b) => b.usedPercent - a.usedPercent);
   return makeProvider({ id: "gemini", kind: "builtin", name: NAMES.gemini, url: USAGE_URLS.gemini, plan: tier || void 0, windows });
 };
 var fetchGrok = async () => {
@@ -1188,7 +1210,8 @@ var GLYPHS = {
 };
 var GLYPH_HEIGHT = 7;
 var fallback = GLYPHS[" "];
-var glyph = (c) => GLYPHS[String(c).toUpperCase()] ?? fallback;
+var fold = (c) => String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+var glyph = (c) => GLYPHS[fold(c).toUpperCase()] ?? fallback;
 var textWidth = (text, k = 1) => ([...String(text)].reduce((sum, c) => sum + glyph(c)[0].length, 0) + Math.max(0, [...String(text)].length - 1)) * k;
 
 // src/led/time.js
@@ -1213,8 +1236,7 @@ var fitTime = (w, now, cols, k = 2) => {
   return textWidth(long, k) + 4 > cols ? timeLeft(w, now, false) : long;
 };
 var countdown = (w, now) => {
-  if (!w || w.resetsAt == null) return "";
-  if (w.resetsAt <= now) return "OK";
+  if (!w || w.resetsAt == null || w.resetsAt <= now) return "--:--";
   const s = Math.max(0, Math.floor(w.resetsAt - now));
   const d = Math.floor(s / 86400);
   const h2 = Math.floor(s % 86400 / 3600);
@@ -1230,6 +1252,7 @@ var en = {
   "device.noData": "No data yet",
   "device.settings": "Settings",
   "device.refresh": "Refresh",
+  "menu.device": "Device",
   "device.back": "Back",
   "device.noSources": "No sources connected",
   "settings.title": "SETTINGS",
@@ -1310,6 +1333,7 @@ var zh = {
   "device.noData": "\u6682\u65E0\u6570\u636E",
   "device.settings": "\u8BBE\u7F6E",
   "device.refresh": "\u5237\u65B0",
+  "menu.device": "\u8BBE\u5907",
   "device.back": "\u8FD4\u56DE",
   "device.noSources": "\u5C1A\u672A\u8FDE\u63A5\u4EFB\u4F55\u6570\u636E\u6E90",
   "settings.title": "\u8BBE\u7F6E",
@@ -1401,38 +1425,48 @@ var t = (key, lang2 = "en", ...args) => {
 
 // src/alerts.js
 var KEY = "token-bar:alerts:v1";
+var SAME_CYCLE = 300;
+var RESET_FRESH = 6 * 3600;
+var KEEP = 40 * 86400;
 var runAlerts = (providers, settings, lang2, now, notifyFn = notify) => {
   const store2 = readJSON(KEY, {});
   const next = {};
-  const cycles = /* @__PURE__ */ new Map();
+  const sameCycle = (a, b) => typeof a === "number" && Math.abs(a - b) <= SAME_CYCLE;
   for (const p of providers) {
     if (p.status !== "ok") continue;
-    for (const w of p.windows.slice(0, 2)) {
+    for (const w of p.windows) {
       const key = `${p.id}|${w.id}`;
       const cycle = w.resetsAt ?? 0;
       const pct = usedNow(w, now);
       const prev = store2[key];
-      cycles.set(key, cycle);
       for (const threshold of [80, 95]) {
-        if (!settings[threshold === 80 ? "t80" : "t95"] || pct < threshold) continue;
+        if (pct < threshold) continue;
         const alertKey = `${key}#${threshold}`;
-        if (store2[alertKey] === cycle) continue;
+        if (sameCycle(store2[alertKey], cycle)) {
+          next[alertKey] = store2[alertKey];
+          continue;
+        }
         next[alertKey] = cycle;
+        if (!settings[threshold === 80 ? "t80" : "t95"]) continue;
         notifyFn(
           `${p.name} ${w.label}: ${Math.round(pct)}%`,
           t(threshold === 80 ? "alerts.body80" : "alerts.body95", lang2),
           `token-bar:${alertKey}`
         );
       }
-      if (settings.reset && w.resetsAt != null && w.resetsAt <= now && prev && prev.cycle === cycle && prev.lastPct >= 50) {
-        notifyFn(t("alerts.resetTitle", lang2, p.name, w.label), t("alerts.resetBody", lang2), `token-bar:${key}:reset`);
+      const armed = prev?.cycle;
+      if (armed && armed <= now && armed > now - RESET_FRESH && store2[`${key}#reset`] !== armed) {
+        next[`${key}#reset`] = armed;
+        if (settings.reset && (prev?.lastPct ?? 0) >= 50) {
+          notifyFn(t("alerts.resetTitle", lang2, p.name, w.label), t("alerts.resetBody", lang2), `token-bar:${key}:reset`);
+        }
       }
       next[key] = { cycle, lastPct: pct };
     }
   }
-  for (const [key, value] of Object.entries(store2)) {
-    if (typeof value === "object") continue;
-    if (cycles.get(key.split("#")[0]) === value && !(key in next)) next[key] = value;
+  for (const [key, value] of Object.entries(store2)) if (!(key in next)) next[key] = value;
+  for (const [key, value] of Object.entries(next)) {
+    if (typeof value === "number" && value > 0 && value < now - KEEP) delete next[key];
   }
   writeJSON(KEY, next);
 };
@@ -1448,12 +1482,18 @@ var DEFAULT_COLORS = {
 var EXTRA_COLORS = ["#ff9e33", "#59d973", "#ffd940", "#6699ff", "#ff73a6", "#a6e6f2"];
 var LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
 var SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
+var MASK = (1n << 64n) - 1n;
+var SIGN = 1n << 63n;
+var SPAN = 1n << 64n;
 var hash = (s) => {
-  let h2 = 5381;
-  for (const c of String(s)) h2 = h2 * 33 + c.codePointAt(0) | 0;
-  return Math.abs(h2);
+  let h2 = 5381n;
+  for (const c of String(s)) {
+    h2 = h2 * 33n + BigInt(c.codePointAt(0)) & MASK;
+    if (h2 >= SIGN) h2 -= SPAN;
+  }
+  return h2 < 0n ? -h2 : h2;
 };
-var baseColor = (id, colors = {}) => DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[hash(id) % EXTRA_COLORS.length];
+var baseColor = (id, colors = {}) => DEFAULT_COLORS[id] ?? colors[id] ?? EXTRA_COLORS[Number(hash(id) % BigInt(EXTRA_COLORS.length))];
 var fillColor = (base, pct, { levelColors = false, warnRed = true } = {}) => {
   if (levelColors) return pct < 60 ? LEVEL_COLORS.low : pct < 85 ? LEVEL_COLORS.mid : LEVEL_COLORS.high;
   if (warnRed && pct >= 85) return RED;
@@ -1501,7 +1541,7 @@ var state = {
   inflight: null,
   page: 0,
   hidden: new Set(readJSON(KEYS.hidden, [])),
-  windowMode: readText(KEYS.window, "both"),
+  windowMode: readText(KEYS.window, "short"),
   look: mergeLook(readJSON(KEYS.look, null)),
   view: "device",
   // device | settings
@@ -1569,12 +1609,6 @@ var setPage = (index) => {
   state.page = Math.min(Math.max(index, 0), list.length - 1);
   invalidate();
 };
-var stepPage = (delta) => {
-  const list = visible();
-  if (list.length < 2) return;
-  state.page = (state.page + delta + list.length) % list.length;
-  invalidate();
-};
 var dragPage = (delta) => {
   const list = visible();
   if (list.length < 2) return;
@@ -1583,11 +1617,13 @@ var dragPage = (delta) => {
 };
 var toggleHidden = (id) => {
   const all = ordered();
+  const known = new Set(all.map((p) => p.id));
+  for (const hid of [...state.hidden]) if (!known.has(hid)) state.hidden.delete(hid);
   if (state.hidden.has(id)) state.hidden.delete(id);
   else if (all.length - state.hidden.size > 1) state.hidden.add(id);
   else return;
   writeJSON(KEYS.hidden, [...state.hidden]);
-  state.page = 0;
+  state.page = Math.min(state.page, Math.max(0, visible().length - 1));
   invalidate();
 };
 var showAllSources = () => {
@@ -2042,7 +2078,7 @@ var ringSvg = (lit, { color = "currentColor", off = 0.3, total = 12 } = {}) => {
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 18" width="16" height="18">${body}</svg>`;
 };
-var litCount = (pct, total, min = 0) => Math.min(total, Math.max(min, Math.round(Math.min(Math.max(pct, 0), 100) / 100 * total)));
+var litCount = (pct, total) => Math.min(total, Math.max(0, Math.round(Math.min(Math.max(pct ?? 0, 0), 100) / 100 * total)));
 
 // src/ui/device.js
 var PANEL_WIDTH = 536;
@@ -2051,7 +2087,7 @@ var BODY = 12;
 var SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
 var MIN_SCREEN = 190;
 var MAX_SCREEN = 1400;
-var gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1 };
+var gesture = { startX: null, wheel: 0, wheelLock: 0, lastSecond: -1, pageWidth: 492 };
 var onFrame = (frame) => {
   const now = Math.round(frame.time / 1e3);
   for (const e of frame.input.events) {
@@ -2060,16 +2096,17 @@ var onFrame = (frame) => {
     } else if ((e.type === "pointerup" || e.type === "pointercancel") && gesture.startX !== null) {
       const dx = e.x - gesture.startX;
       gesture.startX = null;
-      if (dx < -40) dragPage(1);
-      else if (dx > 40) dragPage(-1);
+      const limit = Math.min(40, gesture.pageWidth * 0.15);
+      if (dx < -limit) dragPage(1);
+      else if (dx > limit) dragPage(-1);
     } else if (e.type === "scroll") {
       if (Math.abs(e.dx) < Math.abs(e.dy)) continue;
       if (frame.time < gesture.wheelLock) continue;
       gesture.wheel += e.dx;
-      if (Math.abs(gesture.wheel) > 60) {
-        stepPage(gesture.wheel > 0 ? 1 : -1);
+      if (Math.abs(gesture.wheel) > 40) {
+        dragPage(gesture.wheel > 0 ? 1 : -1);
         gesture.wheel = 0;
-        gesture.wheelLock = frame.time + 450;
+        gesture.wheelLock = frame.time + 500;
       }
     }
   }
@@ -2134,10 +2171,11 @@ var device = (viewport) => {
   const now = Math.round(Date.now() / 1e3);
   const available = viewport?.width ? viewport.width - 2 * OUTER - 2 * BODY : SCREEN_WIDTH;
   const screenWidth = Math.max(MIN_SCREEN, Math.min(MAX_SCREEN, Math.round(available)));
+  gesture.pageWidth = screenWidth;
   const page = drawPage({
     width: screenWidth,
     windows: pickWindows(active),
-    name: active?.name ?? "",
+    name: (active?.name ?? "").slice(0, 8),
     color: active ? providerColor(active) : "#ffffff",
     balance: active?.balance ?? null,
     now,
@@ -2520,7 +2558,7 @@ var percentLabel = (pct) => pct === null ? "\u2014" : `${Math.round(pct)}%`;
 var cell = (provider, pct) => {
   const color = provider.color ?? "#ffffff";
   return [
-    { type: "Icon", props: { svg: barSvg(litCount(pct ?? 0, 10, pct ? 1 : 0), { color }), fontSize: 14 } },
+    { type: "Icon", props: { svg: barSvg(litCount(pct ?? 0, 10), { color }), fontSize: 14 } },
     { type: "Text", props: { text: percentLabel(pct), fontSize: TEXT_SIZE, fontWeight: 600 } }
   ];
 };
@@ -2529,7 +2567,7 @@ var contentRow = (items, withRing) => {
   let width = 4;
   if (withRing) {
     const top = items.reduce((best, i) => i.pct !== null && (best === null || i.pct > best.pct) ? i : best, null);
-    children.push({ type: "Icon", props: { svg: ringSvg(litCount(top?.pct ?? 0, 12, top?.pct ? 1 : 0), { color: top?.provider.color ?? "#ffffff" }), fontSize: 16 } });
+    children.push({ type: "Icon", props: { svg: ringSvg(litCount(top?.pct ?? 0, 12), { color: top?.provider.color ?? "#ffffff" }), fontSize: 16 } });
     width += 16 + 8;
   }
   for (const item of items) {
@@ -2555,7 +2593,7 @@ var tray = () => {
   const out = { title };
   if (state2.look.tray === "ring") {
     const top = items.reduce((best, i) => i.pct !== null && (best === null || i.pct > best.pct) ? i : best, null);
-    const lit = litCount(top?.pct ?? 0, 12, top?.pct ? 1 : 0);
+    const lit = litCount(top?.pct ?? 0, 12);
     const color = top?.provider.color ?? "#ffffff";
     const breathing = (top?.pct ?? 0) >= 85;
     const frames = breathing ? [0.55, 0.7, 0.85, 1, 1, 0.85, 0.7, 0.55].map((a) => ringSvg(lit, { color, off: 0.3 * a })) : [ringSvg(lit, { color })];
@@ -2569,33 +2607,36 @@ var tray = () => {
     if (content) out.content = content;
   }
   out.menu = [
-    { id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() },
-    { id: "window", label: t("look.window", language), onClick: cycleWindow },
-    { separator: true, id: "sep" },
+    { id: "device", label: t("menu.device", language), onClick: () => void openPanel() },
     {
-      id: "tray-style",
-      label: t("look.tray", language),
-      items: [
-        { id: "bar", label: t("look.trayBar", language), checked: state2.look.tray === "bar", onClick: () => setLook({ tray: "bar" }) },
-        { id: "ring", label: t("look.trayRing", language), checked: state2.look.tray === "ring", onClick: () => setLook({ tray: "ring" }) },
-        { id: "both", label: t("look.trayBoth", language), checked: state2.look.tray === "both", onClick: () => setLook({ tray: "both" }) }
-      ]
+      id: "settings",
+      label: t("device.settings", language),
+      onClick: () => {
+        setView("settings");
+        void openPanel();
+      }
     },
-    { id: "settings", label: t("device.settings", language), onClick: () => setView("settings") }
+    { separator: true, id: "sep" },
+    { id: "refresh", label: t("device.refresh", language), onClick: () => void refresh() }
   ];
   return out;
 };
 
 // src/ui/notch.js
-var tag = (provider, pct) => Row(
-  { tw: "items-center gap-[4px]" },
-  Box(
-    { radius: 3, paddingX: 3, paddingY: 1, background: providerColor(provider) },
-    Text({ text: abbr(provider.name), fontSize: 10, fontWeight: 800, tw: "text-black font-mono" })
-  ),
-  Text({ text: percentText(pct), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: providerColor(provider) })
-);
-var compact = (list, now, windowMode) => {
+var tag = (provider, pct, look, marker) => {
+  const color = pct === null ? providerColor(provider) : fillColor(providerColor(provider), pct, look);
+  return Row(
+    { tw: "items-center gap-[4px]" },
+    Box(
+      { radius: 3, paddingX: 3, paddingY: 1, background: providerColor(provider) },
+      Text({ text: abbr(provider.name), fontSize: 10, fontWeight: 800, tw: "text-black font-mono" })
+    ),
+    Text({ text: pct === null ? "--" : percentText(pct), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: color }),
+    // long 模式下上游在 % 后加一个小号 "7D" 标记，标明这是长窗口
+    marker ? Text({ text: marker, fontSize: 9, fontWeight: 700, tw: "font-mono text-[#ffffff8c]" }) : null
+  );
+};
+var compact = (list, now, windowMode, look) => {
   const first = list[0];
   if (!first) {
     return {
@@ -2603,35 +2644,46 @@ var compact = (list, now, windowMode) => {
       trailing: null
     };
   }
-  const pct = topPercent(first, now, windowMode) ?? 0;
+  const compactWindow = windowMode === "long" ? "long" : "short";
+  const marker = windowMode === "long" ? "7D" : null;
+  const pct = topPercent(first, now, compactWindow);
   const second = list[1];
   let trailing;
-  if (second) trailing = tag(second, topPercent(second, now, windowMode) ?? 0);
-  else if (windowMode === "both" && first.windows[1]) {
+  if (second) {
+    trailing = tag(second, topPercent(second, now, compactWindow), look, marker);
+  } else if (windowMode === "both" && first.windows?.[1]) {
+    const p2 = usedNow(first.windows[1], now);
     trailing = Row(
       { tw: "items-center gap-[3px]" },
-      Text({ text: first.windows[1].label.toUpperCase(), fontSize: 9, tw: "text-[#ffffff8c]" }),
-      Text({ text: percentText(usedNow(first.windows[1], now)), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: providerColor(first) })
+      Text({ text: "7D", fontSize: 9, tw: "text-[#ffffff8c]" }),
+      Text({ text: percentText(p2), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: fillColor(providerColor(first), p2, look) })
     );
   } else {
-    trailing = Text({ text: countdown(first.windows[0], now) || "\u2014", fontSize: 12, fontWeight: 600, tw: "font-mono", textColor: "#ffffff" });
+    const wins = first.windows ?? [];
+    const win = compactWindow === "long" ? wins[1] ?? wins[0] : wins[0];
+    trailing = Text({ text: countdown(win, now), fontSize: 12, fontWeight: 600, tw: "font-mono", textColor: "#ffffff" });
   }
-  return { leading: tag(first, pct), trailing };
+  return { leading: tag(first, pct, look, marker), trailing };
 };
-var minimal = (list, now, windowMode) => {
+var minimal = (list, now, windowMode, look) => {
   const top = list.reduce((best, p) => {
     const pct = topPercent(p, now, windowMode);
     return pct !== null && (best === null || pct > best.pct) ? { p, pct } : best;
   }, null);
-  if (!top) return Led({ text: "TB", dot: 1.4, color: "#ffffffcc" });
-  return h("Icon", { svg: ringSvg(litCount(top.pct, 12, 1), { color: providerColor(top.p) }), fontSize: 16 });
+  if (!top) return Led({ text: "-", dot: 1.4, color: "#ffffffcc" });
+  const color = fillColor(providerColor(top.p), top.pct, look);
+  return Row(
+    { tw: "items-center gap-[2px]" },
+    h("Icon", { svg: ringSvg(litCount(top.pct, 12), { color }), fontSize: 16 }),
+    Text({ text: abbr(top.p.name), fontSize: 9, fontWeight: 800, tw: "font-mono", textColor: color })
+  );
 };
-var line = (provider, win, now, dot, width, look) => {
+var line = (provider, win, now, dot, width, look, withName = true) => {
   const cols = Math.max(24, Math.floor(width / dot));
   const { grid, pct } = lineGrid({
     cols,
     rows: 9,
-    name: provider.name,
+    name: withName ? provider.name : "",
     win,
     now,
     showWindow: look.windowMode === "both"
@@ -2666,7 +2718,7 @@ var expanded = (list, now, look, language) => {
     }
     return Column(
       { tw: "gap-[3px]", fillWidth: true },
-      (wins.length ? wins : [null]).map((win) => line(provider, win, now, dot, width, look))
+      (wins.length ? wins : [null]).map((win, i) => line(provider, win, now, dot, width, look, i === 0))
     );
   });
   return Column(
@@ -2690,8 +2742,8 @@ var notch = () => {
   const urgent = list.find((p) => (topPercent(p, now, state2.windowMode) ?? 0) >= 85);
   const activity = urgent ? { id: `urgent-${urgent.id}-${Math.floor(now / 300)}`, expiresAt: (now + 60) * 1e3 } : void 0;
   return {
-    compact: compact(list, now, state2.windowMode),
-    minimal: minimal(list, now, state2.windowMode),
+    compact: compact(list, now, state2.windowMode, look),
+    minimal: minimal(list, now, state2.windowMode, look),
     expanded: expanded(list, now, look, language),
     ...activity ? { activity } : {}
   };
@@ -2731,34 +2783,40 @@ var slim = (entry, width, height, look, now) => {
 };
 var entries = (list, windowMode) => {
   const out = [];
+  const multi = list.length > 1;
   for (const provider of list) {
-    const wins = pickWindows(provider).filter(Boolean);
+    const all = provider.balance ? [] : provider.windows ?? [];
+    const wins = windowMode === "both" ? all : [windowMode === "long" ? all[1] ?? all[0] : all[0]].filter(Boolean);
     if (!wins.length) {
-      out.push({ provider, win: null, title: shortName(provider.name) });
+      out.push({ provider, win: null, title: multi ? shortName(provider.name) : shortName(provider.name) });
       continue;
     }
     for (const win of wins) {
-      const withName = list.length > 1 || windowMode === "both";
-      out.push({
-        provider,
-        win,
-        title: withName ? `${abbr(provider.name)} ${win.label.toUpperCase()}` : win.label.toUpperCase()
-      });
+      const label = win.label.toUpperCase();
+      const title = multi && windowMode !== "both" ? shortName(provider.name) : `${abbr(provider.name)} ${label}`;
+      out.push({ provider, win, title });
     }
   }
   return out;
 };
-var grid2x2 = (items, cellWidth, cellHeight, look, now) => {
+var grid2x2 = (items, cellWidth, cellHeight, look, now, columns = 2) => {
   const cells = items.slice(0, 4).map((entry) => panel(entry, cellWidth, cellHeight, look, now));
   const rows = [];
-  for (let i = 0; i < cells.length; i += 2) {
+  for (let i = 0; i < cells.length; i += columns) {
     rows.push({
       type: "Row",
       props: { gap: 5, alignItems: "center" },
-      children: cells.slice(i, i + 2)
+      children: cells.slice(i, i + columns)
     });
   }
   return rows;
+};
+var relativeTime = (now) => {
+  const diff = Math.max(0, Math.round(Date.now() / 1e3) - now);
+  if (diff < 60) return "now";
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
 };
 var empty = (width, height) => ({
   type: "Column",
@@ -2797,7 +2855,15 @@ var widget = (families) => {
     out.medium = {
       type: "Column",
       props: { padding: 8, gap: 5, alignItems: "center", width: mw, height: mh },
-      children: grid2x2(items, Math.floor((mw - 21) / 2), Math.floor((mh - 21) / 2), look, now)
+      // 上游：medium 单条时 1 列整宽（cols 80），多条才 2×2（cols 44）
+      children: grid2x2(
+        items,
+        items.length === 1 ? mw - 16 : Math.floor((mw - 21) / 2),
+        Math.floor((mh - 21) / 2),
+        look,
+        now,
+        items.length === 1 ? 1 : 2
+      )
     };
   }
   if (want.includes("large")) {
@@ -2811,10 +2877,18 @@ var widget = (families) => {
           children: [
             image(keySvg(keyGrid("TOKENBAR"), { dot: 2.2, color: "#ffffffcc" }), textWidth("TOKENBAR") * 2.2, 7 * 2.2),
             { type: "Spacer", props: {} },
-            { type: "Text", props: { text: `${items.length}`, fontSize: 11, fontWeight: 600, color: "#ffffff73" } }
+            { type: "Text", props: { text: relativeTime(now), fontSize: 11, fontWeight: 600, color: "#ffffff73" } }
           ]
         },
-        ...grid2x2(items, Math.floor((lw - 21) / 2), Math.floor((lh - 60) / 2), look, now)
+        // 上游：large ≤2 条时 1 列整宽，>2 条才 2 列
+        ...grid2x2(
+          items,
+          items.length > 2 ? Math.floor((lw - 21) / 2) : lw - 16,
+          Math.floor((lh - 60) / 2),
+          look,
+          now,
+          items.length > 2 ? 2 : 1
+        )
       ]
     };
   }
