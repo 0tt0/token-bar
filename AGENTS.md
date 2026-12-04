@@ -127,6 +127,8 @@ pnpm check                      # XML 良构、CDATA 语法、apis 与 permissio
 pnpm test                       # node --test：LED 27 + 数据层 35 + 内置源冒烟 3
 ```
 
+- `pnpm-workspace.yaml` 的 `allowBuilds: esbuild` 是 pnpm 12 的构建脚本授权；`package.json` 里的 `pnpm.onlyBuiltDependencies` 在 pnpm 12 已被忽略（实测打 WARN），不要再往 package.json 里加。
+
 宿主的本地 API（`Settings → Agent → Copy Prompt` 里有地址与 token）：
 
 ```sh

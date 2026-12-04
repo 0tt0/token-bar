@@ -15,10 +15,5 @@
     "es-toolkit": "^1.53.2",
     "esbuild": "^0.25.10"
   },
-  "packageManager": "pnpm@12.11.2",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
-  }
+  "packageManager": "pnpm@12.11.2"
 }
