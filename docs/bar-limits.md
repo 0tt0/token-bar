@@ -105,6 +105,9 @@ Metrix.Bar 不在前台，面板会立刻关闭（`GET /ui` 一直 `closed`）�
 - **`props.key` 必须是 string**：`undefined` 会报「expected a string」，用 `...(key ? { key } : {})` 展开。
 - **Canvas `onFrame` 的 `input.events`** 提供 pointerdown/move/up 与 scroll，可实现拖拽/滚轮翻页；
   `/v0/check` 无法模拟指针输入，这部分只能真机验证。
+- **隐藏的源必须留在按键区**：源键要渲染 `ordered()`（全部源）而不是 `visible()`，
+  否则隐藏后按键消失、而 `toggleHidden` 又禁止隐藏最后一个可见源，用户就再也放不出来了。
+  隐藏的键熄灭显示；设置 → 数据源另有「SHOW ALL」兜底。
 - **flyout 失焦即关**：命令行打开的 flyout 会被立刻关掉，别把它当成「面板打不开」的证据；
   用 `/v0/check` 的 panel 截图验证渲染。
 - **不要把面板高度喂给点阵加行**：`env.viewport.height` → 加行 → `preferredHeight` 变大 →

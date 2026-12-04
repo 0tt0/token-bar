@@ -10,6 +10,7 @@ import { requestNetwork, revokeNetwork, openURL, invalidate } from "../host.js";
 import {
   getState, lang, setLook, setLookColor, resetLook, setSettingsTab, setView,
   startRelayDraft, clearRelayDraft, setRelayMessage, refresh, providerColor,
+  showAllSources, hiddenIds,
 } from "../store.js";
 import { PANEL_WIDTH } from "./device.js";
 
@@ -237,10 +238,19 @@ const sourcesPage = (language) => {
   const now = Math.round(Date.now() / 1000);
   const relays = loadRelayConfigs();
   const builtins = BUILTIN_IDS.map((id) => providers.find((p) => p.id === id)).filter(Boolean);
+  const hidden = hiddenIds();
   return Column(
     { tw: "gap-[2px]", fillWidth: true },
     SectionTitle("builtins"),
     builtins.map((p) => sourceRow(p, language, now)),
+    // 隐藏的源在面板按键区是熄灭的；这里给一个显式入口把它们全部放出来
+    hidden.length
+      ? Row(
+          { tw: "items-center justify-between pt-[4px]", fillWidth: true },
+          Text({ text: t("sources.hidden", language, hidden.length), fontSize: 11, tw: "text-[#ffffff80]" }),
+          Key({ text: "SHOW ALL", onClick: showAllSources, key: "key-show-all" }),
+        )
+      : null,
     SectionTitle("relays"),
     relays.length ? relays.map((relay) => relayRow(relay, language, startRelayDraft)) : Text({ text: t("relay.empty", language), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
     Row({ tw: "justify-end pt-[6px]" }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" })),

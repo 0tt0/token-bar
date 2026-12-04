@@ -152,6 +152,18 @@ export const toggleHidden = (id) => {
   invalidate();
 };
 
+/** 取消全部隐藏（设置页的「显示全部」）。 */
+export const showAllSources = () => {
+  if (!state.hidden.size) return;
+  state.hidden = new Set();
+  writeJSON(KEYS.hidden, []);
+  state.page = 0;
+  invalidate();
+};
+
+/** 当前被隐藏的源 id 列表。 */
+export const hiddenIds = () => ordered().filter((p) => state.hidden.has(p.id)).map((p) => p.id);
+
 /** 窗口键：5H → 7D → 5H 7D → 5H。 */
 export const cycleWindow = () => {
   state.windowMode = { short: "long", long: "both", both: "short" }[state.windowMode] ?? "both";

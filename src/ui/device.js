@@ -4,7 +4,7 @@ import { drawPage } from "../led/page.js";
 import { abbr, shortName } from "../led/surfaces.js";
 import { t } from "../i18n.js";
 import {
-  visible, current, pickWindows, providerColor, theme, lang, getState,
+  visible, ordered, current, pickWindows, providerColor, theme, lang, getState,
   setPage, toggleHidden, cycleWindow, dragPage, stepPage, setView,
 } from "../store.js";
 import { invalidate } from "../host.js";
@@ -59,23 +59,33 @@ const screen = (page) =>
     onFrame,
   });
 
-const keysRow = (list, active, language) => {
-  const names = list.length > 2;
+/**
+ * 按键区。源键显示**全部**源（隐藏的熄灭），否则隐藏后就没有入口恢复了；
+ * 当前页由分页点指示。源超过 5 个时源键区横向滚动，右侧键固定。
+ */
+const keysRow = (all, shown, active) => {
+  const names = all.length > 2;
+  const sourceKeys = all.map((p) =>
+    Key({
+      text: names ? abbr(p.name) : shortName(p.name),
+      color: providerColor(p),
+      on: shown.some((q) => q.id === p.id),
+      onClick: () => toggleHidden(p.id),
+      key: `key-${p.id}`,
+    }),
+  );
+  const left =
+    all.length > 5
+      ? h("ScrollHorizontal", { grow: 1, minWidth: 0, fillWidth: true }, Row({ tw: "gap-[8px] items-center" }, sourceKeys))
+      : Row({ tw: "gap-[8px] items-center" }, sourceKeys);
   return Row(
     { tw: "gap-[8px] items-center", fillWidth: true },
-    list.map((p) =>
-      Key({
-        text: names ? abbr(p.name) : shortName(p.name),
-        color: providerColor(p),
-        on: p.id === active?.id,
-        onClick: () => toggleHidden(p.id)
-      }),
-    ),
+    left,
     Spacer({ grow: 1 }),
-    list.length > 1
+    shown.length > 1
       ? Row(
           { tw: "gap-[6px] items-center" },
-          list.map((p, i) =>
+          shown.map((p, i) =>
             Dot({
               color: p.id === active?.id ? providerColor(p) : "#ffffff26",
               size: 10,
@@ -98,6 +108,7 @@ const keysRow = (list, active, language) => {
  */
 export const device = (viewport) => {
   const language = lang();
+  const all = ordered();
   const list = visible();
   const active = current();
   const now = Math.round(Date.now() / 1000);
@@ -118,7 +129,7 @@ export const device = (viewport) => {
   const body = Column(
     { padding: BODY, gap: 8, fillWidth: true },
     Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
-    keysRow(list, active, language),
+    keysRow(all, list, active),
   );
 
   const frame = Box(

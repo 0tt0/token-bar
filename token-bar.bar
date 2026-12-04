@@ -1291,6 +1291,7 @@ var en = {
   "relay.userIdPlaceholder": "new-api only",
   "relay.keyPlaceholder": "sk-...",
   "relay.empty": "No relays yet",
+  "sources.hidden": "{0} source(s) hidden",
   "relay.saved": "Saved",
   "relay.deleted": "Deleted",
   "relay.needUrl": "Address is required",
@@ -1370,6 +1371,7 @@ var zh = {
   "relay.userIdPlaceholder": "\u4EC5 new-api",
   "relay.keyPlaceholder": "sk-...",
   "relay.empty": "\u8FD8\u6CA1\u6709\u4E2D\u8F6C\u7AD9",
+  "sources.hidden": "\u5DF2\u9690\u85CF {0} \u4E2A\u6570\u636E\u6E90",
   "relay.saved": "\u5DF2\u4FDD\u5B58",
   "relay.deleted": "\u5DF2\u5220\u9664",
   "relay.needUrl": "\u5FC5\u987B\u586B\u5199\u5730\u5740",
@@ -1588,6 +1590,14 @@ var toggleHidden = (id) => {
   state.page = 0;
   invalidate();
 };
+var showAllSources = () => {
+  if (!state.hidden.size) return;
+  state.hidden = /* @__PURE__ */ new Set();
+  writeJSON(KEYS.hidden, []);
+  state.page = 0;
+  invalidate();
+};
+var hiddenIds = () => ordered().filter((p) => state.hidden.has(p.id)).map((p) => p.id);
 var cycleWindow = () => {
   state.windowMode = { short: "long", long: "both", both: "short" }[state.windowMode] ?? "both";
   writeText(KEYS.window, state.windowMode);
@@ -2075,22 +2085,25 @@ var screen = (page) => h("Canvas", {
   fps: 30,
   onFrame
 });
-var keysRow = (list, active, language) => {
-  const names = list.length > 2;
+var keysRow = (all, shown, active) => {
+  const names = all.length > 2;
+  const sourceKeys = all.map(
+    (p) => Key({
+      text: names ? abbr(p.name) : shortName(p.name),
+      color: providerColor(p),
+      on: shown.some((q) => q.id === p.id),
+      onClick: () => toggleHidden(p.id),
+      key: `key-${p.id}`
+    })
+  );
+  const left = all.length > 5 ? h("ScrollHorizontal", { grow: 1, minWidth: 0, fillWidth: true }, Row({ tw: "gap-[8px] items-center" }, sourceKeys)) : Row({ tw: "gap-[8px] items-center" }, sourceKeys);
   return Row(
     { tw: "gap-[8px] items-center", fillWidth: true },
-    list.map(
-      (p) => Key({
-        text: names ? abbr(p.name) : shortName(p.name),
-        color: providerColor(p),
-        on: p.id === active?.id,
-        onClick: () => toggleHidden(p.id)
-      })
-    ),
+    left,
     Spacer({ grow: 1 }),
-    list.length > 1 ? Row(
+    shown.length > 1 ? Row(
       { tw: "gap-[6px] items-center" },
-      list.map(
+      shown.map(
         (p, i) => Dot({
           color: p.id === active?.id ? providerColor(p) : "#ffffff26",
           size: 10,
@@ -2106,6 +2119,7 @@ var keysRow = (list, active, language) => {
 };
 var device = (viewport) => {
   const language = lang();
+  const all = ordered();
   const list = visible();
   const active = current();
   const now = Math.round(Date.now() / 1e3);
@@ -2123,7 +2137,7 @@ var device = (viewport) => {
   const body = Column(
     { padding: BODY, gap: 8, fillWidth: true },
     Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
-    keysRow(list, active, language)
+    keysRow(all, list, active)
   );
   const frame = Box(
     {
@@ -2337,10 +2351,17 @@ var sourcesPage = (language) => {
   const now = Math.round(Date.now() / 1e3);
   const relays = loadRelayConfigs();
   const builtins = BUILTIN_IDS.map((id) => providers.find((p) => p.id === id)).filter(Boolean);
+  const hidden = hiddenIds();
   return Column(
     { tw: "gap-[2px]", fillWidth: true },
     SectionTitle("builtins"),
     builtins.map((p) => sourceRow(p, language, now)),
+    // 隐藏的源在面板按键区是熄灭的；这里给一个显式入口把它们全部放出来
+    hidden.length ? Row(
+      { tw: "items-center justify-between pt-[4px]", fillWidth: true },
+      Text({ text: t("sources.hidden", language, hidden.length), fontSize: 11, tw: "text-[#ffffff80]" }),
+      Key({ text: "SHOW ALL", onClick: showAllSources, key: "key-show-all" })
+    ) : null,
     SectionTitle("relays"),
     relays.length ? relays.map((relay) => relayRow(relay, language, startRelayDraft)) : Text({ text: t("relay.empty", language), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
     Row({ tw: "justify-end pt-[6px]" }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" }))
