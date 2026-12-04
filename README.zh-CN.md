@@ -6,7 +6,7 @@
 
 | 看板 | 设置 | 刘海 | 大号小组件 | 菜单栏 |
 | :---: | :---: | :---: | :---: | :---: |
-| ![看板](docs/panel.png) | ![设置](docs/settings.png) | ![刘海](docs/notch.png) | ![大号小组件](docs/widget-large.png) | ![菜单栏](docs/tray.png) |
+| ![看板](docs/panel.webp) | ![设置](docs/settings.webp) | ![刘海](docs/notch.webp) | ![大号小组件](docs/widget-large.webp) | ![菜单栏](docs/tray.webp) |
 
 ## 安装与配置
 

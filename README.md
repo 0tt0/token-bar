@@ -6,7 +6,7 @@ A [Metrix.Bar](https://metrix.bar/) dashboard that replicates the [TokenBar](htt
 
 | Panel | Settings | Notch | Large widget | Menu bar |
 | :---: | :---: | :---: | :---: | :---: |
-| ![Panel](docs/panel.png) | ![Settings](docs/settings.png) | ![Notch](docs/notch.png) | ![Large widget](docs/widget-large.png) | ![Menu bar](docs/tray.png) |
+| ![Panel](docs/panel.webp) | ![Settings](docs/settings.webp) | ![Notch](docs/notch.webp) | ![Large widget](docs/widget-large.webp) | ![Menu bar](docs/tray.webp) |
 
 ## Install and set up
 
