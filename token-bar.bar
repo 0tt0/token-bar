@@ -2571,8 +2571,8 @@ var expanded = (list, now, look) => {
       { tw: "items-center gap-[8px]", fillWidth: true },
       Led({ text: "TOKENBAR", dot: 1.25, color: "#ffffff" }),
       Spacer({ grow: 1 }),
-      Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[look.windowMode] ?? "5H 7D", onClick: cycleWindow }),
-      Key({ text: "SET", onClick: () => setView("settings") })
+      // 设置入口不放在刘海：宿主在展开态的标题栏已提供「打开完整面板」，SET 是重复入口
+      Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[look.windowMode] ?? "5H 7D", onClick: cycleWindow })
     ),
     Column({ tw: "gap-[8px]", fillWidth: true }, blocks)
   );

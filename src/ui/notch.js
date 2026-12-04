@@ -6,7 +6,7 @@ import { fillColor, ALPHA } from "../led/theme.js";
 import { usedNow, percentText, countdown } from "../led/time.js";
 
 import { topPercent } from "./tray.js";
-import { activeProviders, cycleWindow, getState, nowSeconds, pickWindows, providerColor, setView, theme } from "../store.js";
+import { activeProviders, cycleWindow, getState, nowSeconds, pickWindows, providerColor, theme } from "../store.js";
 
 /**
  * 徽章：缩写色块（黑字）+ 百分比。compact 两翼每侧只放一个。
@@ -130,8 +130,8 @@ const expanded = (list, now, look) => {
       { tw: "items-center gap-[8px]", fillWidth: true },
       Led({ text: "TOKENBAR", dot: 1.25, color: "#ffffff" }),
       Spacer({ grow: 1 }),
+      // 设置入口不放在刘海：宿主在展开态的标题栏已提供「打开完整面板」，SET 是重复入口
       Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[look.windowMode] ?? "5H 7D", onClick: cycleWindow }),
-      Key({ text: "SET", onClick: () => setView("settings") }),
     ),
     Column({ tw: "gap-[8px]", fillWidth: true }, blocks),
   );
