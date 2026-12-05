@@ -7,8 +7,8 @@ import { current, cycleWindow, dragPage, getState, nowSeconds, ordered, pickWind
 import { invalidate } from "../host.js";
 import { OUTER, BODY, frame } from "./chrome.js";
 
-/** 初始面板宽：屏宽 = 面板宽 - 2×外边距 - 2×机身内边距。 */
-export const PANEL_WIDTH = 536;
+/** 初始面板宽：屏宽 = 面板宽 - 2×外边距 - 2×机身内边距 = 492（123×4 整数点距）。 */
+export const PANEL_WIDTH = 492 + 2 * OUTER + 2 * BODY;
 const SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
 /** 窗口缩放时的屏宽范围（TokenBar Mini：最小 210，最大 1400）。 */
 const MIN_SCREEN = 190;
@@ -68,21 +68,23 @@ const screen = (page) =>
   });
 
 /**
- * 窗口键（5H / 7D / 5H 7D）。当前源只有 ≤1 个窗口时，三种模式结果相同，
- * 这时如实显示该窗口的标签并置灰，避免「点了没反应」的困惑。
+ * 窗口键（5H / 7D / 5H 7D）。固定 minWidth 容纳最宽标签，切换窗口模式时不挤动中间分页点。
+ * 当前源只有 ≤1 个窗口时，如实显示该窗口标签并置灰，避免「点了没反应」的困惑。
  */
+const WINDOW_KEY_MIN_WIDTH = 72;
+
 const windowKey = (active) => {
   const wins = active?.balance ? [] : (active?.windows ?? []);
   if (wins.length <= 1) {
-    return Key({ text: wins[0]?.label ?? "--", on: false, disabled: true, key: "key-window" });
+    return Key({ text: wins[0]?.label ?? "--", on: false, disabled: true, minWidth: WINDOW_KEY_MIN_WIDTH, key: "key-window" });
   }
   const mode = getState().windowMode;
-  return Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[mode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" });
+  return Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[mode] ?? "5H 7D", minWidth: WINDOW_KEY_MIN_WIDTH, onClick: cycleWindow, key: "key-window" });
 };
 
 /**
  * 按键区。源键显示**全部**源（隐藏的熄灭），否则隐藏后就没有入口恢复了；
- * 当前页由分页点指示。源超过 5 个时源键区横向滚动，右侧键固定。
+ * 当前页由分页点指示。源超过 5 个时源键区横向滚动，右侧键固定；整行固定高度防抖动。
  */
 const keysRow = (all, shown, active) => {
   const names = all.length > 2;
@@ -100,16 +102,16 @@ const keysRow = (all, shown, active) => {
       ? h("ScrollHorizontal", { grow: 1, minWidth: 0, fillWidth: true }, Row({ tw: "gap-[8px] items-center" }, sourceKeys))
       : Row({ tw: "gap-[8px] items-center" }, sourceKeys);
   return Row(
-    { tw: "gap-[8px] items-center", fillWidth: true },
+    { tw: "gap-[8px] items-center", height: 28, fillWidth: true },
     left,
     Spacer({ grow: 1 }),
     shown.length > 1
       ? Row(
-          { tw: "gap-[6px] items-center" },
+          { tw: "gap-[5px] items-center" },
           shown.map((p, i) =>
             Dot({
               color: p.id === active?.id ? providerColor(p) : "#ffffff26",
-              size: 10,
+              size: 7,
               onClick: () => setPage(i),
               key: `dot-${i}`,
             }),
@@ -148,14 +150,14 @@ export const device = (viewport) => {
   });
 
   const body = Column(
-    { padding: BODY, gap: 8, fillWidth: true },
-    Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
+    { padding: BODY, gap: 10, fillWidth: true },
     keysRow(all, list, active),
+    Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
   );
 
   return {
-    node: Box({ padding: OUTER, fillWidth: true }, frame(body)),
-    height: Math.round(page.height) + 2 * BODY + 8 + 30 + 2 * OUTER,
+    node: OUTER > 0 ? Box({ padding: OUTER, fillWidth: true }, frame(body)) : frame(body),
+    height: Math.round(page.height) + 2 * BODY + 10 + 30 + 2 * OUTER,
   };
 };
 

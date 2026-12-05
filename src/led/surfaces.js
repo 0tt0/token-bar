@@ -64,28 +64,33 @@ export const abbreviateTitle = (title) => {
   return out;
 };
 
+const panelRowsFor = (k) => 14 + 7 * k;
+const panelColsFor = (k, label) =>
+  Math.max(textWidth("100%", k) + 4, 2 + textWidth(label, 1) + 6 + textWidth("0:00", 1) + 2);
+const panelDotFor = (width, height, k, label) =>
+  Math.max(1, Math.min(height / panelRowsFor(k), width / panelColsFor(k, label)));
+
+/** 同网格内多块面板共享的最大字号缩放（上游 LEDPanel.bestScale）。 */
+export const bestPanelScale = (width, height, longestTitle = "", maxScale = 3) => {
+  if (width <= 0 || height <= 0) return 1;
+  for (let k = maxScale; k >= 2; k--) {
+    if (panelDotFor(width, height, k, longestTitle) >= 1.9) return k;
+  }
+  return 1;
+};
+
 /**
  * Widget 面板（LEDPanel）：标题左上 · 右上熄灭倒计时 · 居中大百分比。
- * 网格行数 = 14 + 7k（有富余高度就填满）；k 从 3 降到 2，取第一个点径 ≥1.9 的 k。
+ * 网格行数 = 14 + 7k（有富余高度就填满）；支持共享 scale 与 longestTitle，保证同网格字号一致。
  */
-export const panelGrid = ({ width, height, title, win, now }) => {
+export const panelGrid = ({ width, height, title, win, now, scale = null, longestTitle = null }) => {
   const pct = usedNow(win, now);
   const big = win ? percentText(pct) : "--";
   const time = win ? timeLeft(win, now, false) : "";
-  const rowsFor = (k) => 14 + 7 * k;
-  const colsFor = (k, label) =>
-    Math.max(textWidth("100%", k) + 4, 2 + textWidth(label, 1) + 6 + textWidth("0:00", 1) + 2);
-  let k = 3;
-  let dot = 1;
-  for (; k >= 2; k--) {
-    dot = Math.max(1, Math.min(height / rowsFor(k), width / colsFor(k, title)));
-    if (dot >= 1.9) break;
-  }
-  if (k < 2) {
-    k = 1;
-    dot = Math.max(1, Math.min(height / rowsFor(1), width / colsFor(1, title)));
-  }
-  const rows = Math.max(rowsFor(k), Math.floor(height / dot));
+  const refTitle = longestTitle ?? title;
+  const k = scale ?? bestPanelScale(width, height, refTitle);
+  const dot = panelDotFor(width, height, k, refTitle);
+  const rows = Math.max(panelRowsFor(k), Math.floor(height / dot));
   const cols = Math.max(10, Math.floor(width / dot));
   const g = new Grid(cols, rows);
   g.fill(fillFraction(pct));

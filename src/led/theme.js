@@ -21,8 +21,8 @@ export const LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
 /** UI 强调色（开关、分段、状态灯）。改一处即可整体换色。 */
 export const UI = { accent: "#ffb31a", ok: "#38ff6b", warn: "#ffc71a", error: RED, muted: "#ffffff66" };
 
-/** 设置里的预设色板。 */
-export const SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
+/** 设置里的预设色板（覆盖内置四源默认色及常用强调色）。 */
+export const SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffd940", "#ff9e33", "#ff4545", "#ffffff"];
 
 /** djb2，跨进程稳定。 */
 const MASK = (1n << 64n) - 1n;

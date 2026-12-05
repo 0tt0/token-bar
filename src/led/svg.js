@@ -53,9 +53,10 @@ const paths = (points, size, round, pitch) => {
  * @param {string} [o.color] 填充 / 熄灭点基色（mono 模式忽略）
  * @param {string} [o.textColor]
  * @param {boolean} [o.mono] 单色（currentColor），给 tray / widget 的 Icon 用
+ * @param {string|null} [o.bg] 可选深色底板（确保浅色卡片 / Adaptive Card 上点阵清晰可读）
  * @returns {string} 自包含 SVG
  */
-export const gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false }) => {
+export const gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false, bg = null }) => {
   const { pitch, size, half } = intGeometry(dot, round);
   const fills = mono
     ? ["currentColor", "currentColor", "currentColor", "currentColor"]
@@ -69,10 +70,11 @@ export const gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", f
       points.push([x * pitch, y * pitch, fills[v], mono ? monoAlphas[v] : alphas[v]]);
     }
   }
-  const w = grid.cols * pitch;
-  const h = grid.rows * pitch;
+  const w = f((grid.cols - 1) * pitch + size);
+  const h = f((grid.rows - 1) * pitch + size);
   const vb = `${-half} ${-half} ${w} ${h}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${paths(points, size, round, pitch)}</svg>`;
+  const backdrop = bg ? `<rect x="${-half}" y="${-half}" width="${w}" height="${h}" fill="${bg}"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${backdrop}${paths(points, size, round, pitch)}</svg>`;
 };
 
 /** 只画字形点的键面 SVG（按键用）。 */
@@ -87,8 +89,8 @@ export const keySvg = (grid, { dot = 1.8, color = "#ffffff", on = true } = {}) =
       points.push([x * pitch, y * pitch, fill, alpha]);
     }
   }
-  const w = grid.cols * pitch;
-  const h = grid.rows * pitch;
+  const w = f((grid.cols - 1) * pitch + size);
+  const h = f((grid.rows - 1) * pitch + size);
   const vb = `${-half} ${-half} ${w} ${h}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h}">${paths(points, size, true, pitch)}</svg>`;
 };

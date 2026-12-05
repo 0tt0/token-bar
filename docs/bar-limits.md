@@ -108,8 +108,7 @@
 | 需求 | 实现 |
 | --- | --- |
 | 无宿主底色 / 边框 / 阴影 | `<bar material="transparent">`（flyout 下宿主默认会保留圆角与阴影，transparent 时移除） |
-| 机身自己有边界 | 圆角 22 + 1px 渐变描边（白 20%→4%）+ 顶部 6% 白高光 |
-| 机身自己有投影 | 机身节点 `shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" }` |
+| 机身自己有边界 | 圆角 22 + 1px 渐变描边（白 20%→4%）+ 顶部 6% 白高光（不叠外部 `shadow`，避免 transparent flyout 窗口裁切出半透明黑灰框） |
 | 面板变宽时点阵变粗 | 屏宽跟随 `env.viewport.width`，`dot = 屏宽 / 123`（clamp 190–1400） |
 
 **窗口专用的能力不适用**（用户明确不要独立窗口）：`dragWindow` 拖动区、`setAlwaysOnTop` 置顶、

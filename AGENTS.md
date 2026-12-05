@@ -33,7 +33,7 @@ src/
 │  └─ svg.js          Grid → 内联 SVG（零长度线段 path 压缩）
 └─ ui/
    ├─ kit.js          h() 与原子组件（Led / Key / Dot / Hairline）
-   ├─ chrome.js       机身外壳（device 与 settings 共用：圆角、渐变描边、投影、内边距）
+   ├─ chrome.js       机身外壳（device 与 settings 共用：圆角、渐变描边、内边距）
    ├─ controls.js     LED 风格控件（Switch / Swatches / Brightness / Choice / Field / SectionTitle）
    ├─ device.js       机身 + 点阵屏 + 按键区 + 拖拽/滚轮翻页
    ├─ settings.js     设置四页（外观 / 数据源 / 提醒 / 关于）+ 中转站表单
@@ -124,7 +124,7 @@ Worker 的 15 s 预算是**按模块数**消耗的（每个远程 import 一次 
 pnpm install --ignore-scripts   # esbuild 的 postinstall 只做校验，平台二进制已在 optional 依赖里
 pnpm build                      # src/ → token-bar.bar
 pnpm check                      # XML 良构、CDATA 语法、apis 与 permissions 双向审计、与 src/ 构建一致
-pnpm test                       # node --test：LED 27 + 数据层 35 + 内置源冒烟 3 + widget 字节预算 3
+pnpm test                       # node --test：LED 27 + 数据层 35 + 内置源冒烟 3 + widget / 配色 5
 ```
 
 - `pnpm-workspace.yaml` 的 `allowBuilds: esbuild` 是 pnpm 12 的构建脚本授权；`package.json` 里的 `pnpm.onlyBuiltDependencies` 在 pnpm 12 已被忽略（实测打 WARN），不要再往 package.json 里加。
@@ -159,7 +159,7 @@ curl -fsS -H "$AUTH" -H "Content-Type: application/json" --data-binary @check.js
 - **动态网络授权**（`$metrix.permissions.request`）必须在同步的用户激活内调用：只在「保存中转站」的
   按钮 `onClick` 里申请，不在 `scheduled` / `render` 里调。
 - **透明材质**：`material="transparent"`（配合 `open-mode="flyout"`）会移除宿主的填充 / 边框 / 阴影，
-  机身自己画圆角、描边与 `shadow`。flyout 是 popover，**失焦即关**，命令行打开会被立刻关掉——
+  机身自己画圆角与描边。flyout 是 popover，**失焦即关**，命令行打开会被立刻关掉——
   渲染正确性用 `/v0/check` 的 panel 截图验证。
 - **不要把面板高度喂给点阵加行**：`env.viewport.height` → 加行 → `preferredHeight` 变大 → 循环膨胀。
 
@@ -182,8 +182,8 @@ curl -fsS -H "$AUTH" -H "Content-Type: application/json" --data-binary @check.js
 `docs/` 里的图都由宿主本地 API 真实渲染（fixture 数据，无真实凭据）：
 
 ```sh
-# 面板（536×236）
-POST /v0/check {"source": "...", "scheduled": true, "screenshot": {"theme":"dark","width":536,"height":236,"scale":2}}
+# 面板（516×188）
+POST /v0/check {"source": "...", "scheduled": true, "screenshot": {"theme":"dark","width":516,"height":188,"scale":2}}
 
 # 设置视图：steps 里 invoke key-settings 的 onClick，再 render
 # 刘海 / 小组件 / 菜单栏：screenshot.target 换成 notch.expanded / widget.medium / tray.content

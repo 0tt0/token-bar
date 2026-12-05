@@ -1,5 +1,4 @@
-// 设置视图：复刻 TokenBar 的 GERAL / IAS / APARELHOS / SERVIDOR 四页结构，
-// 去掉宿主做不到的配对与服务器页，保留外观、数据源、提醒三页 + 关于。
+// 设置视图：外观（全订阅自定义配色）、数据源（内置 + 统一 LED 风格中转站表单）、提醒、关于。
 import { h, Box, Row, Column, Text, Key, Led, Spacer } from "./kit.js";
 import { Label, Switch, Swatches, Brightness, Choice, Field, SectionTitle } from "./controls.js";
 import { usedNow, timeLeft, percentText } from "../led/time.js";
@@ -8,22 +7,37 @@ import { RELAY_META, RELAY_TYPES, loadRelayConfigs, relayDisplayName } from "../
 import { saveRelay, removeRelay } from "../relay-actions.js";
 import { BUILTIN_IDS } from "../api/builtin/index.js";
 import { openURL, invalidate } from "../host.js";
-import { clearRelayDraft, getState, hiddenIds, nowSeconds, refresh, resetLook, setLook, setLookColor, setRelayMessage, setSettingsTab, setView, showAllSources, startRelayDraft } from "../store.js";
+import { clearRelayDraft, getState, hiddenIds, nowSeconds, ordered, providerColor, refresh, resetLook, setLook, setLookColor, setRelayMessage, setSettingsTab, setView, showAllSources, startRelayDraft } from "../store.js";
 import { PANEL_WIDTH } from "./device.js";
 import { UI } from "../led/theme.js";
 import { OUTER, BODY, frame } from "./chrome.js";
 
 const TABS = ["general", "sources", "alerts", "about"];
+const SETTINGS_HEIGHT = 550;
+const RELAY_LED_LABELS = {
+  sub2api: "SUB2API",
+  newapi: "NEW-API",
+  openrouter: "OPENROUTER",
+  generic: "GENERIC",
+};
 
 // ---------- 各页 ----------
 
+const colorProviders = () => {
+  const list = ordered();
+  if (list.length) return list;
+  return BUILTIN_IDS.map((id) => ({ id, name: id.toUpperCase() }));
+};
+
 const generalPage = () => {
   const { look } = getState();
+  const sources = colorProviders();
   return Column(
-    { tw: "gap-[10px]", fillWidth: true },
+    { tw: "gap-[6px]", fillWidth: true },
     SectionTitle("colors"),
-    Field(t("look.claude"), Swatches({ value: look.colors.claude, onPick: (c) => setLookColor("claude", c) })),
-    Field(t("look.codex"), Swatches({ value: look.colors.codex, onPick: (c) => setLookColor("codex", c) })),
+    ...sources.map((p) =>
+      Field(p.name.slice(0, 14), Swatches({ value: providerColor(p), onPick: (c) => setLookColor(p.id, c) })),
+    ),
     Field(t("look.text"), Swatches({ value: look.colors.text, onPick: (c) => setLookColor("text", c) })),
     Field(t("look.timer"), Swatches({ value: look.colors.timer, onPick: (c) => setLookColor("timer", c) })),
     SectionTitle("display"),
@@ -56,7 +70,7 @@ const generalPage = () => {
         onPick: (v) => setLook({ tray: v }),
       }),
     ),
-    Row({ tw: "justify-end pt-[4px]" }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" })),
+    Row({ tw: "justify-end pt-[4px]", fillWidth: true }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" })),
   );
 };
 
@@ -73,11 +87,11 @@ const sourceRow = (provider, now) => {
     Row(
       { tw: "items-center gap-[8px]", fillWidth: true },
       Box({ width: 8, height: 8, radius: 4, background: tone, shrink: 0 }),
-      Text({ text: provider.name, fontSize: 13, fontWeight: 600, tw: "text-white" }),
-      provider.plan ? Text({ text: provider.plan, fontSize: 11, tw: "text-[#ffffff80]" }) : null,
+      Text({ text: provider.name, fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
+      provider.plan ? Text({ text: provider.plan, fontSize: 11, tw: "text-[#ffffff80]", singleLine: true }) : null,
       Spacer({ grow: 1 }),
       provider.url
-        ? h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => openURL(provider.url) }, Text({ text: t("source.open"), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" }))
+        ? Key({ text: "OPEN", dot: 1.15, compact: true, onClick: () => openURL(provider.url) })
         : null,
     ),
     detail ? Text({ text: detail, fontSize: 11, tw: "text-[#ffffffb3] font-mono" }) : null,
@@ -89,17 +103,30 @@ const sourceRow = (provider, now) => {
   );
 };
 
-const relayRow = (relay, onEdit) =>
-  Row(
-    { tw: "items-center gap-[8px] py-[6px]", fillWidth: true },
-    Box({ width: 8, height: 8, radius: 4, background: "#ffffff66", shrink: 0 }),
-    Column(
-      { tw: "gap-[2px] min-w-0", grow: 1 },
-      Text({ text: relayDisplayName(relay), fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
-      Text({ text: `${RELAY_META[relay.type].label} · ${relay.baseUrl}${relay.path}`, fontSize: 11, tw: "text-[#ffffff80] truncate" }),
+const relayRow = (relay, provider, now, onEdit) => {
+  const tone = { ok: UI.ok, missing: UI.muted, error: UI.error, loading: UI.accent }[provider?.status] ?? UI.muted;
+  const detail = provider?.balance
+    ? provider.balance.text
+    : (provider?.windows ?? [])
+        .slice(0, 2)
+        .map((w) => `${w.label} ${percentText(usedNow(w, now))} · ${timeLeft(w, now, false)}`)
+        .join("   ");
+  return Column(
+    { tw: "gap-[3px] py-[6px]", fillWidth: true },
+    Row(
+      { tw: "items-center gap-[8px]", fillWidth: true },
+      Box({ width: 8, height: 8, radius: 4, background: tone, shrink: 0 }),
+      Column(
+        { tw: "gap-[2px] min-w-0", grow: 1 },
+        Text({ text: relayDisplayName(relay), fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
+        Text({ text: `${RELAY_META[relay.type].label} · ${relay.baseUrl}${relay.path}`, fontSize: 11, tw: "text-[#ffffff80] truncate" }),
+      ),
+      Key({ text: "EDIT", dot: 1.15, compact: true, onClick: () => onEdit(relay) }),
     ),
-    h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => onEdit(relay) }, Text({ text: t("relay.edit"), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" })),
+    detail ? Text({ text: detail, fontSize: 11, tw: "text-[#ffffffb3] font-mono" }) : null,
+    provider?.error ? Text({ text: provider.error, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : null,
   );
+};
 
 const relayForm = () => {
   const { relayDraft: draft, relayMessage } = getState();
@@ -110,10 +137,18 @@ const relayForm = () => {
   const isEditing = Boolean(draft.id);
   const isNewApi = draft.type === "newapi";
   const input = (key, extra = {}) =>
-    h("TextInput", {
+    h("TextInputBase", {
       key: `relay-${key}`,
       value: draft[key] ?? "",
-      tw: "text-[13px]",
+      height: 32,
+      radius: 8,
+      background: "#0b0b0e",
+      borderWidth: 1,
+      borderColor: "#ffffff29",
+      textColor: "#ffffff",
+      focused: { borderColor: UI.accent, background: "#111116" },
+      tw: "text-[12px] font-mono px-[10px]",
+      fillWidth: true,
       onChange: (value) => update({ [key]: value }),
       ...extra,
     });
@@ -121,13 +156,20 @@ const relayForm = () => {
   return Column(
     { tw: "gap-[10px]", fillWidth: true },
     SectionTitle(isEditing ? "edit relay" : "add relay"),
-    Field(
-      t("relay.type"),
-      h("Segmented", {
-        key: "relay-type",
-        items: RELAY_TYPES.map((type) => ({ label: RELAY_META[type].label, value: type })),
+    Column(
+      { tw: "gap-[6px]", fillWidth: true },
+      Label(t("relay.type")),
+      Choice({
+        options: RELAY_TYPES.map((type) => ({
+          value: type,
+          label: RELAY_LED_LABELS[type] ?? type.toUpperCase(),
+          key: `relay-type-${type}`,
+        })),
         value: draft.type,
-        onChange: (value) => RELAY_TYPES.includes(value) && update({ type: value }),
+        dot: 1.35,
+        compact: true,
+        gap: 6,
+        onPick: (value) => RELAY_TYPES.includes(value) && update({ type: value }),
       }),
     ),
     Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.url")), input("baseUrl", { placeholder: t("relay.urlPlaceholder") })),
@@ -146,11 +188,11 @@ const relayForm = () => {
         })
       : null,
     Row(
-      { tw: "items-center gap-[8px] pt-[4px]", fillWidth: true },
-      isEditing ? h("Button", { key: "relay-delete", onClick: () => void deleteRelay(draft.id) }, Text({ text: t("relay.delete"), fontSize: 12, textColor: "danger" })) : null,
+      { tw: "items-center gap-[8px] pt-[6px]", fillWidth: true },
+      isEditing ? Key({ text: "DELETE", color: UI.error, on: true, onClick: () => void deleteRelay(draft.id), key: "relay-delete" }) : null,
       Spacer({ grow: 1 }),
-      h("Button", { key: "relay-cancel", onClick: clearRelayDraft }, Text({ text: t("relay.cancel"), fontSize: 12 })),
-      h("PrimaryButton", { key: "relay-save", onClick: () => void submitRelay(draft) }, Text({ text: t("relay.save"), fontSize: 12, fontWeight: 600 })),
+      Key({ text: "CANCEL", on: false, onClick: clearRelayDraft, key: "relay-cancel" }),
+      Key({ text: "SAVE", color: UI.ok, on: true, onClick: () => void submitRelay(draft), key: "relay-save" }),
     ),
   );
 };
@@ -175,8 +217,10 @@ const sourcesPage = () => {
         )
       : null,
     SectionTitle("relays"),
-    relays.length ? relays.map((relay) => relayRow(relay, startRelayDraft)) : Text({ text: t("relay.empty"), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
-    Row({ tw: "justify-end pt-[6px]" }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" })),
+    relays.length
+      ? relays.map((relay) => relayRow(relay, providers.find((p) => p.id === `relay:${relay.id}`), now, startRelayDraft))
+      : Text({ text: t("relay.empty"), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
+    Row({ tw: "justify-end pt-[6px]", fillWidth: true }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" })),
   );
 };
 
@@ -184,7 +228,7 @@ const alertsPage = () => {
   const { look } = getState();
   const toggle = (key) => setLook({ alerts: { ...look.alerts, [key]: !look.alerts[key] } });
   return Column(
-    { tw: "gap-[10px]", fillWidth: true },
+    { tw: "gap-[8px]", fillWidth: true },
     SectionTitle("notifications"),
     Field(t("alerts.t80"), Switch({ on: look.alerts.t80, onClick: () => toggle("t80") })),
     Field(t("alerts.t95"), Switch({ on: look.alerts.t95, accent: UI.error, onClick: () => toggle("t95") })),
@@ -236,15 +280,15 @@ export const settingsPanel = () => {
   }[settingsTab]?.() ?? generalPage();
 
   const body = Column(
-    { padding: BODY, gap: 10, fillWidth: true, minHeight: 0 },
+    { padding: BODY, gap: 10, fillWidth: true, fillHeight: true, minHeight: 0 },
     Row(
-      { tw: "items-center gap-[8px]", fillWidth: true },
+      { tw: "items-center gap-[8px]", height: 28, fillWidth: true },
       Led({ text: "SETTINGS", dot: 2, color: "#ffffff" }),
       Spacer({ grow: 1 }),
       Key({ text: "BACK", onClick: () => setView("device"), key: "key-back" }),
     ),
     Row(
-      { tw: "gap-[6px] items-center", fillWidth: true },
+      { tw: "gap-[6px] items-center", height: 28, fillWidth: true },
       TABS.map((tab) =>
         Key({
           text: tab.toUpperCase(),
@@ -258,8 +302,9 @@ export const settingsPanel = () => {
     h("Scroll", { tw: "grow min-h-0 w-full" }, Box({ padding: 2, fillWidth: true }, page)),
   );
 
+  const shell = frame({ fillHeight: true }, body);
   return Column(
-    { preferredWidth: PANEL_WIDTH, preferredHeight: 560, fillWidth: true },
-    Box({ padding: OUTER, fillWidth: true }, frame(body)),
+    { preferredWidth: PANEL_WIDTH, preferredHeight: SETTINGS_HEIGHT, fillWidth: true, fillHeight: true },
+    OUTER > 0 ? Box({ padding: OUTER, fillWidth: true, fillHeight: true }, shell) : shell,
   );
 };
