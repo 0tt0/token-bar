@@ -200,11 +200,9 @@ export const theme = () => {
   return { text: colors.text, timer: colors.timer, round, glow, levelColors, warnRed };
 };
 
-/** 源的身份色：内置用主题色，中转站可自带颜色，否则按 id 哈希取扩展色。 */
-export const providerColor = (provider) => {
-  if (DEFAULT_COLORS[provider.id]) return state.look.colors[provider.id] ?? DEFAULT_COLORS[provider.id];
-  return provider.color ?? baseColor(provider.id);
-};
+/** 源的身份色：优先采用用户在外观设置中自定义的颜色，其次用源自带色，最后按 id 哈希回落。 */
+export const providerColor = (provider) =>
+  state.look.colors[provider.id] ?? provider.color ?? baseColor(provider.id);
 
 
 // ---------- 视图与中转站表单 ----------

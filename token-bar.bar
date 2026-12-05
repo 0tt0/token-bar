@@ -13,7 +13,7 @@
      notch="true"
      description="Claude, Codex, Gemini, Grok and custom AI relay usage limits on a dot-matrix LED display, with reset countdowns."
      homepage="https://github.com/0tt0/token-bar"
-     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20width%3D%2224%22%20height%3D%2224%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2222%22%20height%3D%2222%22%20rx%3D%225.5%22%20fill%3D%22%230d0d12%22%2F%3E%3Ccircle%20cx%3D%2212.00%22%20cy%3D%224.80%22%20r%3D%220.9%22%20fill%3D%22%239e5cff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2213.86%22%20cy%3D%225.05%22%20r%3D%220.9%22%20fill%3D%22%239665fe%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.60%22%20cy%3D%225.76%22%20r%3D%220.9%22%20fill%3D%22%238f6efd%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2217.09%22%20cy%3D%226.91%22%20r%3D%220.9%22%20fill%3D%22%238777fc%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.24%22%20cy%3D%228.40%22%20r%3D%220.9%22%20fill%3D%22%237f80fb%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.95%22%20cy%3D%2210.14%22%20r%3D%220.9%22%20fill%3D%22%237889fa%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2219.20%22%20cy%3D%2212.00%22%20r%3D%220.9%22%20fill%3D%22%237092f9%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.95%22%20cy%3D%2213.86%22%20r%3D%220.9%22%20fill%3D%22%23699bf9%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2218.24%22%20cy%3D%2215.60%22%20r%3D%220.9%22%20fill%3D%22%2361a3f8%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2217.09%22%20cy%3D%2217.09%22%20r%3D%220.9%22%20fill%3D%22%2359acf7%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.60%22%20cy%3D%2218.24%22%20r%3D%220.9%22%20fill%3D%22%2352b5f6%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2213.86%22%20cy%3D%2218.95%22%20r%3D%220.9%22%20fill%3D%22%234abef5%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212.00%22%20cy%3D%2219.20%22%20r%3D%220.9%22%20fill%3D%22%2342c7f4%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2210.14%22%20cy%3D%2218.95%22%20r%3D%220.9%22%20fill%3D%22%233bd0f3%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%228.40%22%20cy%3D%2218.24%22%20r%3D%220.9%22%20fill%3D%22%2333d9f2%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%226.91%22%20cy%3D%2217.09%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.76%22%20cy%3D%2215.60%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.05%22%20cy%3D%2213.86%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%224.80%22%20cy%3D%2212.00%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.05%22%20cy%3D%2210.14%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%225.76%22%20cy%3D%228.40%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%226.91%22%20cy%3D%226.91%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%228.40%22%20cy%3D%225.76%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%2210.14%22%20cy%3D%225.05%22%20r%3D%220.9%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%228.40%22%20cy%3D%2215.20%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2210.20%22%20cy%3D%2213.60%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2212.00%22%20cy%3D%2212.00%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2213.80%22%20cy%3D%2210.40%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%2215.60%22%20cy%3D%228.80%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%20fill-opacity%3D%221%22%2F%3E%3Ccircle%20cx%3D%228.65%22%20cy%3D%229.05%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2210.15%22%20cy%3D%229.05%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%228.65%22%20cy%3D%2210.55%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2210.15%22%20cy%3D%2210.55%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2213.85%22%20cy%3D%2213.45%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2215.35%22%20cy%3D%2213.45%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2213.85%22%20cy%3D%2214.95%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3Ccircle%20cx%3D%2215.35%22%20cy%3D%2214.95%22%20r%3D%220.62%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22currentColor%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2224%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2224%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2224%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2224%22%20r%3D%225.5%22%20fill-opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2240%22%20r%3D%225.5%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2240%22%20r%3D%225.5%22%20fill-opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2240%22%20r%3D%225.5%22%20fill-opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%2253%22%20cy%3D%2240%22%20r%3D%225.5%22%20fill-opacity%3D%220.24%22%2F%3E%3C%2Fsvg%3E">
 
   <locale lang="zh-Hans" title="TokenBar" description="在点阵 LED 屏上查看 Claude、Codex、Gemini、Grok 与自定义 AI 中转站的用量限额与重置倒计时。" />
 
@@ -1139,7 +1139,7 @@ var DEFAULT_COLORS = {
 var EXTRA_COLORS = ["#ff9e33", "#59d973", "#ffd940", "#6699ff", "#ff73a6", "#a6e6f2"];
 var LEVEL_COLORS = { low: "#38ff6b", mid: "#ffc71a", high: RED };
 var UI = { accent: "#ffb31a", ok: "#38ff6b", warn: "#ffc71a", error: RED, muted: "#ffffff66" };
-var SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffb31a", "#ff4545", "#ffffff"];
+var SWATCHES = ["#9e5cff", "#ed29c2", "#33d9f2", "#38ff6b", "#ffd940", "#ff9e33", "#ff4545", "#ffffff"];
 var MASK = (1n << 64n) - 1n;
 var SIGN = 1n << 63n;
 var SPAN = 1n << 64n;
@@ -1528,10 +1528,7 @@ var theme = () => {
   const { colors, round, glow, levelColors, warnRed } = state.look;
   return { text: colors.text, timer: colors.timer, round, glow, levelColors, warnRed };
 };
-var providerColor = (provider) => {
-  if (DEFAULT_COLORS[provider.id]) return state.look.colors[provider.id] ?? DEFAULT_COLORS[provider.id];
-  return provider.color ?? baseColor(provider.id);
-};
+var providerColor = (provider) => state.look.colors[provider.id] ?? provider.color ?? baseColor(provider.id);
 var EMPTY_DRAFT = { id: null, type: "sub2api", name: "", baseUrl: "", path: "", userId: "" };
 var closeRelayForm = () => {
   state.relayDraft = null;
@@ -1620,7 +1617,15 @@ var rgba = (hex, alpha) => {
   const a = Math.round(clamp(alpha, 0, 1) * 255).toString(16).padStart(2, "0");
   return `#${(n >> 16 & 255).toString(16).padStart(2, "0")}${(n >> 8 & 255).toString(16).padStart(2, "0")}${(n & 255).toString(16).padStart(2, "0")}${a}`;
 };
-var paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, glow = 1, round = true, glowShape = "rect" }) => {
+var outsideCorner = (x, y, cols, rows, radiusDots) => {
+  if (radiusDots <= 0) return false;
+  const cx = x + 0.5;
+  const cy = y + 0.5;
+  const dx = cx < radiusDots ? radiusDots - cx : cx > cols - radiusDots ? cx - (cols - radiusDots) : 0;
+  const dy = cy < radiusDots ? radiusDots - cy : cy > rows - radiusDots ? cy - (rows - radiusDots) : 0;
+  return dx > 0 && dy > 0 && dx * dx + dy * dy > radiusDots * radiusDots;
+};
+var paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, glow = 1, round = true, glowShape = "rect", cornerRadius = 0 }) => {
   const size = dotSize(dot, round);
   const fills = [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
   const glowSize = size * 1.9;
@@ -1628,6 +1633,7 @@ var paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field
   const out = [];
   for (let y = 0; y < grid.rows; y++) {
     for (let x = 0; x < grid.cols; x++) {
+      if (outsideCorner(x, y, grid.cols, grid.rows, cornerRadius)) continue;
       const v = grid.cells[y * grid.cols + x];
       const cx = left + x * dot + size / 2;
       const cy = top + y * dot + size / 2;
@@ -1729,6 +1735,8 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
   const offset = Math.floor((rows - baseRows) / 2) * dot;
   const commands = [];
   const rightLeft = (COLS.left + COLS.gap) * dot;
+  const timerGlow = glow * 0.6;
+  const cornerRadius = 2.5;
   if (count === 1) {
     const win = windows[0] ?? null;
     const pct = usedNow(win, now);
@@ -1741,7 +1749,8 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
         textColor: text,
         ...ALPHA.device,
         glow,
-        round
+        round,
+        cornerRadius
       }),
       ...paint(rightSingle(balance ? { resetsAt: null } : win, now), {
         left: rightLeft,
@@ -1750,8 +1759,9 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
         color: timer,
         textColor: timer,
         ...ALPHA.timer,
-        glow: 0,
-        round
+        glow: timerGlow,
+        round,
+        cornerRadius
       })
     );
   } else {
@@ -1760,8 +1770,8 @@ var compose = ({ windows, name = "", color, balance = null, now, theme: theme2 =
       const { left, right, pct } = band(win, now);
       const field = fillColor(color, pct, { levelColors, warnRed });
       commands.push(
-        ...paint(left, { top, dot, color: field, textColor: text, ...ALPHA.device, glow, round }),
-        ...paint(right, { left: rightLeft, top, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: 0, round })
+        ...paint(left, { top, dot, color: field, textColor: text, ...ALPHA.device, glow, round, cornerRadius }),
+        ...paint(right, { left: rightLeft, top, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: timerGlow, round, cornerRadius })
       );
     });
   }
@@ -1773,6 +1783,7 @@ var keyGrid = (text) => {
 };
 
 // src/led/svg.js
+var f = (n) => Number(n.toFixed(2));
 var intGeometry = (dot, round) => {
   const pitch = Math.max(1, Math.round(dot));
   const size = dotSize(pitch, round);
@@ -1799,7 +1810,7 @@ var paths = (points, size, round, pitch) => {
   }
   return body;
 };
-var gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false }) => {
+var gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, round = true, mono = false, bg = null }) => {
   const { pitch, size, half } = intGeometry(dot, round);
   const fills = mono ? ["currentColor", "currentColor", "currentColor", "currentColor"] : [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
   const alphas = ["1", "1", "1", "1"];
@@ -1811,10 +1822,11 @@ var gridSvg = (grid, { dot, color = "#ffffff", textColor = "#ffffff", field = 0.
       points.push([x * pitch, y * pitch, fills[v], mono ? monoAlphas[v] : alphas[v]]);
     }
   }
-  const w = grid.cols * pitch;
-  const h2 = grid.rows * pitch;
+  const w = f((grid.cols - 1) * pitch + size);
+  const h2 = f((grid.rows - 1) * pitch + size);
   const vb = `${-half} ${-half} ${w} ${h2}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h2}">${paths(points, size, round, pitch)}</svg>`;
+  const backdrop = bg ? `<rect x="${-half}" y="${-half}" width="${w}" height="${h2}" fill="${bg}"/>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h2}">${backdrop}${paths(points, size, round, pitch)}</svg>`;
 };
 var keySvg = (grid, { dot = 1.8, color = "#ffffff", on = true } = {}) => {
   const { pitch, size, half } = intGeometry(dot, true);
@@ -1827,8 +1839,8 @@ var keySvg = (grid, { dot = 1.8, color = "#ffffff", on = true } = {}) => {
       points.push([x * pitch, y * pitch, fill, alpha]);
     }
   }
-  const w = grid.cols * pitch;
-  const h2 = grid.rows * pitch;
+  const w = f((grid.cols - 1) * pitch + size);
+  const h2 = f((grid.rows - 1) * pitch + size);
   const vb = `${-half} ${-half} ${w} ${h2}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w}" height="${h2}">${paths(points, size, true, pitch)}</svg>`;
 };
@@ -1849,17 +1861,24 @@ var Led = ({ text, color = "#ffffff", on = true, dot = 1.8 }) => h("Image", {
   width: Math.max(1, Math.ceil(textWidth(text, 1) * dot)),
   height: Math.ceil(7 * dot)
 });
-var Key = ({ text, color = "#ffffff", on = true, onClick, disabled = false, key }) => h(
+var Key = ({ text, color = "#ffffff", on = true, dot = 1.8, compact: compact2 = false, minWidth = 0, onClick, disabled = false, key }) => h(
   "Button",
   {
     ...key ? { key } : {},
-    tw: `rounded-full px-[8px] py-[5px] border ${on ? "bg-[#000000b8] border-[#ffffff73]" : "bg-[#000000b8] border-[#ffffff2e]"}`,
+    tw: compact2 ? "rounded-full px-[6px] py-[3px]" : "rounded-full px-[8px] py-[5px]",
+    background: compact2 ? "#ffffff14" : "#000000b8",
+    borderWidth: 1,
+    borderColor: on ? rgba(color, 0.45) : "#ffffff2e",
+    center: true,
+    shrink: 0,
+    ...minWidth > 0 ? { minWidth } : {},
+    ...!disabled ? { hover: { background: compact2 ? "#ffffff29" : "#ffffff1a" } } : {},
     pressed: { transform: { scale: 0.94 }, opacity: 0.82 },
     // 只有真的有回调时才传 onClick：宿主不接受 undefined（报 expected a function handler）
     ...onClick ? { onClick } : {},
     ...disabled ? { disabled: true } : {}
   },
-  Led({ text, color, on })
+  Led({ text, color, on, dot })
 );
 var Dot = ({ color = "#ffffff", size = 6, onClick, key }) => h("Box", {
   ...key ? { key } : {},
@@ -1908,23 +1927,24 @@ var abbreviateTitle = (title) => {
   if (first.length > 4) out = first.slice(0, 2) + out.slice(first.length);
   return out;
 };
-var panelGrid = ({ width, height, title, win, now }) => {
+var panelRowsFor = (k) => 14 + 7 * k;
+var panelColsFor = (k, label) => Math.max(textWidth("100%", k) + 4, 2 + textWidth(label, 1) + 6 + textWidth("0:00", 1) + 2);
+var panelDotFor = (width, height, k, label) => Math.max(1, Math.min(height / panelRowsFor(k), width / panelColsFor(k, label)));
+var bestPanelScale = (width, height, longestTitle = "", maxScale = 3) => {
+  if (width <= 0 || height <= 0) return 1;
+  for (let k = maxScale; k >= 2; k--) {
+    if (panelDotFor(width, height, k, longestTitle) >= 1.9) return k;
+  }
+  return 1;
+};
+var panelGrid = ({ width, height, title, win, now, scale = null, longestTitle = null }) => {
   const pct = usedNow(win, now);
   const big = win ? percentText(pct) : "--";
   const time = win ? timeLeft(win, now, false) : "";
-  const rowsFor = (k2) => 14 + 7 * k2;
-  const colsFor = (k2, label2) => Math.max(textWidth("100%", k2) + 4, 2 + textWidth(label2, 1) + 6 + textWidth("0:00", 1) + 2);
-  let k = 3;
-  let dot = 1;
-  for (; k >= 2; k--) {
-    dot = Math.max(1, Math.min(height / rowsFor(k), width / colsFor(k, title)));
-    if (dot >= 1.9) break;
-  }
-  if (k < 2) {
-    k = 1;
-    dot = Math.max(1, Math.min(height / rowsFor(1), width / colsFor(1, title)));
-  }
-  const rows = Math.max(rowsFor(k), Math.floor(height / dot));
+  const refTitle = longestTitle ?? title;
+  const k = scale ?? bestPanelScale(width, height, refTitle);
+  const dot = panelDotFor(width, height, k, refTitle);
+  const rows = Math.max(panelRowsFor(k), Math.floor(height / dot));
   const cols = Math.max(10, Math.floor(width / dot));
   const g = new Grid(cols, rows);
   g.fill(fillFraction(pct));
@@ -1960,29 +1980,34 @@ var ringSvg = (lit, { color = "currentColor", off = 0.3, total = 12 } = {}) => {
 var litCount = (pct, total) => clamp(Math.round(clampPercent(pct ?? 0) / 100 * total), 0, total);
 
 // src/ui/chrome.js
-var OUTER = 10;
+var OUTER = 0;
 var BODY = 12;
 var RADIUS = 22;
-var frame = (...children) => Box(
-  {
-    tw: `rounded-[${RADIUS}px]`,
-    fillWidth: true,
-    linearGradient: {
-      angle: 180,
-      stops: [
-        { color: "#0f0f10", at: 0 },
-        { color: "#000000", at: 0.35 },
-        { color: "#000000", at: 1 }
-      ]
+var frame = (childrenOrProps, ...rest) => {
+  const hasProps = childrenOrProps && typeof childrenOrProps === "object" && !childrenOrProps.type && !Array.isArray(childrenOrProps);
+  const extra = hasProps ? childrenOrProps : {};
+  const children = hasProps ? rest : [childrenOrProps, ...rest];
+  return Box(
+    {
+      tw: `rounded-[${RADIUS}px]`,
+      fillWidth: true,
+      linearGradient: {
+        angle: 180,
+        stops: [
+          { color: "#0f0f10", at: 0 },
+          { color: "#000000", at: 0.35 },
+          { color: "#000000", at: 1 }
+        ]
+      },
+      borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
+      ...extra
     },
-    borderLinearGradient: { from: "#ffffff33", to: "#ffffff0a", angle: 180 },
-    shadow: { x: 0, y: 12, blur: 32, spread: -4, color: "#000000a6" }
-  },
-  ...children
-);
+    ...children
+  );
+};
 
 // src/ui/device.js
-var PANEL_WIDTH = 536;
+var PANEL_WIDTH = 492 + 2 * OUTER + 2 * BODY;
 var SCREEN_WIDTH = PANEL_WIDTH - 2 * OUTER - 2 * BODY;
 var MIN_SCREEN = 190;
 var MAX_SCREEN = 1400;
@@ -2026,13 +2051,14 @@ var screen = (page) => h("Canvas", {
   fps: 30,
   onFrame
 });
+var WINDOW_KEY_MIN_WIDTH = 72;
 var windowKey = (active) => {
   const wins = active?.balance ? [] : active?.windows ?? [];
   if (wins.length <= 1) {
-    return Key({ text: wins[0]?.label ?? "--", on: false, disabled: true, key: "key-window" });
+    return Key({ text: wins[0]?.label ?? "--", on: false, disabled: true, minWidth: WINDOW_KEY_MIN_WIDTH, key: "key-window" });
   }
   const mode = getState().windowMode;
-  return Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[mode] ?? "5H 7D", onClick: cycleWindow, key: "key-window" });
+  return Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[mode] ?? "5H 7D", minWidth: WINDOW_KEY_MIN_WIDTH, onClick: cycleWindow, key: "key-window" });
 };
 var keysRow = (all, shown, active) => {
   const names = all.length > 2;
@@ -2047,15 +2073,15 @@ var keysRow = (all, shown, active) => {
   );
   const left = all.length > 5 ? h("ScrollHorizontal", { grow: 1, minWidth: 0, fillWidth: true }, Row({ tw: "gap-[8px] items-center" }, sourceKeys)) : Row({ tw: "gap-[8px] items-center" }, sourceKeys);
   return Row(
-    { tw: "gap-[8px] items-center", fillWidth: true },
+    { tw: "gap-[8px] items-center", height: 28, fillWidth: true },
     left,
     Spacer({ grow: 1 }),
     shown.length > 1 ? Row(
-      { tw: "gap-[6px] items-center" },
+      { tw: "gap-[5px] items-center" },
       shown.map(
         (p, i) => Dot({
           color: p.id === active?.id ? providerColor(p) : "#ffffff26",
-          size: 10,
+          size: 7,
           onClick: () => setPage(i),
           key: `dot-${i}`
         })
@@ -2084,13 +2110,13 @@ var device = (viewport) => {
     theme: theme()
   });
   const body = Column(
-    { padding: BODY, gap: 8, fillWidth: true },
-    Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page)),
-    keysRow(all, list, active)
+    { padding: BODY, gap: 10, fillWidth: true },
+    keysRow(all, list, active),
+    Box({ radius: Math.round(page.dot * 2.5), tw: "overflow-hidden", background: "#000000" }, screen(page))
   );
   return {
-    node: Box({ padding: OUTER, fillWidth: true }, frame(body)),
-    height: Math.round(page.height) + 2 * BODY + 8 + 30 + 2 * OUTER
+    node: OUTER > 0 ? Box({ padding: OUTER, fillWidth: true }, frame(body)) : frame(body),
+    height: Math.round(page.height) + 2 * BODY + 10 + 30 + 2 * OUTER
   };
 };
 var devicePanel = (viewport) => {
@@ -2099,7 +2125,7 @@ var devicePanel = (viewport) => {
 };
 
 // src/ui/controls.js
-var Label = (text) => Text({ text: String(text).toUpperCase(), fontSize: 11, fontWeight: 600, letterSpacing: 0.6, tw: "text-[#ffffffb3]", shrink: 0 });
+var Label = (text) => Text({ text: String(text).toUpperCase(), fontSize: 11, fontWeight: 600, letterSpacing: 0.6, tw: "text-[#ffffffb3]", singleLine: true, shrink: 0 });
 var Switch = ({ on, onClick, disabled = false, accent = UI.ok }) => Box(
   {
     width: 40,
@@ -2115,7 +2141,7 @@ var Switch = ({ on, onClick, disabled = false, accent = UI.ok }) => Box(
   Box({ absolute: true, left: on ? 24 : 4, top: 3, width: 12, height: 12, radius: 6, background: on ? accent : "#ffffff80" })
 );
 var Swatches = ({ value, onPick }) => Row(
-  { tw: "gap-[8px] items-center" },
+  { tw: "gap-[6px] items-center" },
   SWATCHES.map(
     (color) => Box(
       {
@@ -2139,13 +2165,21 @@ var Brightness = ({ value, onPick }) => Row(
     return Box({ width: 9, height: 9, radius: 5, background: lit ? "#ffffff" : "#ffffff33", onClick: () => onPick(v) });
   })
 );
-var Choice = ({ options, value, onPick }) => Row(
-  { tw: "gap-[6px] items-center" },
+var Choice = ({ options, value, onPick, dot = 1.8, compact: compact2 = false, gap = 6 }) => Row(
+  { tw: `gap-[${gap}px] items-center` },
   options.map(
-    (o) => Key({ text: o.label, color: o.value === value ? UI.accent : "#ffffff", on: o.value === value, onClick: () => onPick(o.value) })
+    (o) => Key({
+      text: o.label,
+      color: o.value === value ? UI.accent : "#ffffff",
+      on: o.value === value,
+      dot,
+      compact: compact2,
+      onClick: () => onPick(o.value),
+      key: o.key
+    })
   )
 );
-var Field = (label, ...children) => Row({ tw: "items-center justify-between gap-[12px] min-w-0", fillWidth: true }, Label(label), ...children);
+var Field = (label, ...children) => Row({ tw: "items-center justify-between gap-[12px] min-w-0", height: 26, fillWidth: true }, Label(label), ...children);
 var SectionTitle = (text) => Row({ tw: "items-center gap-[8px] pt-[4px]", fillWidth: true }, Led({ text, dot: 1.5, color: "#ffffffb3" }), Hairline());
 
 // src/relay-actions.js
@@ -2196,13 +2230,27 @@ var removeRelay = async (id) => {
 
 // src/ui/settings.js
 var TABS = ["general", "sources", "alerts", "about"];
+var SETTINGS_HEIGHT = 550;
+var RELAY_LED_LABELS = {
+  sub2api: "SUB2API",
+  newapi: "NEW-API",
+  openrouter: "OPENROUTER",
+  generic: "GENERIC"
+};
+var colorProviders = () => {
+  const list = ordered();
+  if (list.length) return list;
+  return BUILTIN_IDS.map((id) => ({ id, name: id.toUpperCase() }));
+};
 var generalPage = () => {
   const { look } = getState();
+  const sources = colorProviders();
   return Column(
-    { tw: "gap-[10px]", fillWidth: true },
+    { tw: "gap-[6px]", fillWidth: true },
     SectionTitle("colors"),
-    Field(t("look.claude"), Swatches({ value: look.colors.claude, onPick: (c) => setLookColor("claude", c) })),
-    Field(t("look.codex"), Swatches({ value: look.colors.codex, onPick: (c) => setLookColor("codex", c) })),
+    ...sources.map(
+      (p) => Field(p.name.slice(0, 14), Swatches({ value: providerColor(p), onPick: (c) => setLookColor(p.id, c) }))
+    ),
     Field(t("look.text"), Swatches({ value: look.colors.text, onPick: (c) => setLookColor("text", c) })),
     Field(t("look.timer"), Swatches({ value: look.colors.timer, onPick: (c) => setLookColor("timer", c) })),
     SectionTitle("display"),
@@ -2235,7 +2283,7 @@ var generalPage = () => {
         onPick: (v) => setLook({ tray: v })
       })
     ),
-    Row({ tw: "justify-end pt-[4px]" }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" }))
+    Row({ tw: "justify-end pt-[4px]", fillWidth: true }, Key({ text: "RESET", onClick: resetLook, key: "key-reset-look" }))
   );
 };
 var sourceRow = (provider, now) => {
@@ -2246,25 +2294,34 @@ var sourceRow = (provider, now) => {
     Row(
       { tw: "items-center gap-[8px]", fillWidth: true },
       Box({ width: 8, height: 8, radius: 4, background: tone, shrink: 0 }),
-      Text({ text: provider.name, fontSize: 13, fontWeight: 600, tw: "text-white" }),
-      provider.plan ? Text({ text: provider.plan, fontSize: 11, tw: "text-[#ffffff80]" }) : null,
+      Text({ text: provider.name, fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
+      provider.plan ? Text({ text: provider.plan, fontSize: 11, tw: "text-[#ffffff80]", singleLine: true }) : null,
       Spacer({ grow: 1 }),
-      provider.url ? h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => openURL(provider.url) }, Text({ text: t("source.open"), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" })) : null
+      provider.url ? Key({ text: "OPEN", dot: 1.15, compact: true, onClick: () => openURL(provider.url) }) : null
     ),
     detail ? Text({ text: detail, fontSize: 11, tw: "text-[#ffffffb3] font-mono" }) : null,
     provider.error ? Text({ text: provider.error, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : provider.hint && provider.status !== "ok" ? Text({ text: provider.hint, fontSize: 11, tw: "text-[#ffffff80]", wrap: true }) : null
   );
 };
-var relayRow = (relay, onEdit) => Row(
-  { tw: "items-center gap-[8px] py-[6px]", fillWidth: true },
-  Box({ width: 8, height: 8, radius: 4, background: "#ffffff66", shrink: 0 }),
-  Column(
-    { tw: "gap-[2px] min-w-0", grow: 1 },
-    Text({ text: relayDisplayName(relay), fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
-    Text({ text: `${RELAY_META[relay.type].label} \xB7 ${relay.baseUrl}${relay.path}`, fontSize: 11, tw: "text-[#ffffff80] truncate" })
-  ),
-  h("Button", { tw: "rounded-full px-[8px] py-[2px] bg-[#ffffff14]", onClick: () => onEdit(relay) }, Text({ text: t("relay.edit"), fontSize: 10, fontWeight: 600, tw: "text-[#ffffffcc]" }))
-);
+var relayRow = (relay, provider, now, onEdit) => {
+  const tone = { ok: UI.ok, missing: UI.muted, error: UI.error, loading: UI.accent }[provider?.status] ?? UI.muted;
+  const detail = provider?.balance ? provider.balance.text : (provider?.windows ?? []).slice(0, 2).map((w) => `${w.label} ${percentText(usedNow(w, now))} \xB7 ${timeLeft(w, now, false)}`).join("   ");
+  return Column(
+    { tw: "gap-[3px] py-[6px]", fillWidth: true },
+    Row(
+      { tw: "items-center gap-[8px]", fillWidth: true },
+      Box({ width: 8, height: 8, radius: 4, background: tone, shrink: 0 }),
+      Column(
+        { tw: "gap-[2px] min-w-0", grow: 1 },
+        Text({ text: relayDisplayName(relay), fontSize: 13, fontWeight: 600, tw: "text-white", singleLine: true }),
+        Text({ text: `${RELAY_META[relay.type].label} \xB7 ${relay.baseUrl}${relay.path}`, fontSize: 11, tw: "text-[#ffffff80] truncate" })
+      ),
+      Key({ text: "EDIT", dot: 1.15, compact: true, onClick: () => onEdit(relay) })
+    ),
+    detail ? Text({ text: detail, fontSize: 11, tw: "text-[#ffffffb3] font-mono" }) : null,
+    provider?.error ? Text({ text: provider.error, fontSize: 11, tw: "text-[#ff8a8a]", wrap: true }) : null
+  );
+};
 var relayForm = () => {
   const { relayDraft: draft, relayMessage } = getState();
   const update = (patch) => {
@@ -2273,23 +2330,38 @@ var relayForm = () => {
   };
   const isEditing = Boolean(draft.id);
   const isNewApi = draft.type === "newapi";
-  const input = (key, extra = {}) => h("TextInput", {
+  const input = (key, extra = {}) => h("TextInputBase", {
     key: `relay-${key}`,
     value: draft[key] ?? "",
-    tw: "text-[13px]",
+    height: 32,
+    radius: 8,
+    background: "#0b0b0e",
+    borderWidth: 1,
+    borderColor: "#ffffff29",
+    textColor: "#ffffff",
+    focused: { borderColor: UI.accent, background: "#111116" },
+    tw: "text-[12px] font-mono px-[10px]",
+    fillWidth: true,
     onChange: (value) => update({ [key]: value }),
     ...extra
   });
   return Column(
     { tw: "gap-[10px]", fillWidth: true },
     SectionTitle(isEditing ? "edit relay" : "add relay"),
-    Field(
-      t("relay.type"),
-      h("Segmented", {
-        key: "relay-type",
-        items: RELAY_TYPES.map((type) => ({ label: RELAY_META[type].label, value: type })),
+    Column(
+      { tw: "gap-[6px]", fillWidth: true },
+      Label(t("relay.type")),
+      Choice({
+        options: RELAY_TYPES.map((type) => ({
+          value: type,
+          label: RELAY_LED_LABELS[type] ?? type.toUpperCase(),
+          key: `relay-type-${type}`
+        })),
         value: draft.type,
-        onChange: (value) => RELAY_TYPES.includes(value) && update({ type: value })
+        dot: 1.35,
+        compact: true,
+        gap: 6,
+        onPick: (value) => RELAY_TYPES.includes(value) && update({ type: value })
       })
     ),
     Column({ tw: "gap-[4px]", fillWidth: true }, Label(t("relay.url")), input("baseUrl", { placeholder: t("relay.urlPlaceholder") })),
@@ -2304,11 +2376,11 @@ var relayForm = () => {
       wrap: true
     }) : null,
     Row(
-      { tw: "items-center gap-[8px] pt-[4px]", fillWidth: true },
-      isEditing ? h("Button", { key: "relay-delete", onClick: () => void deleteRelay(draft.id) }, Text({ text: t("relay.delete"), fontSize: 12, textColor: "danger" })) : null,
+      { tw: "items-center gap-[8px] pt-[6px]", fillWidth: true },
+      isEditing ? Key({ text: "DELETE", color: UI.error, on: true, onClick: () => void deleteRelay(draft.id), key: "relay-delete" }) : null,
       Spacer({ grow: 1 }),
-      h("Button", { key: "relay-cancel", onClick: clearRelayDraft }, Text({ text: t("relay.cancel"), fontSize: 12 })),
-      h("PrimaryButton", { key: "relay-save", onClick: () => void submitRelay(draft) }, Text({ text: t("relay.save"), fontSize: 12, fontWeight: 600 }))
+      Key({ text: "CANCEL", on: false, onClick: clearRelayDraft, key: "relay-cancel" }),
+      Key({ text: "SAVE", color: UI.ok, on: true, onClick: () => void submitRelay(draft), key: "relay-save" })
     )
   );
 };
@@ -2330,15 +2402,15 @@ var sourcesPage = () => {
       Key({ text: "SHOW ALL", onClick: showAllSources, key: "key-show-all" })
     ) : null,
     SectionTitle("relays"),
-    relays.length ? relays.map((relay) => relayRow(relay, startRelayDraft)) : Text({ text: t("relay.empty"), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
-    Row({ tw: "justify-end pt-[6px]" }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" }))
+    relays.length ? relays.map((relay) => relayRow(relay, providers.find((p) => p.id === `relay:${relay.id}`), now, startRelayDraft)) : Text({ text: t("relay.empty"), fontSize: 12, tw: "text-[#ffffff80] py-[6px]" }),
+    Row({ tw: "justify-end pt-[6px]", fillWidth: true }, Key({ text: "ADD RELAY", onClick: () => startRelayDraft(null), key: "key-add-relay" }))
   );
 };
 var alertsPage = () => {
   const { look } = getState();
   const toggle = (key) => setLook({ alerts: { ...look.alerts, [key]: !look.alerts[key] } });
   return Column(
-    { tw: "gap-[10px]", fillWidth: true },
+    { tw: "gap-[8px]", fillWidth: true },
     SectionTitle("notifications"),
     Field(t("alerts.t80"), Switch({ on: look.alerts.t80, onClick: () => toggle("t80") })),
     Field(t("alerts.t95"), Switch({ on: look.alerts.t95, accent: UI.error, onClick: () => toggle("t95") })),
@@ -2377,15 +2449,15 @@ var settingsPanel = () => {
     about: () => aboutPage()
   }[settingsTab]?.() ?? generalPage();
   const body = Column(
-    { padding: BODY, gap: 10, fillWidth: true, minHeight: 0 },
+    { padding: BODY, gap: 10, fillWidth: true, fillHeight: true, minHeight: 0 },
     Row(
-      { tw: "items-center gap-[8px]", fillWidth: true },
+      { tw: "items-center gap-[8px]", height: 28, fillWidth: true },
       Led({ text: "SETTINGS", dot: 2, color: "#ffffff" }),
       Spacer({ grow: 1 }),
       Key({ text: "BACK", onClick: () => setView("device"), key: "key-back" })
     ),
     Row(
-      { tw: "gap-[6px] items-center", fillWidth: true },
+      { tw: "gap-[6px] items-center", height: 28, fillWidth: true },
       TABS.map(
         (tab) => Key({
           text: tab.toUpperCase(),
@@ -2398,9 +2470,10 @@ var settingsPanel = () => {
     ),
     h("Scroll", { tw: "grow min-h-0 w-full" }, Box({ padding: 2, fillWidth: true }, page))
   );
+  const shell = frame({ fillHeight: true }, body);
   return Column(
-    { preferredWidth: PANEL_WIDTH, preferredHeight: 560, fillWidth: true },
-    Box({ padding: OUTER, fillWidth: true }, frame(body))
+    { preferredWidth: PANEL_WIDTH, preferredHeight: SETTINGS_HEIGHT, fillWidth: true, fillHeight: true },
+    OUTER > 0 ? Box({ padding: OUTER, fillWidth: true, fillHeight: true }, shell) : shell
   );
 };
 
@@ -2458,7 +2531,7 @@ var tray = () => {
     const color = top?.provider.color ?? "#ffffff";
     const breathing = (top?.pct ?? 0) >= 85;
     const frames = breathing ? [0.55, 0.7, 0.85, 1, 1, 0.85, 0.7, 0.55].map((a) => ringSvg(lit, { color, off: 0.3 * a })) : [ringSvg(lit, { color })];
-    const bytes = Math.max(...frames.map((f) => new TextEncoder().encode(f).length));
+    const bytes = Math.max(...frames.map((f2) => new TextEncoder().encode(f2).length));
     if (bytes <= ICON_BYTES) {
       out.iconAnimation = { frames, intervalMS: breathing ? 240 : 0 };
       out.iconTemplate = true;
@@ -2473,24 +2546,26 @@ var tray = () => {
 };
 
 // src/ui/notch.js
+var WING_WIDTH = 36;
+var EXPANDED_INNER = 416;
+var TIMER_WIDTH = 60;
+var LINE_GAP = 10;
+var LINE_WIDTH = EXPANDED_INNER - LINE_GAP - TIMER_WIDTH;
+var wingTag = (label, value, color) => Column(
+  { width: WING_WIDTH, tw: "items-center justify-center gap-[1px]" },
+  Text({ text: label, fontSize: 8, fontWeight: 700, tw: "font-mono text-center", textColor: "#ffffffa6", singleLine: true }),
+  Text({ text: value, fontSize: 11, fontWeight: 800, tw: "font-mono text-center", textColor: color, singleLine: true })
+);
 var tag = (provider, pct, look, marker) => {
   const color = pct === null ? providerColor(provider) : fillColor(providerColor(provider), pct, look);
-  return Row(
-    { tw: "items-center gap-[4px]" },
-    Box(
-      { radius: 3, paddingX: 3, paddingY: 1, background: providerColor(provider) },
-      Text({ text: abbr(provider.name), fontSize: 10, fontWeight: 800, tw: "text-black font-mono" })
-    ),
-    Text({ text: pct === null ? "--" : percentText(pct), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: color }),
-    // long 模式下上游在 % 后加一个小号 "7D" 标记，标明这是长窗口
-    marker ? Text({ text: marker, fontSize: 9, fontWeight: 700, tw: "font-mono text-[#ffffff8c]" }) : null
-  );
+  const label = marker ? `${abbr(provider.name)}\xB7${marker}` : abbr(provider.name);
+  return wingTag(label, pct === null ? "--" : percentText(pct), color);
 };
 var compact = (list, now, windowMode, look) => {
   const first = list[0];
   if (!first) {
     return {
-      leading: Led({ text: "TOKENBAR", dot: 1.1, color: "#ffffffcc" }),
+      leading: Column({ width: WING_WIDTH, tw: "items-center justify-center" }, Led({ text: "TB", dot: 1.3, color: "#ffffffcc" })),
       trailing: null
     };
   }
@@ -2503,17 +2578,35 @@ var compact = (list, now, windowMode, look) => {
     trailing = tag(second, topPercent(second, now, compactWindow), look, marker);
   } else if (windowMode === "both" && first.windows?.[1]) {
     const p2 = usedNow(first.windows[1], now);
-    trailing = Row(
-      { tw: "items-center gap-[3px]" },
-      Text({ text: "7D", fontSize: 9, tw: "text-[#ffffff8c]" }),
-      Text({ text: percentText(p2), fontSize: 13, fontWeight: 800, tw: "font-mono", textColor: fillColor(providerColor(first), p2, look) })
-    );
+    trailing = wingTag("7D", percentText(p2), fillColor(providerColor(first), p2, look));
   } else {
     const wins = first.windows ?? [];
     const win = compactWindow === "long" ? wins[1] ?? wins[0] : wins[0];
-    trailing = Text({ text: countdown(win, now), fontSize: 12, fontWeight: 600, tw: "font-mono", textColor: "#ffffff" });
+    trailing = wingTag(win?.label?.toUpperCase() ?? "LEFT", timeLeft(win, now, false), "#ffffff");
   }
   return { leading: tag(first, pct, look, marker), trailing };
+};
+var minimalRingSvg = (lit, label, color) => {
+  let body = "";
+  for (let i = 0; i < 12; i++) {
+    const a = -Math.PI / 2 + i / 12 * Math.PI * 2;
+    const cx = (11 + Math.cos(a) * 9.2).toFixed(2);
+    const cy = (11 + Math.sin(a) * 9.2).toFixed(2);
+    const on = i < lit;
+    body += `<circle cx="${cx}" cy="${cy}" r="1.25" fill="${on ? color : "#ffffff"}"${on ? "" : ' fill-opacity="0.22"'}/>`;
+  }
+  const g = keyGrid(label);
+  const step = 0.82;
+  const r = 0.36;
+  const ox = 11 - (g.cols - 1) * step / 2;
+  const oy = 11 - (g.rows - 1) * step / 2;
+  for (let y = 0; y < g.rows; y++) {
+    for (let x = 0; x < g.cols; x++) {
+      if (g.cells[y * g.cols + x] === 0) continue;
+      body += `<circle cx="${(ox + x * step).toFixed(2)}" cy="${(oy + y * step).toFixed(2)}" r="${r}" fill="${color}"/>`;
+    }
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" width="22" height="22">${body}</svg>`;
 };
 var minimal = (list, now, windowMode, look) => {
   const top = list.reduce((best, p) => {
@@ -2522,13 +2615,14 @@ var minimal = (list, now, windowMode, look) => {
   }, null);
   if (!top) return Led({ text: "-", dot: 1.4, color: "#ffffffcc" });
   const color = fillColor(providerColor(top.p), top.pct, look);
-  return Row(
-    { tw: "items-center gap-[2px]" },
-    h("Icon", { svg: ringSvg(litCount(top.pct, 12), { color }), fontSize: 16 }),
-    Text({ text: abbr(top.p.name), fontSize: 9, fontWeight: 800, tw: "font-mono", textColor: color })
-  );
+  const svg = minimalRingSvg(litCount(top.pct, 12), abbr(top.p.name), color);
+  return h("Image", {
+    src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    width: 22,
+    height: 22
+  });
 };
-var line = (provider, win, now, dot, width, look, withName = true) => {
+var line = (provider, win, now, dot, width, look, withName = true, secondary = false) => {
   const cols = Math.max(24, Math.floor(width / dot));
   const { grid, pct } = lineGrid({
     cols,
@@ -2541,44 +2635,53 @@ var line = (provider, win, now, dot, width, look, withName = true) => {
   const color = fillColor(providerColor(provider), pct, look);
   const svg = gridSvg(grid, { dot, color, textColor: look.text, ...ALPHA.line, round: look.round });
   const time = countdown(win, now);
+  const barH = Math.round(9 * dot);
   return Row(
-    { tw: "items-center gap-[8px]", fillWidth: true },
+    { tw: `items-center gap-[${LINE_GAP}px]`, height: Math.max(barH, 16), fillWidth: true },
     h("Image", {
       key: `line-${provider.id}-${win?.id ?? "none"}`,
       src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
-      width: Math.round(cols * dot),
-      height: Math.round(9 * dot)
+      width,
+      height: barH,
+      radius: 4
     }),
-    Text({ text: time, fontSize: 11, fontWeight: 600, tw: "font-mono text-[#ffffffcc]", singleLine: true, shrink: 0 })
+    Text({
+      text: time,
+      width: TIMER_WIDTH,
+      fontSize: 11,
+      fontWeight: 700,
+      tw: "font-mono text-right",
+      textColor: secondary ? "#ffffffbf" : "#ffffff",
+      singleLine: true,
+      shrink: 0
+    })
   );
 };
 var expanded = (list, now, look) => {
   const shown = list.slice(0, 3);
   const windowsPer = look.windowMode === "both" ? 2 : 1;
-  const dot = shown.length > 1 && windowsPer > 1 ? 1.6 : 1.9;
-  const width = 330;
+  const dot = shown.length > 1 && windowsPer > 1 ? 1.7 : 2;
   const blocks = shown.map((provider) => {
     const wins = pickWindows(provider).filter(Boolean);
     if (provider.balance) {
       return Column(
-        { tw: "gap-[2px]", fillWidth: true },
-        line(provider, null, now, dot, width, look),
+        { tw: "gap-[3px]", fillWidth: true },
+        line(provider, null, now, dot, LINE_WIDTH, look),
         Text({ text: provider.balance.text, fontSize: 11, tw: "font-mono text-[#ffffffcc]" })
       );
     }
     return Column(
-      { tw: "gap-[3px]", fillWidth: true },
-      (wins.length ? wins : [null]).map((win, i) => line(provider, win, now, dot, width, look, i === 0))
+      { tw: "gap-[4px]", fillWidth: true },
+      (wins.length ? wins : [null]).map((win, i) => line(provider, win, now, dot, LINE_WIDTH, look, i === 0, i > 0 || look.windowMode === "long"))
     );
   });
   return Column(
-    { padding: 14, gap: 8, fillWidth: true },
+    { gap: 10, fillWidth: true },
     Row(
-      { tw: "items-center gap-[8px]", fillWidth: true },
+      { tw: "items-center gap-[8px]", height: 22, fillWidth: true },
       Led({ text: "TOKENBAR", dot: 1.25, color: "#ffffff" }),
       Spacer({ grow: 1 }),
-      // 设置入口不放在刘海：宿主在展开态的标题栏已提供「打开完整面板」，SET 是重复入口
-      Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[look.windowMode] ?? "5H 7D", onClick: cycleWindow })
+      Key({ text: { short: "5H", long: "7D", both: "5H 7D" }[look.windowMode] ?? "5H 7D", dot: 1.1, compact: true, minWidth: 46, onClick: cycleWindow })
     ),
     Column({ tw: "gap-[8px]", fillWidth: true }, blocks)
   );
@@ -2600,19 +2703,45 @@ var notch = () => {
 
 // src/ui/widget.js
 var SIZES = {
-  darwin: { small: [158, 158], medium: [338, 158], large: [338, 354] },
+  // 配合宿主全幅根背景提升（并在旧版宿主上保持贴边满铺），四边留出约 12pt 呼吸感黑边
+  darwin: { small: [164, 164], medium: [346, 164], large: [346, 346] },
   windows: { small: [300, 180], medium: [180, 180], large: [300, 360] },
   linux: { small: [180, 180], medium: [300, 180], large: [300, 360] }
 };
+var CARD_BG = "#000000";
+var PANEL_BG = "#070709";
+var PANEL_RADIUS = 10;
+var SLIM_RADIUS = 6;
+var isMac = () => platform() === "darwin";
+var cardPadding = () => isMac() ? 13 : 10;
+var cardRadius = () => isMac() ? 0 : 16;
 var sizeOf = (family) => (SIZES[platform()] ?? SIZES.linux)[family];
-var image = (svg, width, height) => ({
+var image = (svg, width, height, radius = 0) => ({
   type: "Image",
-  props: { src: `data:image/svg+xml,${encodeURIComponent(svg)}`, width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) }
+  props: {
+    src: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    width: Math.max(1, Math.round(width)),
+    height: Math.max(1, Math.round(height)),
+    ...radius > 0 ? { radius } : {}
+  }
 });
-var panel = (entry, width, height, look, now) => {
-  const { grid, dot, cols, rows, pct } = panelGrid({ width, height, title: entry.title, win: entry.win, now });
+var panel = (entry, width, height, look, now, opts = {}) => {
+  const { grid, dot, pct } = panelGrid({
+    width,
+    height,
+    title: entry.title,
+    win: entry.win,
+    now,
+    scale: opts.scale ?? null,
+    longestTitle: opts.longestTitle ?? null
+  });
   const color = fillColor(providerColor(entry.provider), pct, look);
-  return image(gridSvg(grid, { dot, color, textColor: look.text, field: 0.62, off: 0.1, dim: 0.72, round: look.round }), cols * dot, rows * dot);
+  return image(
+    gridSvg(grid, { dot, color, textColor: look.text, field: 0.62, off: 0.1, dim: 0.72, round: look.round, bg: PANEL_BG }),
+    width,
+    height,
+    PANEL_RADIUS
+  );
 };
 var slim = (entry, width, height, look, now) => {
   const dot = Math.max(1, Math.min(height / 9, 2.4));
@@ -2620,15 +2749,19 @@ var slim = (entry, width, height, look, now) => {
   const { grid, pct } = lineGrid({
     cols,
     rows: 9,
-    name: entry.provider.name,
+    name: entry.title,
     win: entry.win,
     now,
-    showWindow: look.windowMode === "both",
-    // TokenBar 的 SlimRow 细行不显示时间（Mini 浮窗的 MiniRow 才显示）
+    showWindow: false,
     showTime: false
   });
   const color = fillColor(providerColor(entry.provider), pct, look);
-  return image(gridSvg(grid, { dot, color, textColor: look.text, ...ALPHA.slim, round: look.round }), cols * dot, 9 * dot);
+  return image(
+    gridSvg(grid, { dot, color, textColor: look.text, ...ALPHA.slim, round: look.round, bg: PANEL_BG }),
+    width,
+    height,
+    SLIM_RADIUS
+  );
 };
 var entries = (list, windowMode) => {
   const out = [];
@@ -2637,7 +2770,7 @@ var entries = (list, windowMode) => {
     const all = provider.balance ? [] : provider.windows ?? [];
     const wins = windowMode === "both" ? all : [windowMode === "long" ? all[1] ?? all[0] : all[0]].filter(Boolean);
     if (!wins.length) {
-      out.push({ provider, win: null, title: multi ? shortName(provider.name) : shortName(provider.name) });
+      out.push({ provider, win: null, title: shortName(provider.name) });
       continue;
     }
     for (const win of wins) {
@@ -2648,14 +2781,25 @@ var entries = (list, windowMode) => {
   }
   return out;
 };
-var grid2x2 = (items, cellWidth, cellHeight, look, now, columns = 2) => {
-  const cells = items.slice(0, 4).map((entry) => panel(entry, cellWidth, cellHeight, look, now));
+var longestTitleOf = (list) => list.reduce((best, item) => textWidth(item.title, 1) > textWidth(best, 1) ? item.title : best, "");
+var panelRows = (items, innerW, innerH, look, now, { columns, gap }) => {
+  const shown = items.slice(0, 4);
+  const rowsCount = Math.max(1, Math.ceil(shown.length / columns));
+  const cellW = Math.floor((innerW - gap * (columns - 1)) / columns);
+  const cellH = Math.floor((innerH - gap * (rowsCount - 1)) / rowsCount);
+  const longestTitle = longestTitleOf(shown);
+  const scale = bestPanelScale(cellW, cellH, longestTitle);
+  const cells = shown.map((entry) => panel(entry, cellW, cellH, look, now, { scale, longestTitle }));
   const rows = [];
   for (let i = 0; i < cells.length; i += columns) {
+    const slice = cells.slice(i, i + columns);
+    while (slice.length < columns) {
+      slice.push({ type: "Box", props: { width: cellW, height: cellH }, children: [] });
+    }
     rows.push({
       type: "Row",
-      props: { gap: 5, alignItems: "center" },
-      children: cells.slice(i, i + columns)
+      props: { gap, alignItems: "center" },
+      children: slice
     });
   }
   return rows;
@@ -2667,9 +2811,21 @@ var relativeTime = (now) => {
   if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
   return `${Math.floor(diff / 86400)}d ago`;
 };
+var cardProps = (width, height, gap) => {
+  const radius = cardRadius();
+  return {
+    padding: cardPadding(),
+    gap,
+    alignItems: "center",
+    width,
+    height,
+    background: CARD_BG,
+    ...radius > 0 ? { radius } : {}
+  };
+};
 var empty = (width, height) => ({
   type: "Column",
-  props: { padding: 8, gap: 4, alignItems: "center", width, height },
+  props: cardProps(width, height, 4),
   children: [{ type: "Text", props: { text: "NO DATA", fontSize: 11, fontWeight: 600, color: "#ffffff80" } }]
 });
 var widget = (families) => {
@@ -2679,6 +2835,7 @@ var widget = (families) => {
   const look = { ...theme(), windowMode: state2.windowMode };
   const items = entries(list, state2.windowMode);
   const want = families?.length ? families : ["small", "medium", "large"];
+  const pad = cardPadding();
   const [sw, sh] = sizeOf("small");
   const [mw, mh] = sizeOf("medium");
   const [lw, lh] = sizeOf("large");
@@ -2691,53 +2848,65 @@ var widget = (families) => {
   }
   const out = {};
   if (want.includes("small")) {
+    const innerW = sw - pad * 2;
+    const innerH = sh - pad * 2;
+    let children;
+    let gap = 4;
+    if (items.length === 1) {
+      children = [panel(items[0], innerW, innerH, look, now)];
+    } else if (items.length === 2) {
+      gap = 5;
+      children = panelRows(items, innerW, innerH, look, now, { columns: 1, gap });
+    } else {
+      const rest = items.slice(1, 4);
+      const slimH = Math.min(24, Math.floor((innerH * 0.44 - gap * rest.length) / rest.length));
+      const heroH = Math.max(40, innerH - (slimH + gap) * rest.length);
+      children = [
+        panel(items[0], innerW, heroH, look, now),
+        ...rest.map((entry) => slim(entry, innerW, slimH, look, now))
+      ];
+    }
     out.small = {
       type: "Column",
-      props: { padding: 8, gap: 4, alignItems: "center", width: sw, height: sh },
-      children: [
-        panel(items[0], sw - 16, Math.round(sh * 0.58), look, now),
-        ...items.slice(1, 4).map((entry) => slim(entry, sw - 16, 18, look, now))
-      ]
+      props: cardProps(sw, sh, gap),
+      children
     };
   }
   if (want.includes("medium")) {
+    const innerW = mw - pad * 2;
+    const innerH = mh - pad * 2;
+    const gap = 5;
     out.medium = {
       type: "Column",
-      props: { padding: 8, gap: 5, alignItems: "center", width: mw, height: mh },
-      // 上游：medium 单条时 1 列整宽（cols 80），多条才 2×2（cols 44）
-      children: grid2x2(
-        items,
-        items.length === 1 ? mw - 16 : Math.floor((mw - 21) / 2),
-        Math.floor((mh - 21) / 2),
-        look,
-        now,
-        items.length === 1 ? 1 : 2
-      )
+      props: cardProps(mw, mh, gap),
+      children: panelRows(items, innerW, innerH, look, now, {
+        columns: items.length === 1 ? 1 : 2,
+        gap
+      })
     };
   }
   if (want.includes("large")) {
+    const innerW = lw - pad * 2;
+    const gap = 6;
+    const headerH = Math.ceil(7 * 2.2);
+    const bodyH = lh - pad * 2 - headerH - gap;
     out.large = {
       type: "Column",
-      props: { padding: 8, gap: 6, alignItems: "center", width: lw, height: lh },
+      props: cardProps(lw, lh, gap),
       children: [
         {
           type: "Row",
-          props: { gap: 6, alignItems: "center", width: lw - 16 },
+          props: { gap: 6, alignItems: "center", width: innerW },
           children: [
-            image(keySvg(keyGrid("TOKENBAR"), { dot: 2.2, color: "#ffffffcc" }), textWidth("TOKENBAR") * 2.2, 7 * 2.2),
+            image(keySvg(keyGrid("TOKENBAR"), { dot: 2.2, color: "#ffffffe6" }), textWidth("TOKENBAR") * 2.2, headerH),
             { type: "Spacer", props: {} },
             { type: "Text", props: { text: relativeTime(now), fontSize: 11, fontWeight: 600, color: "#ffffff73" } }
           ]
         },
-        // 上游：large ≤2 条时 1 列整宽，>2 条才 2 列
-        ...grid2x2(
-          items,
-          items.length > 2 ? Math.floor((lw - 21) / 2) : lw - 16,
-          Math.floor((lh - 60) / 2),
-          look,
-          now,
-          items.length > 2 ? 2 : 1
-        )
+        ...panelRows(items, innerW, bodyH, look, now, {
+          columns: items.length > 2 ? 2 : 1,
+          gap
+        })
       ]
     };
   }

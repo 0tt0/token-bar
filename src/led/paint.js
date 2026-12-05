@@ -18,6 +18,16 @@ export const rgba = (hex, alpha) => {
   return `#${((n >> 16) & 255).toString(16).padStart(2, "0")}${((n >> 8) & 255).toString(16).padStart(2, "0")}${(n & 255).toString(16).padStart(2, "0")}${a}`;
 };
 
+/** 判断格点中心是否落在面板圆角矩形之外（跳过四角外的点实现每块面板独立圆角，不消耗额外 clip 命令）。 */
+const outsideCorner = (x, y, cols, rows, radiusDots) => {
+  if (radiusDots <= 0) return false;
+  const cx = x + 0.5;
+  const cy = y + 0.5;
+  const dx = cx < radiusDots ? radiusDots - cx : cx > cols - radiusDots ? cx - (cols - radiusDots) : 0;
+  const dy = cy < radiusDots ? radiusDots - cy : cy > rows - radiusDots ? cy - (rows - radiusDots) : 0;
+  return dx > 0 && dy > 0 && dx * dx + dy * dy > radiusDots * radiusDots;
+};
+
 /**
  * 画一块点阵。
  * @param {import("./grid.js").Grid} grid
@@ -31,9 +41,10 @@ export const rgba = (hex, alpha) => {
  * @param {number} [o.glow] 亮度 0–2；0 不叠辉光层
  * @param {boolean} [o.round] 圆点（默认）或方点
  * @param {"rect"|"circle"} [o.glowShape] 辉光块形状
+ * @param {number} [o.cornerRadius] 面板独立圆角半径（单位：点距，上游为 2.5）
  * @returns {Array<object>} Canvas 命令
  */
-export const paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, glow = 1, round = true, glowShape = "rect" }) => {
+export const paint = (grid, { left = 0, top = 0, dot, color, textColor = "#ffffff", field = 0.62, off = 0.1, dim = 0.72, glow = 1, round = true, glowShape = "rect", cornerRadius = 0 }) => {
   const size = dotSize(dot, round);
   const fills = [rgba(color, off), rgba(color, field), textColor, rgba(textColor, dim)];
   const glowSize = size * 1.9;
@@ -41,6 +52,7 @@ export const paint = (grid, { left = 0, top = 0, dot, color, textColor = "#fffff
   const out = [];
   for (let y = 0; y < grid.rows; y++) {
     for (let x = 0; x < grid.cols; x++) {
+      if (outsideCorner(x, y, grid.cols, grid.rows, cornerRadius)) continue;
       const v = grid.cells[y * grid.cols + x];
       // 点左对齐格子（与 TokenBar 一致），整体右侧留 0.16×dot 的呼吸
       const cx = left + x * dot + size / 2;

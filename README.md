@@ -23,7 +23,7 @@ The panel refreshes every 5 minutes, and again when you come back to it after a 
 ## What it does
 
 - **A real dot-matrix display, one page per source.** 5H and 7D windows fill from the left like an LED gauge, the percentage sits on top in white dots, and a separate dark panel counts down to the reset (`3:41`, `6D8H`, `OK`). Windows that have already reset drop to 0% on their own.
-- **A black glass body.** Rounded corners, a hairline and its own drop shadow, with the dots staying 123 columns wide at any panel width.
+- **A black glass body.** Rounded corners and a hairline border, with the dots staying 123 columns wide at any panel width.
 - **Everywhere the host can show it.** LED bars plus percentage in the menu bar (or a 12-dot ring that breathes past 85%), a compact badge on both sides of the notch, an expanded notch with one dot-matrix row per window, and small / medium / large widgets.
 - **Relays with a balance** get their own `BAL` layout instead of reset countdowns.
 - **Alerts** at 80% and 95%, and when a window resets — once per reset cycle.

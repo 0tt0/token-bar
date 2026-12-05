@@ -4,7 +4,7 @@ import { Box, Row, Text, Key, Led, Hairline } from "./kit.js";
 import { SWATCHES, UI } from "../led/theme.js";
 
 export const Label = (text) =>
-  Text({ text: String(text).toUpperCase(), fontSize: 11, fontWeight: 600, letterSpacing: 0.6, tw: "text-[#ffffffb3]", shrink: 0 });
+  Text({ text: String(text).toUpperCase(), fontSize: 11, fontWeight: 600, letterSpacing: 0.6, tw: "text-[#ffffffb3]", singleLine: true, shrink: 0 });
 
 /** LED 开关：40×20 胶囊 + 12pt 旋钮（TokenBar 的 LEDSwitch）。 */
 export const Switch = ({ on, onClick, disabled = false, accent = UI.ok }) =>
@@ -23,10 +23,10 @@ export const Switch = ({ on, onClick, disabled = false, accent = UI.ok }) =>
     Box({ absolute: true, left: on ? 24 : 4, top: 3, width: 12, height: 12, radius: 6, background: on ? accent : "#ffffff80" }),
   );
 
-/** 7 色预设色板，选中加 2px 白环。 */
+/** 8 色预设色板，选中加 2px 白环。 */
 export const Swatches = ({ value, onPick }) =>
   Row(
-    { tw: "gap-[8px] items-center" },
+    { tw: "gap-[6px] items-center" },
     SWATCHES.map((color) =>
       Box(
         {
@@ -54,17 +54,25 @@ export const Brightness = ({ value, onPick }) =>
     }),
   );
 
-/** LED 键分段。label 只能是字模支持的大写英文，中文说明放在左侧 Label。 */
-export const Choice = ({ options, value, onPick }) =>
+/** LED 键分段。label 只能是字模支持的大写英文，说明放在左侧 Label。 */
+export const Choice = ({ options, value, onPick, dot = 1.8, compact = false, gap = 6 }) =>
   Row(
-    { tw: "gap-[6px] items-center" },
+    { tw: `gap-[${gap}px] items-center` },
     options.map((o) =>
-      Key({ text: o.label, color: o.value === value ? UI.accent : "#ffffff", on: o.value === value, onClick: () => onPick(o.value) }),
+      Key({
+        text: o.label,
+        color: o.value === value ? UI.accent : "#ffffff",
+        on: o.value === value,
+        dot,
+        compact,
+        onClick: () => onPick(o.value),
+        key: o.key,
+      }),
     ),
   );
 
 export const Field = (label, ...children) =>
-  Row({ tw: "items-center justify-between gap-[12px] min-w-0", fillWidth: true }, Label(label), ...children);
+  Row({ tw: "items-center justify-between gap-[12px] min-w-0", height: 26, fillWidth: true }, Label(label), ...children);
 
 export const SectionTitle = (text) =>
   Row({ tw: "items-center gap-[8px] pt-[4px]", fillWidth: true }, Led({ text, dot: 1.5, color: "#ffffffb3" }), Hairline());

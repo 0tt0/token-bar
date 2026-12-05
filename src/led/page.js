@@ -120,16 +120,19 @@ const compose = ({ windows, name = "", color, balance = null, now, theme = {}, d
   const commands = [];
   const rightLeft = (COLS.left + COLS.gap) * dot;
 
+  const timerGlow = glow * 0.6;
+  const cornerRadius = 2.5;
+
   if (count === 1) {
     const win = windows[0] ?? null;
     const pct = usedNow(win, now);
     const field = fillColor(color, pct, { levelColors, warnRed });
     commands.push(
       ...paint(leftSingle(win, name.toUpperCase(), balance, now), {
-        top: offset, dot, color: field, textColor: text, ...ALPHA.device, glow, round,
+        top: offset, dot, color: field, textColor: text, ...ALPHA.device, glow, round, cornerRadius,
       }),
       ...paint(rightSingle(balance ? { resetsAt: null } : win, now), {
-        left: rightLeft, top: offset, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: 0, round,
+        left: rightLeft, top: offset, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: timerGlow, round, cornerRadius,
       }),
     );
   } else {
@@ -138,8 +141,8 @@ const compose = ({ windows, name = "", color, balance = null, now, theme = {}, d
       const { left, right, pct } = band(win, now);
       const field = fillColor(color, pct, { levelColors, warnRed });
       commands.push(
-        ...paint(left, { top, dot, color: field, textColor: text, ...ALPHA.device, glow, round }),
-        ...paint(right, { left: rightLeft, top, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: 0, round }),
+        ...paint(left, { top, dot, color: field, textColor: text, ...ALPHA.device, glow, round, cornerRadius }),
+        ...paint(right, { left: rightLeft, top, dot, color: timer, textColor: timer, ...ALPHA.timer, glow: timerGlow, round, cornerRadius }),
       );
     });
   }
